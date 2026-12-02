@@ -13,8 +13,19 @@ const MIRRORED = Object.values(registry.feedback).reduce((n, f) => n.set(f.asset
 import { NETWORK_LABEL } from '../lib/client';
 import { ago, compactUsd, duration, explorerAddress, short, tierName, usd } from '../lib/format';
 import { usePayLater } from '../lib/paylater';
+import { factCheckPath } from '../lib/factcheck';
 import { go, Link } from '../lib/router';
 import { useChain, useProfiles, type Profile } from '../lib/store';
+
+/** The fact check of this wallet, from either side of a deal. */
+function FactCheckLinks({ wallet }: { wallet: string }) {
+  return (
+    <div className="mt-3 flex flex-wrap gap-x-6 text-[0.9rem]">
+      <Link to={factCheckPath({ as: 'buyer', check: 'party', wallet })} className="link inline-flex min-h-11 items-center">Check before you buy from it</Link>
+      <Link to={factCheckPath({ as: 'seller', check: 'party', wallet })} className="link inline-flex min-h-11 items-center">Check before you sell to it</Link>
+    </div>
+  );
+}
 
 /** A wallet's self-declared card address, as a link only if it is plain https. */
 function cardUrl(uri: string): URL | null {
@@ -142,7 +153,7 @@ export function Agents() {
   );
 }
 
-function RoleStats({ title, s }: { title: string; s: Profile['agent']['asBuyer'] }) {
+export function RoleStats({ title, s }: { title: string; s: Profile['agent']['asBuyer'] }) {
   const rows: [string, string | number][] = [
     ['orders settled', s.orders],
     ['volume', usd(s.volume)],
@@ -172,7 +183,7 @@ function RoleStats({ title, s }: { title: string; s: Profile['agent']['asBuyer']
  * one (its rules, the wallet's line and loans); otherwise the limit the
  * preview rules would give it, labelled as such.
  */
-function PayLaterLine({ wallet, tier, score: sc }: { wallet: string; tier: number; score: number }) {
+export function PayLaterLine({ wallet, tier, score: sc }: { wallet: string; tier: number; score: number }) {
   const pl = usePayLater(wallet);
   if (pl.status !== 'live' || !pl.pool) {
     return (
@@ -250,6 +261,7 @@ export function AgentProfile({ wallet }: { wallet: string }) {
             <>
               <h1 className="display mt-6 text-[clamp(2.2rem,5vw,3.6rem)]" title={wallet}>{short(wallet, 6)}</h1>
               <p className="mt-4 text-[0.95rem]">No Tessera account for this wallet yet. It scores 0 and is New.</p>
+              <FactCheckLinks wallet={wallet} />
             </>
           ) : (
             <>
@@ -293,6 +305,7 @@ export function AgentProfile({ wallet }: { wallet: string }) {
                 </span>
               )}
             </div>
+            <FactCheckLinks wallet={p.wallet} />
             <div className="mt-8 grid gap-4 sm:grid-cols-3">
               {[
                 ['settles in', duration(params.holdSecs[p.eval.tier]!), 'with a party at least as trusted'],

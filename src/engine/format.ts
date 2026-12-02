@@ -93,7 +93,7 @@ export function slotParts(text: string): Array<{ text: string } | { fact: string
   let m: RegExpExecArray | null;
   while ((m = re.exec(text))) {
     if (m.index > last) out.push({ text: text.slice(last, m.index) });
-    out.push({ fact: m[1] });
+    out.push({ fact: m[1] ?? "" }); // the pattern's one group is not optional, so every match has it
     last = m.index + m[0].length;
   }
   if (last < text.length) out.push({ text: text.slice(last) });

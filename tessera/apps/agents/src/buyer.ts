@@ -40,8 +40,8 @@ export type Purchase = {
   instant: boolean;
   releaseAt: number;
   receipts: SettleResponse[];
-  /** Milliseconds, measured by the buyer. */
-  timings: { quoteMs: number; verifyMs: number; payMs: number; totalMs: number; merchant?: Record<string, number> };
+  /** Milliseconds, measured by the buyer. `checkMs` is the payment check's, when this buyer has one. */
+  timings: { quoteMs: number; checkMs?: number; verifyMs: number; payMs: number; totalMs: number; merchant?: Record<string, number> };
   failed?: string;
   /** Mode pay-later: the loan the pool opened for this purchase. */
   loan?: LoanTaken;
@@ -52,6 +52,28 @@ type Card = {
   url: string;
   capabilities?: { extensions?: { uri: string; required?: boolean; params?: Record<string, unknown> }[] };
 };
+
+/** A payment check's answer: pay, escrow or block, with its reasons (Undertow's, in trustcheck.ts). */
+export type PaymentVerdict = { decision: string; advice: string; reasons: { level: string; text: string }[] };
+/** Asked about the quote's payment option before the escrow is read or anything is signed. Null: no answer. */
+export type PaymentCheckHook = (option: PaymentRequirements) => Promise<PaymentVerdict | null>;
+
+/**
+ * What a payment check's answer does to a purchase. Block stops it before
+ * anything is signed. Escrow is what Tessera does anyway (the money waits in
+ * the order's vault until the delivery is checked), so it goes on and says
+ * so. Pay goes on. An answer this buyer does not know stops it too.
+ */
+export function actOnPaymentCheck(verdict: PaymentVerdict | null, say: (line: string) => void): void {
+  if (!verdict || verdict.decision === 'pay') return;
+  if (verdict.decision === 'escrow') {
+    const why = verdict.reasons.filter((r) => r.level === 'warn').map((r) => r.text);
+    say(`payment check: pay only through escrow${why.length ? `. ${why.join(' ')}` : '.'} This payment waits in Tessera's escrow until the delivery is checked, so it goes on.`);
+    return;
+  }
+  const why = verdict.decision === 'block' ? (verdict.reasons.find((r) => r.level === 'block')?.text ?? verdict.advice) : `an answer this buyer does not know ("${verdict.decision}")`;
+  throw new Error(`payment check: ${why}`);
+}
 
 export class BuyerAgent {
   constructor(
@@ -65,6 +87,8 @@ export class BuyerAgent {
       /** Ask merchants below Established for at least this long a hold. */
       minHoldForUnknown?: number;
       log?: (line: string) => void;
+      /** Undertow's payment check (trustcheck.ts), set where buyers are built when BUYER_MAX_USD is. A block stops the purchase. */
+      paymentCheck?: PaymentCheckHook;
     },
   ) {}
 
@@ -137,6 +161,16 @@ export class BuyerAgent {
     if (offer && !offer.eligible) throw new Error(`not eligible for pay later: ${offer.reason ?? 'the merchant did not say why'}`);
     const amount = BigInt(option.amount);
     if (amount > advertised) throw new Error(`quote of ${amount} is above the advertised price ${advertised}`);
+    // The payment check, when this buyer has one: what the asset and amount
+    // really are, against this buyer's own limit in USD. Timed on its own, so
+    // verifyMs still measures the on-chain read alone.
+    let checkMs: number | undefined;
+    if (this.opts.paymentCheck) {
+      const tCheck = Date.now();
+      const verdict = await this.opts.paymentCheck(option);
+      checkMs = Date.now() - tCheck;
+      actOnPaymentCheck(verdict, (line) => this.log(`${card.name}/${skill}: ${line}`));
+    }
     const expected = {
       orderId: fromHex(terms.orderId),
       buyer: this.wallet,
@@ -158,7 +192,8 @@ export class BuyerAgent {
         await sleep(600);
       }
     }
-    const verifyMs = Date.now() - tVerify;
+    const verifyMs = Date.now() - tVerify - (checkMs ?? 0);
+    const checkTiming = checkMs !== undefined ? { checkMs } : {};
     this.log(
       `${card.name}/${skill}: ${fromUnits(amount)} USDC into escrow ${verified.order.slice(0, 8)}, ` +
         `hold ${verified.data.holdSecs}s (merchant ${TIER_NAMES[verified.data.merchantTier]}, me ${TIER_NAMES[verified.data.buyerTier]}` +
@@ -217,7 +252,7 @@ export class BuyerAgent {
       // not deliver against did, and the escrow's refund does not close it.
       const loan = await loanTaken(2);
       if (loan) this.log(`${card.name}/${skill}: the pool paid the escrow before the merchant failed; a refund goes to this wallet, and the loan is still owed`);
-      return { ...base, verified: false, instant: false, releaseAt: 0, receipts, timings: { quoteMs, verifyMs, payMs, totalMs: Date.now() - t0 }, failed: why, ...(loan ? { loan } : {}) };
+      return { ...base, verified: false, instant: false, releaseAt: 0, receipts, timings: { quoteMs, ...checkTiming, verifyMs, payMs, totalMs: Date.now() - t0 }, failed: why, ...(loan ? { loan } : {}) };
     }
 
     // 6. Check the delivery against the hash committed on-chain.
@@ -237,7 +272,7 @@ export class BuyerAgent {
       instant: Boolean(delivery?.instant),
       releaseAt: Number(onChain?.releaseAt ?? 0),
       receipts,
-      timings: { quoteMs, verifyMs, payMs, totalMs: Date.now() - t0, merchant: delivery?.timings },
+      timings: { quoteMs, ...checkTiming, verifyMs, payMs, totalMs: Date.now() - t0, merchant: delivery?.timings },
       ...(loan ? { loan } : {}),
     };
   }

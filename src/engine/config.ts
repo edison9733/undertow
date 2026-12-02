@@ -102,9 +102,67 @@ export const RULES = {
   guardDeviationBlock: -0.05,
   guardImpactWarn: 0.015,
   guardImpactBlock: 0.05,
+
+  // payment check (PAY-n rules in pay-check.ts); shares are 0..1
+  payPegWarn: 0.005, // a stablecoin more than 0.5% off 1 USD: warn (DEX prices of USDC sit about 0.15% off)
+  payPegBlock: 0.02, // more than 2% off: it is not holding its peg, block
+  payPriceGapWarn: 0.05, // Coingecko's aggregated price and the on-chain DEX price disagree by more than 5%
+  payPriceGapBlock: 0.2, // more than 20%: one of the two prices is not real (blocks the payee, warns the payer)
+  payExitWarn: 0.1, // selling it for USDC through Jupiter returns over 10% less than its paper value
+  payExitBlock: 0.3, // over 30% less: the paper price has no exit behind it
+  payNewWalletHours: 24, // a recipient first seen on Solana less than this many hours ago is brand new
+
+  // goods check (goods-check.ts): how far a delivered number may sit from Coingecko's reading now.
+  // Goods say when they were made, so some drift is expected: inside "ok" it is reported, not failed.
+  goodsPriceOk: 0.05, // price within 5% of now: confirmed
+  goodsPriceFalse: 0.2, // more than 20% off: false (5 to 20%: differs)
+  goodsMarketOk: 0.25, // liquidity and 24 h volume move faster: within 25% is confirmed
+  goodsMarketFalse: 0.6, // more than 60% off: false (25 to 60%: differs)
+  // Goods older than this are compared with a market that has had hours to move: past the "ok" band
+  // they differ, never false (a buyer checks within Tessera's hold window, minutes after delivery).
+  goodsFreshHours: 1,
+  // The real-volume share is re-read on the very trades the delivery measured (its newest trade is
+  // volume.to), so it does not drift; on 3 Dec 2026 honest TRUMP deliveries 10 minutes to 9 hours
+  // old re-read 0 points apart. Read from fresh trades instead, it moved up to 18 points in minutes.
+  goodsShareOk: 0.15, // real-volume share (0..1) within 0.15 of Undertow's re-read: confirmed
+  goodsShareFalse: 0.3, // more than 0.30 off: false (0.15 to 0.30: differs)
 } as const;
 
 export const SOL_MINT = "So11111111111111111111111111111111111111112";
 export const USDC_MINT = "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v";
-export const USDT_MINT = "Es9vMFrzaCERmJfrF4H2FYD4KCoNkY4wGFn5KF4PNMQf";
+// Tether's Solana mint. An earlier value here (…4wGFn5KF4PNMQf) was wrong: Coingecko returns 404 for it.
+export const USDT_MINT = "Es9vMFrzaCERmJfrF4H2FYD4KCoNkY11McCe8BenwNYB";
+export const PYUSD_MINT = "2b1kV6DkPAnxd5ixfnxCpjxmKwqjjaYmCZfHsFu24GXo";
 export const MAJOR_MINTS = new Set([SOL_MINT, USDC_MINT, USDT_MINT]);
+
+export interface KnownToken {
+  symbol: string;
+  name: string;
+  mint: string; // the issuer's canonical Solana mint
+  decimals: number;
+  stable: boolean; // pegged to 1 USD
+  coingeckoId: string;
+  issuerMint: string; // how the payment check names the canonical mint, e.g. "Circle's mint"
+}
+
+/** The tokens agents actually pay in. A token using one of these symbols on another mint is a look-alike. */
+export const KNOWN_TOKENS: readonly KnownToken[] = [
+  { symbol: "USDC", name: "USD Coin", mint: USDC_MINT, decimals: 6, stable: true, coingeckoId: "usd-coin", issuerMint: "Circle's mint" },
+  { symbol: "USDT", name: "Tether USD", mint: USDT_MINT, decimals: 6, stable: true, coingeckoId: "tether", issuerMint: "Tether's Solana mint" },
+  { symbol: "PYUSD", name: "PayPal USD", mint: PYUSD_MINT, decimals: 6, stable: true, coingeckoId: "paypal-usd", issuerMint: "the PayPal USD (Paxos) mint" },
+  { symbol: "SOL", name: "Wrapped SOL", mint: SOL_MINT, decimals: 9, stable: false, coingeckoId: "solana", issuerMint: "the wrapped SOL mint" },
+];
+
+export const DEVNET_USDC_MINT = "4zMMC9srt5Ri5X14GAgXhaHii3GnPAEERYPJgZJDncDU";
+
+/**
+ * Devnet tokens with no market of their own, valued as the mainnet token they stand for. Coingecko
+ * indexes mainnet only, so Circle's devnet USDC (what x402 and Tessera use in tests) is priced as USDC.
+ */
+export const DEVNET_TOKENS: Readonly<Record<string, { mainnetMint: string; symbol: string; note: string }>> = {
+  [DEVNET_USDC_MINT]: {
+    mainnetMint: USDC_MINT,
+    symbol: "USDC",
+    note: "This is Circle's devnet USDC. Devnet tokens have no market, so it is valued as mainnet USDC.",
+  },
+};

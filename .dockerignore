@@ -1,0 +1,31 @@
+# Used when an image is built from the repository root (tessera/Dockerfile.agents). Only what that image
+# needs goes in: the root package.json, Undertow's engine, its recorded Coingecko responses and Tessera.
+# Keys, .env files, delivery records and build output never do.
+*
+!package.json
+!src/engine
+!fixtures/recorded
+!tessera
+
+**/node_modules
+**/.env
+**/.env.*
+**/.keys
+**/.data
+**/*-keypair.json
+**/id.json
+**/wallet*.json
+**/deployer.json
+**/*.pem
+**/*.log
+**/.DS_Store
+**/.claude
+tessera/target
+tessera/.anchor
+tessera/test-ledger
+tessera/.surfpool
+tessera/docs
+tessera/apps/web/dist
+tessera/apps/web/public/decks
+tessera/apps/web/public/videos
+tessera/apps/web/slides

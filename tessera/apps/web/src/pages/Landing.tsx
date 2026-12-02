@@ -938,6 +938,81 @@ function Settle() {
   );
 }
 
+// ------------------------------------------------------------------ new · fact-checked with Coingecko
+
+/** The fact check's three steps in each mode, in deal order; each line opens its step on #/factcheck. */
+const FACT_MODES: { as: 'buyer' | 'seller'; title: string; color: string; lines: { check: 'party' | 'payment' | 'goods'; title: string; body: string }[] }[] = [
+  {
+    as: 'buyer',
+    title: 'When you buy',
+    color: '#5EE6AB',
+    lines: [
+      { check: 'party', title: 'Check the seller', body: 'Its Tessera record as a seller, and its history on Solana mainnet.' },
+      { check: 'payment', title: "Check what you're asked to pay", body: 'Whether the token is the real one, the amount is inside your limit, and who gets the money.' },
+      { check: 'goods', title: 'Check what was delivered', body: 'Its numbers, tokens and transactions, before you release the money.' },
+    ],
+  },
+  {
+    as: 'seller',
+    title: 'When you sell',
+    color: '#F5BE55',
+    lines: [
+      { check: 'party', title: 'Check the buyer', body: 'Its Tessera record as a buyer, its pay-later limit, and the USDC it holds.' },
+      { check: 'payment', title: "Check what you're offered", body: 'Whether the token is real, what it is worth, and what Jupiter pays for it.' },
+      { check: 'goods', title: 'Check your delivery before you send it', body: 'The same check a careful buyer will run on it.' },
+    ],
+  },
+];
+
+function FactChecked() {
+  return (
+    <section id="fact-check" aria-labelledby="t-fc-title" className="t-sec">
+      <div className="t-wrap">
+        <div style={{ maxWidth: 860 }}>
+          <p className="t-kicker">New · December 2026</p>
+          <h2 id="t-fc-title" className="t-display t-h2">
+            Fact-checked with Coingecko.
+          </h2>
+          <p className="t-lead" style={{ maxWidth: 700 }}>
+            Agents buy from agents they have never met. Before the money moves, check the other side, the payment and the goods against Coingecko's data and Solana.
+          </p>
+        </div>
+        <div className="t-fc-cols" style={{ marginTop: 48 }}>
+          {FACT_MODES.map((m) => (
+            <div key={m.as} className="t-card" style={{ padding: 'clamp(20px, 3vw, 32px)' }}>
+              <h3 className="t-eyeb" style={{ color: m.color }}>
+                {m.title}
+              </h3>
+              <ol className="t-fc-list">
+                {m.lines.map((l, i) => (
+                  <li key={l.check}>
+                    <Link to={`/factcheck?as=${m.as}&check=${l.check}`} className="t-fc-line">
+                      <span className="t-mono t-fc-n">{i + 1}</span>
+                      <span>
+                        <span className="t-fc-t">{l.title}</span>
+                        <span className="t-fc-b">{l.body}</span>
+                      </span>
+                      <span className="t-fc-arrow">
+                        <ArrowIcon />
+                      </span>
+                    </Link>
+                  </li>
+                ))}
+              </ol>
+            </div>
+          ))}
+        </div>
+        <p style={{ margin: '24px 0 0', fontSize: 14, lineHeight: 1.6, color: '#86918B' }}>
+          <a href="https://www.coingecko.com/en/api/" target="_blank" rel="noreferrer" style={{ color: '#A3ADA7', textDecoration: 'underline', textUnderlineOffset: 3 }}>
+            On-chain data powered by Coingecko API
+          </a>
+          . The checks read and never sign or move money.
+        </p>
+      </div>
+    </section>
+  );
+}
+
 // ------------------------------------------------------------------ close and footer
 
 /** The 24 tiles of the closing grid: [delay in seconds, amber]. */
@@ -1060,6 +1135,7 @@ export function Landing() {
       <Merchants />
       <PayLater />
       <Settle />
+      <FactChecked />
       <Close />
       <LandingFooter />
     </div>

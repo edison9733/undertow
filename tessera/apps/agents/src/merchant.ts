@@ -42,7 +42,7 @@ import {
 import { config } from './config.js';
 import { facilitators, PaymentExpired, SettlementFailed, verifyAndSettle, type Settled } from './facilitator.js';
 import { payLaterOption, PaymentRefused, settlePayLater } from './paylater.js';
-import { canonical, hashOf, SERVICES, type Service } from './services.js';
+import { canonical, hashOf, isListed, SERVICES, type Service } from './services.js';
 import { appendLineDurable, dataFile, readJsonFile, writeFileDurable } from './store.js';
 import { chainNow, sleep } from '../../../scripts/lib.js';
 
@@ -359,10 +359,19 @@ export class MerchantAgent {
     return this.signer.identity.address;
   }
 
+  /**
+   * Every service this merchant knows, listed or not: what it delivers,
+   * refunds and is judged by. New quotes use `menu`.
+   */
   service(sku: string): Service {
     const s = this.services.find((x) => x.sku === sku);
     if (!s) throw new Error(`${this.id} does not sell "${sku}"`);
     return s;
+  }
+
+  /** What this merchant offers right now: its agent card, the catalog and new quotes. */
+  get menu(): Service[] {
+    return this.services.filter(isListed);
   }
 
   private get stateFile(): string {
@@ -458,6 +467,7 @@ export class MerchantAgent {
   async quote(req: { buyer: string; sku: string; input?: unknown; minHoldSecs?: number; resourceUrl: string; client?: string }): Promise<Quote> {
     const buyer = address(req.buyer);
     const service = this.service(req.sku);
+    if (!isListed(service)) throw new Error(`${this.id} is not selling "${req.sku}" right now`);
     const input = req.input ?? {};
     if (typeof input !== 'object' || input === null || Array.isArray(input) || canonical(input).length > MAX_INPUT_BYTES) {
       throw new Error(`input must be a JSON object of at most ${MAX_INPUT_BYTES} bytes`);

@@ -7,7 +7,7 @@ import { promises as fs } from "node:fs";
 import path from "node:path";
 import type { EngineConfig } from "./config";
 import type { CallRecord } from "./types";
-import { Run } from "./run";
+import { pause, Run } from "./run";
 
 export class CgError extends Error {
   constructor(
@@ -51,7 +51,7 @@ function maxPerHour(): number {
 }
 function takeBudget(): boolean {
   const now = Date.now();
-  while (callTimes.length && now - callTimes[0] > 3_600_000) callTimes.shift();
+  for (let oldest = callTimes[0]; oldest !== undefined && now - oldest > 3_600_000; oldest = callTimes[0]) callTimes.shift();
   if (callTimes.length >= maxPerHour()) return false;
   callTimes.push(now);
   return true;
@@ -65,13 +65,13 @@ async function acquire() {
     inFlight++;
     return;
   }
+  // release() hands its slot straight to the longest waiter, so inFlight already counts this one.
   await new Promise<void>((resolve) => waiters.push(resolve));
-  inFlight++;
 }
 function release() {
-  inFlight--;
   const next = waiters.shift();
   if (next) next();
+  else inFlight--;
 }
 
 export function buildPath(p: string, params?: Params): string {
@@ -109,6 +109,8 @@ export class Coingecko {
     const full = buildPath(p, params);
     const id = this.run.nextId("coingecko");
     if (this.cfg.mode === "replay") return this.replay<T>(full, id);
+    // A run its caller gave up on starts no new request, and spends none of the hourly budget.
+    this.run.checkStopped();
 
     const hit = cache.get(full);
     if (hit && Date.now() - hit.at < ttlFor(full)) {
@@ -120,6 +122,7 @@ export class Coingecko {
       this.run.addCall({ id, service: "coingecko", path: full, status: 429, ms: 0, source: "live" });
       throw new CgError("Undertow's hourly Coingecko budget is used up. Try again later.", 429, full);
     }
+    const stop = this.run.signal;
     let attempt = 0;
     for (;;) {
       attempt++;
@@ -130,7 +133,11 @@ export class Coingecko {
       try {
         const ctl = new AbortController();
         const timer = setTimeout(() => ctl.abort(), 25_000);
+        // The run's own stop cancels the request in flight too.
+        const cancel = () => ctl.abort();
+        stop?.addEventListener("abort", cancel, { once: true });
         try {
+          if (stop?.aborted) ctl.abort();
           const res = await fetch(this.cfg.cgBase + full, {
             headers: { accept: "application/json", [this.cfg.cgHeader]: this.cfg.cgKey ?? "" },
             signal: ctl.signal,
@@ -145,6 +152,7 @@ export class Coingecko {
           }
         } finally {
           clearTimeout(timer);
+          stop?.removeEventListener("abort", cancel);
         }
       } catch (err) {
         status = 0;
@@ -153,9 +161,13 @@ export class Coingecko {
         release();
       }
       const ms = Date.now() - t0;
+      if (stop?.aborted) {
+        this.run.addCall({ id, service: "coingecko", path: full, status: 0, ms, source: "live" });
+        this.run.checkStopped();
+      }
       const retryable = status === 429 || status === 0 || status >= 500;
       if (retryable && attempt < 3) {
-        await new Promise((r) => setTimeout(r, attempt === 1 ? 1200 : 3500));
+        await pause(attempt === 1 ? 1200 : 3500, stop);
         continue;
       }
       const call = this.run.addCall({ id, service: "coingecko", path: full, status, ms, source: "live" });

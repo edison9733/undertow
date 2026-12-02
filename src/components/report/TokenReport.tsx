@@ -53,10 +53,11 @@ function reducer(s: State, a: Action): State {
       return { ...INITIAL, startedAt: a.at };
     case "step": {
       const i = s.steps.findIndex((x) => x.step === a.step);
+      const prev = s.steps[i]; // undefined when the step is new (i is -1)
       const t1 = a.status === "start" ? null : a.at;
-      if (i < 0) return { ...s, steps: [...s.steps, { step: a.step, label: a.label, status: a.status, detail: a.detail, t0: a.at, t1 }] };
+      if (!prev) return { ...s, steps: [...s.steps, { step: a.step, label: a.label, status: a.status, detail: a.detail, t0: a.at, t1 }] };
       const steps = s.steps.slice();
-      steps[i] = { ...steps[i], label: a.label, status: a.status, detail: a.detail ?? steps[i].detail, t1 };
+      steps[i] = { ...prev, label: a.label, status: a.status, detail: a.detail ?? prev.detail, t1 };
       return { ...s, steps };
     }
     case "report":

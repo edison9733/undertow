@@ -83,7 +83,7 @@ export async function scanPools(opts: { limit?: number; config?: EngineConfig; o
   let i = 0;
   const worker = async () => {
     while (i < picked.length) {
-      const c = picked[i++];
+      const c = picked[i++]!; // i < picked.length was checked just above, with no await in between
       run.step(`check-${c.mint}`, `Check ${c.symbol}`, "start");
       try {
         const r = await analyzeToken(c.mint, { depth: "quick", config: cfg });

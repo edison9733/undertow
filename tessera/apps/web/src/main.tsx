@@ -6,6 +6,7 @@ import { UpdateDeck } from './deck/update';
 import { RouterProvider, useMatch, usePath } from './lib/router';
 import { AgentProfile, Agents } from './pages/Agents';
 import { Approve } from './pages/Approve';
+import { FactCheck } from './pages/FactCheck';
 import { Formula } from './pages/Formula';
 import { Landing } from './pages/Landing';
 import { Market } from './pages/Market';
@@ -37,6 +38,7 @@ function Routes() {
   if (path.startsWith('/network')) return <Titled name="Live network"><Network /></Titled>;
   if (path.startsWith('/agents')) return <Titled name="Agents"><Agents /></Titled>;
   if (path.startsWith('/market')) return <Titled name="Market"><Market /></Titled>;
+  if (path.startsWith('/factcheck')) return <Titled name="Fact check"><FactCheck /></Titled>;
   if (path.startsWith('/formula')) return <Titled name="The score"><Formula /></Titled>;
   if (path.startsWith('/review')) return <Titled name="Review"><Review order={review?.order} /></Titled>;
   return <Titled><Landing /></Titled>;

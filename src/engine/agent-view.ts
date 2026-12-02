@@ -15,7 +15,9 @@ export function agentView(r: Report) {
       realShare: round(r.tape.realShare),
       botShare: round(r.tape.botShare),
       roundTripShare: round(r.tape.churnShare),
-      window: `${r.facts.trades?.display ?? r.tape.trades} trades over ${r.facts.window?.display ?? "n/a"} (${r.tape.from} to ${r.tape.to})`,
+      window: r.tape.trades
+        ? `${r.facts.trades?.display ?? r.tape.trades} trades over ${r.facts.window?.display ?? "n/a"} (${r.tape.from} to ${r.tape.to})`
+        : "no trades in the last day",
       wallets: r.tape.wallets,
       volumeUsd: Math.round(r.tape.volumeUsd),
     },

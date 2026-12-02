@@ -140,7 +140,11 @@ export function BriefCard({ report }: { report: Report }) {
   const { facts } = useFacts();
   const origins = useMemo(() => {
     const set = new Set<Fact["origin"]>();
-    for (const s of b.sentences) for (const p of slotParts(s)) if ("fact" in p && facts[p.fact]) set.add(facts[p.fact].origin);
+    for (const s of b.sentences)
+      for (const p of slotParts(s)) {
+        const f = "fact" in p ? facts[p.fact] : undefined;
+        if (f) set.add(f.origin);
+      }
     return [...set];
   }, [b.sentences, facts]);
   if (!b.sentences.length) return null;

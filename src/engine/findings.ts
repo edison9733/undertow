@@ -183,8 +183,8 @@ export function buildFindings(run: Run, x: FindingInput): { findings: Finding[];
 
   // ---- bots ----
   const bots = tapeWallets.filter((w) => w.behaviour === "bot");
-  if (enough && (tape.botShare >= RULES.botShareMedium || bots.length >= RULES.botMinWallets)) {
-    const busiest = [...bots].sort((a, b) => b.trades - a.trades)[0];
+  const busiest = [...bots].sort((a, b) => b.trades - a.trades)[0];
+  if (busiest && enough && (tape.botShare >= RULES.botShareMedium || bots.length >= RULES.botMinWallets)) {
     F("bot_top_trades", "Trades by the busiest bot", busiest.trades, count(busiest.trades), "computed", tapeBasis(`trades by ${busiest.address}`));
     F("bot_top_gap", "Busiest bot's median gap", busiest.medianGapSec, busiest.medianGapSec === null ? "n/a" : `${Math.round(busiest.medianGapSec)} s`, "computed", tapeBasis(`median gap for ${busiest.address}`));
     add({

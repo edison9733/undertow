@@ -9,6 +9,7 @@ const LINKS: [string, string][] = [
   ['/network', 'Live network'],
   ['/agents', 'Agents'],
   ['/market', 'Market'],
+  ['/factcheck', 'Fact check'],
   ['/review', 'Review'],
   ['/formula', 'The score'],
   ['/pay-later', 'Pay Later'],

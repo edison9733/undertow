@@ -1,13 +1,16 @@
 /**
- * What the merchant agents sell. Each service is small and local on purpose:
+ * What the merchant agents sell. Most services are small and local on purpose:
  * no API keys, nothing to sign up for, and every answer is something the
  * buyer can check. They stand in for real paid APIs; the payment, escrow and
- * scoring around them are the real thing.
+ * scoring around them are the real thing. The exception, added in December
+ * 2026, is the token fact check (factcheck.ts), backed by the Coingecko
+ * on-chain API through Undertow's engine.
  */
 import { isAddress, type Address } from '@solana/kit';
 import { agentPdaOf, canonicalJson, fetchMaybeAgent, hashJson, sha256, score, toHex, toUnits, TIER_NAMES } from '@tessera/sdk';
 import { getConfig, read, type Actor } from './chain.js';
 import { chainNow } from '../../../scripts/lib.js';
+import { tokenCheck } from './factcheck.js';
 
 export type Service = {
   sku: string;
@@ -26,7 +29,17 @@ export type Service = {
   run(input: unknown, ctx: { actor: Actor }): Promise<unknown>;
   /** What the arbiter checks when a delivery is disputed: is this a valid answer to that request? */
   valid(output: unknown, input?: unknown): boolean;
+  /**
+   * Whether the service is on the menu right now (agent card, catalog, new
+   * quotes). Absent means always. A service off the menu is still known to its
+   * merchant, so orders already paid for it are delivered or refunded and its
+   * disputes can still be judged.
+   */
+  listed?: () => boolean;
 };
+
+/** A service a merchant offers right now. */
+export const isListed = (s: Service): boolean => s.listed?.() ?? true;
 
 const MAX_TEXT = 4000;
 const isRecord = (v: unknown): v is Record<string, unknown> => typeof v === 'object' && v !== null;
@@ -189,7 +202,8 @@ const junk: Service = {
 export const SERVICES: Record<string, Service[]> = {
   atlas: [telemetry],
   quill: [summary],
-  vera: [creditReport],
+  // The token fact check is listed only while this server has a Coingecko key (see factcheck.ts).
+  vera: [creditReport, tokenCheck],
   pixel: [identicon],
   mallory: [junk],
   washer: [junk],

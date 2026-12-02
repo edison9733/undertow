@@ -9,9 +9,9 @@ const inter = Inter({ subsets: ["latin"], variable: "--font-inter", display: "sw
 const mono = JetBrains_Mono({ subsets: ["latin"], variable: "--font-jetbrains", display: "swap" });
 
 export const metadata: Metadata = {
-  title: { default: "Undertow: who is really trading a Solana token", template: "%s · Undertow" },
+  title: { default: "Undertow: the check an AI agent runs before its money moves", template: "%s · Undertow" },
   description:
-    "Volume lies. Wallets don't. Undertow is an AI agent that shows who is really trading a Solana token: bots, round trips, brand-new wallets or real traders, with a Solana receipt behind every number.",
+    "Volume lies. Wallets don't. Before an AI agent buys a Solana token, pays an x402 bill or accepts a payment, Undertow checks whether the volume is real, whether the payment is what it says and who is on the other side, with the rule and the receipts behind every reason. On-chain data powered by Coingecko API.",
   applicationName: "Undertow",
 };
 

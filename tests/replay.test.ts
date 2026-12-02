@@ -16,7 +16,7 @@ function slotsIn(r: Report): string[] {
     ...r.wallets.map((w) => w.summary),
     ...r.brief.sentences,
   ];
-  return texts.flatMap((t) => [...t.matchAll(SLOT)].map((m) => m[1]));
+  return texts.flatMap((t) => [...t.matchAll(SLOT)].map((m) => m[1] ?? ""));
 }
 
 describe("replay of recorded Coingecko data", () => {

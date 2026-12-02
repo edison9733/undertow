@@ -8,7 +8,7 @@ export const GITHUB_URL = "https://github.com/edison9733/undertow";
 
 export const SOL_MINT = "So11111111111111111111111111111111111111112";
 export const USDC_MINT = "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v";
-export const USDT_MINT = "Es9vMFrzaCERmJfrF4H2FYD4KCoNkY4wGFn5KF4PNMQf";
+export const USDT_MINT = "Es9vMFrzaCERmJfrF4H2FYD4KCoNkY11McCe8BenwNYB";
 export const KNOWN_MINTS: Record<string, string> = { [SOL_MINT]: "SOL", [USDC_MINT]: "USDC", [USDT_MINT]: "USDT" };
 
 /**
@@ -66,7 +66,10 @@ export const SERVICE_NAME: Record<CallRecord["service"], string> = { coingecko: 
 /** Call ids (c1, r2, j1) named in a fact's basis, in order, without repeats. */
 export function callIdsIn(text: string): string[] {
   const out: string[] = [];
-  for (const m of text.matchAll(/\b([crj]\d+)\b/g)) if (!out.includes(m[1])) out.push(m[1]);
+  for (const m of text.matchAll(/\b([crj]\d+)\b/g)) {
+    const id = m[1];
+    if (id !== undefined && !out.includes(id)) out.push(id);
+  }
   return out;
 }
 
@@ -79,7 +82,8 @@ export function extractQuery(raw: string): string {
   if (!s) return "";
   if (s.includes("/")) {
     const parts = s.split(/[/?#&=]/).filter((p) => B58.test(p));
-    if (parts.length) return parts[parts.length - 1];
+    const last = parts[parts.length - 1];
+    if (last !== undefined) return last;
   }
   return s.replace(/^\$/, "").slice(0, 64);
 }

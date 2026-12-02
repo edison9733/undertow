@@ -86,7 +86,7 @@ export async function agentCard(m: MerchantAgent) {
             network: config.network,
             wallet: m.wallet,
             x402Resource: `${base}/x402/{skill}`,
-            prices: Object.fromEntries(m.services.map((s) => [s.sku, s.price.toString()])),
+            prices: Object.fromEntries(m.menu.map((s) => [s.sku, s.price.toString()])),
             decimals: USDC_DECIMALS,
             standing: await m.standing(),
           },
@@ -95,7 +95,7 @@ export async function agentCard(m: MerchantAgent) {
     },
     defaultInputModes: ['application/json'],
     defaultOutputModes: ['application/json'],
-    skills: m.services.map((s) => ({
+    skills: m.menu.map((s) => ({
       id: s.sku,
       name: s.name,
       description: `${s.description} ${fromUnits(s.price)} USDC per call.`,

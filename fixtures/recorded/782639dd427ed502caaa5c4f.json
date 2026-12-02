@@ -1,0 +1,1 @@
+{"path":"jupiter:/swap/v1/quote?inputMint=5vJmAfBjsS6wEHcgQGNm69P3fbyPmUU1dVfE5j1rraVZ&outputMint=EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v&amount=100000000&slippageBps=100","recordedAt":"2026-12-02T12:40:08.920Z","status":400,"body":{"errorCode":"NO_ROUTES_FOUND","error":"No routes found"}}

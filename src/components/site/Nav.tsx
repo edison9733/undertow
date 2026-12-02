@@ -6,10 +6,14 @@ import { GITHUB_URL } from "@/lib/ui";
 import { IconGithub } from "@/components/ui/icons";
 import { Logo } from "./Logo";
 
+// Six links. On a phone the row has room for five, so Wallet (`wide`) is left out there and stays
+// reachable from the footer (the CSS block "Home: three questions, ..." in globals.css).
 const LINKS = [
   { href: "/", label: "Check", active: (p: string) => p === "/" || p.startsWith("/t/") },
   { href: "/guard", label: "Guard", active: (p: string) => p.startsWith("/guard") },
-  { href: "/wallet", label: "My wallet", active: (p: string) => p.startsWith("/wallet") },
+  { href: "/pay", label: "Pay check", active: (p: string) => p.startsWith("/pay") },
+  { href: "/wallet", label: "Wallet", active: (p: string) => p.startsWith("/wallet"), wide: true },
+  { href: "/why", label: "Why", active: (p: string) => p.startsWith("/why") },
   { href: "/methods", label: "Methods", active: (p: string) => p.startsWith("/methods") },
 ];
 
@@ -24,7 +28,7 @@ export function Nav() {
         </Link>
         <nav className="nav-links" aria-label="Main">
           {LINKS.map((l) => (
-            <Link key={l.href} href={l.href} className="nav-link" aria-current={l.active(path) ? "page" : undefined}>
+            <Link key={l.href} href={l.href} className={l.wide ? "nav-link nav-link--wide" : "nav-link"} aria-current={l.active(path) ? "page" : undefined}>
               {l.label}
             </Link>
           ))}

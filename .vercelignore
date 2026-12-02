@@ -1,0 +1,3 @@
+# The website on Vercel is the Next.js app at the root. Tessera (tessera/) is deployed on its own: its
+# website, API and agents have their own hosting (see tessera/README.md), so none of it is uploaded here.
+/tessera

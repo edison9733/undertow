@@ -4168,3 +4168,645 @@ tbody.is-open > tr:first-child td {
     scroll-behavior: auto !important;
   }
 }
+
+/* ------------------------------------------------------------ payment check (/pay) */
+
+.pay-examples {
+  display: grid;
+  gap: 8px;
+}
+
+.pay-ex-list {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.pay-ex {
+  display: grid;
+  align-content: start;
+  gap: 4px;
+  padding: 12px 14px;
+  border-radius: var(--radius);
+  border: 1px solid var(--line-2);
+  background: var(--surface);
+  color: var(--ink);
+  text-align: left;
+  cursor: pointer;
+  transition: border-color 0.15s ease, background 0.15s ease;
+}
+
+.pay-ex:hover {
+  border-color: var(--accent);
+  background: var(--surface-2);
+}
+
+.pay-ex:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.pay-ex strong {
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.pay-ex span {
+  font-size: 13px;
+  line-height: 1.45;
+  color: var(--ink-2);
+}
+
+.pay-ex em {
+  font-style: normal;
+  font-size: 11.5px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--accent);
+}
+
+@media (max-width: 700px) {
+  .pay-ex-list {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.pay-seg {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 4px;
+  padding: 4px;
+  border-radius: var(--radius);
+  border: 1px solid var(--line);
+  background: var(--bg-2);
+}
+
+.pay-seg button {
+  height: 34px;
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--ink-2);
+  font-size: 14px;
+  font-weight: 550;
+  cursor: pointer;
+}
+
+.pay-seg button:hover {
+  color: var(--ink);
+}
+
+.pay-seg button[aria-pressed="true"] {
+  background: var(--surface-3);
+  color: var(--ink);
+}
+
+.pay-role {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.pay-role legend {
+  padding: 0;
+  margin-bottom: 6px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--ink-2);
+}
+
+.pay-role label {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  height: 36px;
+  padding: 0 14px;
+  border-radius: 999px;
+  border: 1px solid var(--line-2);
+  background: var(--surface);
+  color: var(--ink-2);
+  font-size: 14px;
+  cursor: pointer;
+}
+
+.pay-role label.is-on {
+  color: var(--accent);
+  border-color: rgb(92 200 255 / 0.55);
+  background: rgb(92 200 255 / 0.08);
+}
+
+.pay-role label:focus-within {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.pay-role input {
+  margin: 0;
+  accent-color: var(--accent);
+}
+
+.pay-role input:focus-visible {
+  outline: none;
+}
+
+.pay-form .field-row > .field:only-child {
+  grid-column: 1 / -1;
+}
+
+.pay-402 {
+  height: auto;
+  min-height: 190px;
+  padding: 10px 12px;
+  font-size: 13px;
+  line-height: 1.5;
+  resize: vertical;
+}
+
+.pay-hint {
+  overflow-wrap: anywhere;
+}
+
+.pay-side-line {
+  margin-top: 10px;
+  color: var(--ink-2);
+}
+
+/* the answer */
+.pay-decision .decision-label {
+  font-size: clamp(28px, 7vw, 40px);
+}
+
+.pay-summary {
+  margin-top: 6px;
+  color: var(--ink);
+  overflow-wrap: anywhere;
+}
+
+.pay-for {
+  margin-top: 6px;
+  font-size: 13px;
+  color: var(--ink-2);
+  overflow-wrap: anywhere;
+}
+
+.pay-for span {
+  margin-right: 6px;
+  font-size: 11.5px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--ink-3);
+}
+
+.pay-allpass {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 14px;
+  color: var(--real);
+  font-size: 14.5px;
+}
+
+.pay-more {
+  margin-top: 10px;
+}
+
+.pay-options {
+  display: grid;
+  gap: 10px;
+}
+
+.pay-block h2 {
+  margin-top: 4px;
+  font-size: 19px;
+}
+
+.pay-answer {
+  margin-top: 10px;
+  font-size: 14.5px;
+  overflow-wrap: anywhere;
+}
+
+.pay-verdict {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+  color: var(--ink-2);
+}
+
+.pay-name {
+  font-family: var(--font-sans);
+}
+
+.pay-atomic {
+  display: block;
+  font-size: 12px;
+  color: var(--ink-3);
+}
+
+.pay-holdings {
+  font-size: 13px;
+}
+
+.pay-labels {
+  display: inline-flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 4px;
+}
+
+.pay-link {
+  margin-top: 14px;
+}
+
+.pay-sub {
+  margin-top: 6px;
+}
+
+.pay-tx {
+  margin-top: 14px;
+}
+
+.pay-tx .side-sub {
+  margin-top: 0;
+}
+
+.pay-tx ul {
+  list-style: none;
+  margin: 6px 0 0;
+  padding: 0;
+  display: grid;
+  gap: 4px;
+  font-size: 13.5px;
+}
+
+.pay-tx li {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.pay-note {
+  margin-top: 12px;
+  overflow-wrap: anywhere;
+}
+
+.pay-reasons {
+  list-style: none;
+  margin: 14px 0 0;
+  padding: 0;
+  display: grid;
+}
+
+.pay-reason {
+  display: flex;
+  gap: 10px;
+  align-items: flex-start;
+  padding: 10px 0;
+  border-top: 1px solid var(--line);
+  font-size: 14.5px;
+}
+
+.pay-reason:first-child {
+  padding-top: 0;
+  border-top: 0;
+}
+
+.pay-reason .icon {
+  margin-top: 3px;
+}
+
+.pay-reason-body {
+  display: grid;
+  gap: 6px;
+  min-width: 0;
+}
+
+.pay-reason-body p {
+  overflow-wrap: anywhere;
+}
+
+.pay-reason .tag {
+  margin-right: 4px;
+  font-family: var(--font-mono);
+}
+
+.pay-receipts {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+
+.pay-receipts > span:first-child {
+  font-size: 11.5px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--ink-3);
+}
+
+.pay-foot {
+  display: grid;
+  gap: 4px;
+  padding: 0 4px;
+}
+
+.pay-foot .attr {
+  margin-top: 0;
+}
+
+@media (max-width: 460px) {
+  .pay-block .kv div {
+    flex-wrap: wrap;
+    gap: 2px 16px;
+  }
+
+  .pay-block .kv dd {
+    margin-left: auto;
+  }
+}
+
+/* A fifth nav link ("Pay check"): keep the links inside a phone-width row. */
+@media (max-width: 420px) {
+  .nav-link {
+    padding: 6px 6px;
+    font-size: 13.5px;
+  }
+}
+
+@media (max-width: 360px) {
+  .nav-links {
+    flex-wrap: wrap;
+    justify-content: flex-start;
+  }
+
+  .nav-link {
+    padding: 5px 5px;
+    font-size: 13px;
+  }
+}
+
+/* Sources and status tags (why page, home page) */
+
+/* <Src>: the source next to an outside number, "Bitquery, Sep 2026". Quiet, but plainly a link. */
+.src {
+  width: fit-content;
+  max-width: 100%;
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--ink-3);
+  text-decoration: underline dotted;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 3px;
+  white-space: nowrap;
+}
+
+.src:hover {
+  color: var(--ink-2);
+  text-decoration-style: solid;
+}
+
+/* In a table column, or on the narrowest phones, a long publisher may wrap. */
+.tbl .src {
+  white-space: normal;
+}
+
+@media (max-width: 360px) {
+  .src {
+    white-space: normal;
+  }
+}
+
+/* <Tag>: what is built. Square corners keep it apart from the round verdict chips. */
+.stag {
+  --st: var(--ink-3);
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  width: fit-content;
+  max-width: 100%;
+  min-height: 20px;
+  padding: 2px 8px;
+  border-radius: 5px;
+  font-size: 11.5px;
+  font-weight: 600;
+  line-height: 1.3;
+  letter-spacing: 0.01em;
+  color: var(--st);
+  background: color-mix(in srgb, var(--st) 10%, transparent);
+  border: 1px solid color-mix(in srgb, var(--st) 38%, transparent);
+  vertical-align: middle;
+}
+
+.stag::before {
+  content: "";
+  flex: none;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: currentColor;
+}
+
+.stag--run {
+  --st: var(--clear);
+}
+
+.stag--new {
+  --st: var(--accent);
+}
+
+.stag--devnet {
+  --st: var(--ink-3);
+}
+
+/* Test money: a hollow dot. */
+.stag--devnet::before {
+  background: transparent;
+  box-shadow: inset 0 0 0 1px currentColor;
+}
+
+/* After a title, as on the /pay heading or a card's h3. */
+:is(h1, h2, h3, h4) .stag {
+  margin-left: 8px;
+}
+
+/* Home: three questions, why this exists, payment path */
+
+/* The hero's link to the payment check, under the search box and the example chips. */
+.hero-pay {
+  margin-top: 14px;
+  font-size: 14px;
+}
+
+.hero-pay a {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-weight: 500;
+}
+
+/* "Three questions": .way cards with the status tag beside the title and the status line at the foot. */
+.way-top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px 10px;
+}
+
+.way .way-status {
+  margin-top: auto;
+  padding-top: 2px;
+  font-size: 12.5px;
+  color: var(--ink-3);
+}
+
+.way-status + .way-link {
+  margin-top: 0;
+}
+
+/* "Why this exists": the problem, how we know, what Undertow does, in that order. */
+.home-why {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.home-why-card {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+  padding: 18px;
+  border-radius: var(--radius-lg);
+  border: 1px solid var(--line);
+  background: var(--surface);
+}
+
+.home-why-card h3 {
+  font-size: 16px;
+}
+
+.home-why-card dl {
+  display: grid;
+  gap: 14px;
+  margin: 6px 0 0;
+}
+
+.home-why-card dt {
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--ink-3);
+}
+
+.home-why-card dd {
+  display: grid;
+  gap: 6px;
+  margin: 4px 0 0;
+  font-size: 14px;
+  color: var(--ink-2);
+}
+
+.home-why-problem dd {
+  color: var(--ink);
+}
+
+.home-why-status {
+  display: grid;
+  gap: 8px;
+  margin-top: auto;
+  padding-top: 12px;
+  border-top: 1px solid var(--line);
+  font-size: 12.5px;
+  color: var(--ink-3);
+}
+
+.home-why-status .stag {
+  margin-right: 8px;
+}
+
+.home-why-more {
+  font-weight: 500;
+  white-space: nowrap;
+}
+
+@media (max-width: 900px) {
+  .home-why {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* The payment path: five steps in one row on a wide screen, two columns on a tablet, stacked on a phone. */
+.home-path {
+  margin-top: 44px;
+}
+
+.steps--five {
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+}
+
+.step-card > .stag {
+  margin-top: 2px;
+}
+
+@media (max-width: 1000px) {
+  .steps--five {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .steps--five > li:last-child {
+    grid-column: 1 / -1;
+  }
+}
+
+@media (max-width: 560px) {
+  .steps--five {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* Nav: six links. Below 441px the row has room for five, so Wallet (in the footer too) is left out. */
+@media (max-width: 440px) {
+  .nav-link--wide {
+    display: none;
+  }
+}
+
+/* Just above the phone layout, six links leave no room for the word "GitHub": keep the icon. */
+@media (min-width: 721px) and (max-width: 780px) {
+  .nav-gh-text {
+    display: none;
+  }
+}
+
+/* Footer: six links in a small grid, so the text column keeps its width. */
+.footer-links--grid {
+  display: grid;
+  grid-template-columns: repeat(2, max-content);
+  gap: 6px 24px;
+}
+
+@media (max-width: 860px) {
+  .footer-links--grid {
+    grid-template-columns: repeat(3, max-content);
+  }
+}
+
+/* /pay: the status line under the lede. */
+.pay-new-line {
+  margin-top: 10px;
+  font-size: 13.5px;
+  color: var(--ink-3);
+}
+
+/* A source link inside a sideways-scrolling table must not widen the page (its hidden "Source:" text is positioned). */
+.table-wrap { position: relative; }

@@ -69,7 +69,7 @@ export async function checkWallet(address: string, opts: { config?: EngineConfig
   let i = 0;
   const worker = async () => {
     while (i < toCheck.length) {
-      const h = toCheck[i++];
+      const h = toCheck[i++]!; // i < toCheck.length was checked just above, with no await in between
       run.step(`check-${h.mint}`, `Check ${h.symbol}`, "start");
       try {
         const rep = await analyzeToken(h.mint, { depth: "quick", config: cfg });

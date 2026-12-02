@@ -3,7 +3,7 @@
 
 import { RULES, type EngineConfig } from "./config";
 import type { ReceiptCheck, TradeRow, WalletTrace } from "./types";
-import { Run } from "./run";
+import { pause, Run } from "./run";
 
 const B58 = /^[1-9A-HJ-NP-Za-km-z]+$/;
 export function isAddress(s: string): boolean {
@@ -12,6 +12,10 @@ export function isAddress(s: string): boolean {
 export function isSignature(s: string): boolean {
   return s.length >= 64 && s.length <= 90 && B58.test(s);
 }
+
+/** Transactions already read live, by RPC and signature (see SolanaRpc.getTransaction). */
+const seenTx = new Map<string, unknown>();
+const SEEN_TX_MAX = 300;
 
 export class SolanaRpc {
   constructor(
@@ -25,15 +29,23 @@ export class SolanaRpc {
       const c = this.run.addCall({ id, service: "solana-rpc", path: method, status: 0, ms: 0, source: "replay" });
       return { result: null, callId: c.id, error: "not checked in replay mode" };
     }
+    const stop = this.run.signal;
     let attempt = 0;
     for (;;) {
       attempt++;
       const t0 = Date.now();
       let status = 0;
       let body: any = null;
+      if (stop?.aborted) {
+        // The run's caller gave up: no new request, and none of the retries.
+        const c = this.run.addCall({ id, service: "solana-rpc", path: method, status: 0, ms: 0, source: "live" });
+        return { result: null, callId: c.id, error: "stopped: the check was cancelled" };
+      }
       try {
         const ctl = new AbortController();
         const timer = setTimeout(() => ctl.abort(), 15_000);
+        const cancel = () => ctl.abort();
+        stop?.addEventListener("abort", cancel, { once: true });
         try {
           const res = await fetch(this.cfg.rpcUrl, {
             method: "POST",
@@ -46,12 +58,13 @@ export class SolanaRpc {
           body = await res.json().catch(() => null);
         } finally {
           clearTimeout(timer);
+          stop?.removeEventListener("abort", cancel);
         }
       } catch {
         status = 0;
       }
-      if ((status === 429 || status === 0 || status >= 500) && attempt < 3) {
-        await new Promise((r) => setTimeout(r, attempt * 1500));
+      if ((status === 429 || status === 0 || status >= 500) && attempt < 3 && !stop?.aborted) {
+        await pause(attempt * 1500, stop);
         continue;
       }
       const c = this.run.addCall({ id, service: "solana-rpc", path: method, status, ms: Date.now() - t0, source: "live" });
@@ -61,11 +74,28 @@ export class SolanaRpc {
     }
   }
 
-  getTransaction(sig: string) {
-    return this.call<any>("getTransaction", [
+  /**
+   * A transaction that is on chain does not change, so one this process has already read is
+   * answered from memory: a buyer checking the same delivery twice, or two visitors checking one
+   * example, do not spend the RPC's rate limit again (the public endpoint answers 429 quickly).
+   * Only transactions found live are kept; the call is still logged, marked as read earlier.
+   */
+  async getTransaction(sig: string): Promise<{ result: any | null; callId: string; error?: string }> {
+    const key = `${this.cfg.rpcUrl}|${sig}`;
+    const kept = this.cfg.mode !== "replay" ? seenTx.get(key) : undefined;
+    if (kept !== undefined) {
+      const c = this.run.addCall({ id: this.run.nextId("solana-rpc"), service: "solana-rpc", path: "getTransaction (read earlier)", status: 200, ms: 0, source: "live" });
+      return { result: kept, callId: c.id };
+    }
+    const r = await this.call<any>("getTransaction", [
       sig,
       { encoding: "jsonParsed", maxSupportedTransactionVersion: 1, commitment: "confirmed" },
     ]);
+    if (r.result && this.cfg.mode !== "replay") {
+      if (seenTx.size >= SEEN_TX_MAX) seenTx.delete(seenTx.keys().next().value!);
+      seenTx.set(key, r.result);
+    }
+    return r;
   }
 
   getSignatures(address: string, limit = 1000) {

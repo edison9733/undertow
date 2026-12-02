@@ -55,11 +55,20 @@ export interface AnalyzeOptions {
   depth?: "full" | "quick";
   sampleHours?: number[]; // full depth: earlier 30-minute samples (default 6, 12 and 18 h before the newest trade)
   pages?: number; // pages of 300 latest trades to read (default 1)
+  /**
+   * Read the tape as an earlier check read it: give the time of the newest trade it read (a fact
+   * check's volume.to). The latest 300 trades up to then come from the trades/range endpoint, and the
+   * samples are anchored to that time, so the same trades are read again (the goods check uses this
+   * to test a delivered real-volume share against the very trades it was measured on).
+   */
+  asOf?: string;
   verify?: boolean; // check receipts on Solana (full: yes)
   trace?: boolean; // trace brand-new wallets on Solana (full: yes)
   brief?: boolean; // write the brief (full: yes)
   onEvent?: (e: RunEvent) => void;
   config?: EngineConfig;
+  /** Abort to stop the run: no new requests start, requests in flight are cancelled, and analyzeToken rejects with the abort reason. */
+  signal?: AbortSignal;
 }
 
 const f = (v: unknown): number | null => {
@@ -176,7 +185,8 @@ export async function analyzeToken(query: string, opts: AnalyzeOptions = {}): Pr
   const doVerify = opts.verify ?? full;
   const doTrace = opts.trace ?? full;
   const doBrief = opts.brief ?? full;
-  const run = new Run(opts.onEvent);
+  const run = new Run(opts.onEvent, opts.signal);
+  run.checkStopped();
   const cg = new Coingecko(cfg, run);
   const rpc = new SolanaRpc(cfg, run);
   if (cfg.mode === "replay") run.note("No Coingecko key is set, so this run replays recorded Coingecko responses. Times shown are when they were recorded.");
@@ -187,6 +197,7 @@ export async function analyzeToken(query: string, opts: AnalyzeOptions = {}): Pr
   const mint = resolved.mint;
   const token = tokenSnapshot(mint, resolved.tokenResp);
   run.step("resolve", "Find the token", "done", `${token.name} (${token.symbol})`);
+  run.checkStopped();
 
   // 2. Market, safety and the trade tape, in parallel
   run.step("tape", "Read the trade tape", "start", full ? "latest trades plus samples from across the day" : "latest 300 trades");
@@ -203,7 +214,22 @@ export async function analyzeToken(query: string, opts: AnalyzeOptions = {}): Pr
   let pagesRead = 0;
   let reachedEnd = false;
   const tradeCallIds: string[] = [];
-  for (let i = 0; i < pages; i++) {
+  const asOfMs = opts.asOf ? Date.parse(opts.asOf) : NaN;
+  const asOf = Number.isFinite(asOfMs) ? Math.floor(asOfMs / 1000) : null;
+  if (asOf !== null) {
+    // The range endpoint answers newest first, 300 a page: the latest 300 trades up to `asOf`.
+    try {
+      const r = await cg.get(`/onchain/networks/solana/tokens/${mint}/trades/range`, { from: asOf - 86_400, to: asOf, per_page: 300 });
+      tradeCallIds.push(r.callId);
+      pagesRead = 1;
+      const rows = r.data?.data ?? [];
+      rawTrades.push(...rows);
+      reachedEnd = rows.length < 300;
+    } catch (e) {
+      run.note(`The trades up to ${opts.asOf} could not be read: ${(e as Error).message}`);
+    }
+  }
+  for (let i = 0; asOf === null && i < pages; i++) {
     try {
       const r = await cg.get(`/onchain/networks/solana/tokens/${mint}/trades`, {
         per_page: 300,
@@ -238,30 +264,35 @@ export async function analyzeToken(query: string, opts: AnalyzeOptions = {}): Pr
     }
   }
   const latest = parseTrades(rawTrades, mint);
-  const samples: TapeSample[] = latest.length
-    ? [{ label: "latest", from: latest[latest.length - 1].at, to: latest[0].at, trades: latest.length, callId: tradeCallIds[0] ?? null }]
-    : [];
+  const newest = latest[0];
+  const oldest = latest[latest.length - 1];
+  const samples: TapeSample[] =
+    newest && oldest
+      ? [{ label: "latest", from: oldest.at, to: newest.at, trades: latest.length, callId: tradeCallIds[0] ?? null }]
+      : [];
 
   // For a busy token the latest trades cover only minutes. Sample three more 30-minute windows
   // across the day (Analyst trades/range endpoint), anchored to the newest trade so replays match.
   // Quick checks sample too, so the scan, the guard and the full report read the tape the same way.
-  const sampleHours = !reachedEnd && latest.length ? (opts.sampleHours ?? [6, 12, 18]) : [];
+  const anchor = newest ? Math.floor((asOf ?? newest.ts) / 60) * 60 : null;
+  const sampleHours = !reachedEnd && anchor !== null ? (opts.sampleHours ?? [6, 12, 18]) : [];
   const sampled = await Promise.all(
-    sampleHours.map(async (h) => {
-      const anchor = Math.floor(latest[0].ts / 60) * 60;
+    // anchor is null only when there are no trades, and then sampleHours is empty too.
+    (anchor === null ? [] : sampleHours.map(async (h) => {
       const to = anchor - h * 3600;
       const from = to - 1800;
       try {
         const r = await cg.get(`/onchain/networks/solana/tokens/${mint}/trades/range`, { from, to, per_page: 300 });
         tradeCallIds.push(r.callId);
         const rows = parseTrades(r.data?.data ?? [], mint);
-        return { rows, sample: { label: `${h} h earlier`, from: rows.length ? rows[rows.length - 1].at : new Date(from * 1000).toISOString(), to: rows.length ? rows[0].at : new Date(to * 1000).toISOString(), trades: rows.length, callId: r.callId } };
+        return { rows, sample: { label: `${h} h earlier`, from: rows[rows.length - 1]?.at ?? new Date(from * 1000).toISOString(), to: rows[0]?.at ?? new Date(to * 1000).toISOString(), trades: rows.length, callId: r.callId } };
       } catch (e) {
         run.note(`The ${h} h earlier sample could not be read: ${(e as Error).message}`);
         return { rows: [] as TradeRow[], sample: { label: `${h} h earlier`, from: new Date(from * 1000).toISOString(), to: new Date(to * 1000).toISOString(), trades: 0, callId: null } };
       }
-    }),
+    })),
   );
+  run.checkStopped();
   for (const s of sampled) samples.push(s.sample);
   const trades = parseTrades(
     [...rawTrades, ...sampled.flatMap((s) => s.rows.map((t) => toRaw(t, mint)))],
@@ -331,6 +362,7 @@ export async function analyzeToken(query: string, opts: AnalyzeOptions = {}): Pr
   const holderByAddr = new Map(rows.map((h) => [h.address, h]));
 
   // 5. Wallet histories (Coingecko wallet PnL, Solana)
+  run.checkStopped();
   const chosen = chooseWallets(tapeWallets, full ? RULES.profileWallets : 0);
   const histories = new Map<string, WalletHistory>();
   if (chosen.length) {
@@ -394,6 +426,7 @@ export async function analyzeToken(query: string, opts: AnalyzeOptions = {}): Pr
   }
 
   // 7. Trace brand-new wallets on Solana: when did they appear, and who funded them?
+  run.checkStopped();
   if (doTrace && cfg.mode !== "replay") {
     const fresh = profiles
       .filter((p) => p.labels.includes("new-wallet") || (p.history?.tokensTraded === null && p.tape.netUsd > 0))
@@ -432,6 +465,7 @@ export async function analyzeToken(query: string, opts: AnalyzeOptions = {}): Pr
   }
 
   // 9. Decide
+  run.checkStopped();
   const { findings, verdict, walletSummaries } = buildFindings(run, {
     token,
     safety,

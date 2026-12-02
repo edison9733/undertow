@@ -21,3 +21,26 @@ jobs:
       # Tests replay the recorded Coingecko responses in fixtures/recorded: no key, no network.
       - run: npm test
       - run: npm run build
+
+  # Tessera (tessera/): the x402 escrow and its merchant agents, one of which sells Undertow's token fact check.
+  tessera:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: tessera/.nvmrc
+          cache: npm
+          cache-dependency-path: |
+            package-lock.json
+            tessera/package-lock.json
+      # The fact check is Undertow's engine (src/engine): its types come from the root's packages.
+      - run: npm ci
+      - run: npm ci
+        working-directory: tessera
+      - run: npm run typecheck
+        working-directory: tessera
+      # The tests that need no chain. The local-validator suites (test:local, test:factcheck and the others)
+      # need the Solana and Anchor tools; tessera/README.md says how to run them.
+      - run: npm test
+        working-directory: tessera

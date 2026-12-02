@@ -49,10 +49,15 @@ mkdirSync(resolve(REPO_ROOT, 'deployments'), { recursive: true });
 const measurements = resolve(REPO_ROOT, 'deployments/measurements.jsonl');
 const log = (line: string) => console.log(`${new Date().toISOString().slice(11, 19)} ${line}`);
 
+// BUYER_MAX_USD (the most one payment may be worth, in USD) turns on Undertow's
+// payment check (trustcheck.ts) for every buyer. Unset, nothing new is loaded.
+const trust = process.env.BUYER_MAX_USD?.trim() ? await import('./trustcheck.js') : null;
+
 let n = 0;
 async function buyerAgent(id: string): Promise<BuyerAgent> {
+  const paymentCheck = trust?.paymentCheckFromEnv((line) => log(`[${id}] ${line}`)) ?? undefined;
   return new BuyerAgent(id, await actorOf(id), { // The x402 client makes its own RPC calls; send them through the same budgeted pool.
-  rpcUrl: X402_RPC, mode: 'direct', sponsor: ops, log });
+  rpcUrl: X402_RPC, mode: 'direct', sponsor: ops, log, paymentCheck });
 }
 
 const honest = await Promise.all(BUYERS.map((b) => buyerAgent(b.id)));

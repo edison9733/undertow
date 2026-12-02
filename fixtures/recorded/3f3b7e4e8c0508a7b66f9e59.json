@@ -1,0 +1,1 @@
+{"path":"jupiter:/swap/v1/quote?inputMint=6p6xgHyF7AeE6TZkSmFsko444wqoP15icUSqi2jfGiPN&outputMint=EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v&amount=25000000&slippageBps=100","recordedAt":"2026-12-02T12:40:10.355Z","status":200,"body":{"outAmount":"20033706","otherAmountThreshold":"19833369","priceImpactPct":"0.0003938297467986434855522876"}}

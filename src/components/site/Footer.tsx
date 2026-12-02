@@ -23,12 +23,14 @@ export function Footer() {
             .
           </p>
           <p>Labels, scores and verdicts are Undertow&apos;s own, not Coingecko fields. Not financial advice.</p>
-          <p>Undertow only reads. It never builds, signs or sends a transaction.</p>
+          <p>Undertow reads and checks. It never builds, signs or sends a transaction.</p>
         </div>
-        <nav className="footer-links" aria-label="Footer">
-          <Link href="/methods">Methods</Link>
+        <nav className="footer-links footer-links--grid" aria-label="Footer">
           <Link href="/guard">Swap guard</Link>
+          <Link href="/pay">Payment check</Link>
           <Link href="/wallet">My wallet</Link>
+          <Link href="/why">Why</Link>
+          <Link href="/methods">Methods</Link>
           <a href={GITHUB_URL} target="_blank" rel="noreferrer">
             GitHub
           </a>

@@ -47,6 +47,7 @@ import {
 } from './chain.js';
 import { config } from './config.js';
 import { facilitators, SettlementFailed } from './facilitator.js';
+import { mountFactcheck } from './factcheck-api.js';
 import { loadEvidence, MerchantAgent, PaymentRefused, pruneEvidence, type Behaviour } from './merchant.js';
 import { markOverdue, poolInfo } from './paylater.js';
 import { hashOf } from './services.js';
@@ -249,7 +250,7 @@ const agentList = cached(15_000, async () =>
       title: m.title,
       card: `${config.publicUrl}/agents/${m.id}/.well-known/agent-card.json`,
       standing: await m.standing(),
-      skills: m.services.map((s) => ({ id: s.sku, name: s.name, description: s.description, tags: s.tags, price: s.price.toString(), example: s.example })),
+      skills: m.menu.map((s) => ({ id: s.sku, name: s.name, description: s.description, tags: s.tags, price: s.price.toString(), example: s.example })),
     })),
   ),
 );
@@ -340,7 +341,7 @@ app.get('/agents/:id/x402/:skill', (req, res, next) => (req.header('PAYMENT-SIGN
 const catalog = [...merchants.values()]
   .filter((m) => m.behaviour === 'honest' && m.id !== 'washer')
   .flatMap((m) =>
-    m.services.map((s) => ({
+    m.menu.map((s) => ({
       merchant: m.id,
       merchantWallet: m.wallet,
       title: m.title,
@@ -473,6 +474,11 @@ app.post('/api/faucet', faucetLimit, taking, async (req, res) => {
     if (to) dripping.delete(to);
   }
 });
+
+// ------------------------------------------------- fact check (Coingecko)
+// Read-only checks of a seller or buyer, a payment and delivered goods (factcheck-api.ts).
+// Each one spends Coingecko calls on this server's key, so a client gets 20 every 10 minutes.
+mountFactcheck(app, { limit: perClient('fact checks', 20, 10 * 60_000), warm: true });
 
 // Anything that got past the routes: a body that does not parse, or a bug. Never a stack trace.
 app.use((_req, res) => {
@@ -831,7 +837,7 @@ async function start(): Promise<void> {
       : '  pay later: no pool on this network; quotes offer exact only',
   );
   for (const m of merchants.values()) {
-    console.log(`  ${m.id.padEnd(8)} ${m.wallet}  ${m.services.map((s) => `${s.sku} ${fromUnits(s.price)}`).join(', ')}`);
+    console.log(`  ${m.id.padEnd(8)} ${m.wallet}  ${m.menu.map((s) => `${s.sku} ${fromUnits(s.price)}`).join(', ')}`);
   }
   setInterval(() => void tick(), config.crankEveryMs);
   setInterval(() => void tidy(), 90_000);

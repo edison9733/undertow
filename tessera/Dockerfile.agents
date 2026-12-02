@@ -1,0 +1,27 @@
+# The merchant agents server WITH the token fact check, which runs Undertow's engine (src/engine at the
+# repository root). Build it from the repository root, not from tessera/:
+#
+#   docker build -f tessera/Dockerfile.agents -t tessera-agents .
+#
+# On Render: Dockerfile path tessera/Dockerfile.agents, Docker build context directory "." (the root).
+# Set COINGECKO_API_KEY in the host's settings to sell live fact checks; without it vera does not list them.
+# tessera/Dockerfile still builds the API and MCP images from tessera/ alone, and agents built that way run
+# without the fact check (their log says so).
+FROM node:22-slim
+WORKDIR /app
+ENV NPM_CONFIG_UPDATE_NOTIFIER=false
+# The engine needs no npm package for a fact check, only its source, the root package.json (it marks the
+# source as ES modules) and the recorded Coingecko responses, which are used only with no key and
+# FACTCHECK_SELL_RECORDED=1. The root .dockerignore keeps everything else out, keys above all.
+COPY --chown=node:node package.json ./
+COPY --chown=node:node src/engine ./src/engine
+COPY --chown=node:node fixtures/recorded ./fixtures/recorded
+COPY --chown=node:node tessera ./tessera
+WORKDIR /app/tessera
+# Installed before NODE_ENV=production, which would make npm skip the dev dependencies the servers run with (tsx).
+RUN npm ci --no-audit --no-fund && mkdir -p .data && chown node:node .data && chmod 700 .data
+# Listen on every interface: the host's proxy is in front.
+ENV NODE_ENV=production HOST=0.0.0.0
+# Never run as root.
+USER node
+CMD ["npm", "run", "agents"]

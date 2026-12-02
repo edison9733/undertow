@@ -1,5 +1,22 @@
 import type { CallRecord, Fact, RunEvent, StepStatus } from "./types";
 
+/**
+ * Wait `ms`, or less if `signal` aborts first (it never rejects: the caller checks the signal after).
+ * Used between retries, so a run its caller gave up on does not sit out a back-off.
+ */
+export function pause(ms: number, signal?: AbortSignal): Promise<void> {
+  return new Promise((resolve) => {
+    if (signal?.aborted) return resolve();
+    const done = () => {
+      clearTimeout(timer);
+      signal?.removeEventListener("abort", done);
+      resolve();
+    };
+    const timer = setTimeout(done, ms);
+    signal?.addEventListener("abort", done, { once: true });
+  });
+}
+
 /** State for one agent run: the call log, the facts, and the progress events. */
 export class Run {
   calls: CallRecord[] = [];
@@ -8,7 +25,19 @@ export class Run {
   recordedAt: string | null = null;
   private counters: Record<string, number> = { coingecko: 0, "solana-rpc": 0, jupiter: 0 };
 
-  constructor(private onEvent?: (e: RunEvent) => void) {}
+  /**
+   * `signal`, when given, ends the run early: once it aborts, no new Coingecko or Solana request starts,
+   * requests in flight are cancelled, and the run stops at its next step with the abort reason.
+   */
+  constructor(
+    private onEvent?: (e: RunEvent) => void,
+    readonly signal?: AbortSignal,
+  ) {}
+
+  /** Throws the abort reason once the run's caller has given up. */
+  checkStopped(): void {
+    this.signal?.throwIfAborted();
+  }
 
   /** Reserve the next id for a service when a request starts, so ids follow request order, not arrival order. */
   nextId(service: CallRecord["service"]): string {

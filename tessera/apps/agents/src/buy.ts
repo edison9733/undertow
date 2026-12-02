@@ -26,12 +26,18 @@ const input = JSON.parse(arg('input', '{}'));
 
 const X402_RPC = process.env.X402_RPC_URL ?? (await localRpcProxy());
 
+// BUYER_MAX_USD (the most one payment may be worth, in USD) turns on Undertow's
+// payment check (trustcheck.ts). Unset, nothing new is loaded.
+const trust = process.env.BUYER_MAX_USD?.trim() ? await import('./trustcheck.js') : null;
+const paymentCheck = trust?.paymentCheckFromEnv((line) => console.log(`[${buyerId}] ${line}`)) ?? undefined;
+
 const buyer = new BuyerAgent(buyerId, clientForSigner(await loadKeypair(keyPath(buyerId))), {
   // The x402 client makes its own RPC calls; send them through the same budgeted pool.
   rpcUrl: X402_RPC,
   mode,
   sponsor: clientForSigner(await loadKeypair('.keys/server.json')),
   log: console.log,
+  paymentCheck,
 });
 
 // A refusal before anything is signed (not eligible for credit, a price above

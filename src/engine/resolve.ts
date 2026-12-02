@@ -90,9 +90,9 @@ export async function resolveToken(cg: Coingecko, query: string): Promise<Resolv
     (a, b) => Number(b.listed) - Number(a.listed) || b.pools - a.pools || b.volSum - a.volSum || b.reserveUsd - a.reserveUsd,
   );
   const candidates: Candidate[] = ranked.slice(0, 8).map(({ pools: _p, listed: _l, volSum: _v, ...c }) => c);
-  if (!candidates.length) throw new NotFound(`No Solana pools found for "${q}".`);
   const exact = candidates.filter((c) => c.symbol.toLowerCase() === q.toLowerCase().replace(/^\$/, ""));
-  const pick = (exact.length ? exact : candidates)[0];
+  const pick = exact[0] ?? candidates[0];
+  if (!pick) throw new NotFound(`No Solana pools found for "${q}".`);
   const t = await cg.get(`/onchain/networks/solana/tokens/${pick.mint}`, TOKEN_PARAMS);
   return { mint: pick.mint, tokenResp: t.data, tokenCallId: t.callId, via: "search", candidates };
 }

@@ -76,7 +76,7 @@ describe("flipPairs", () => {
     const trades = [row("w", "buy", 10, 1, 50), row("w", "sell", 11, 1, 50), row("w", "buy", 10, 9, 51)];
     const pairs = flipPairs(trades);
     expect(pairs).toHaveLength(1);
-    expect(pairs[0].buy.block).toBe(50);
-    expect(pairs[0].sell.side).toBe("sell");
+    expect(pairs[0]?.buy.block).toBe(50);
+    expect(pairs[0]?.sell.side).toBe("sell");
   });
 });

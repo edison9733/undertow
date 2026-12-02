@@ -12,8 +12,10 @@ export function loadDotEnv(dir = process.cwd()) {
   for (const line of text.split(/\r?\n/)) {
     if (line.trim().startsWith("#")) continue;
     const m = /^\s*([A-Z0-9_]+)\s*=\s*(.*?)\s*$/.exec(line);
-    if (!m) continue;
-    const v = m[2].replace(/^["']|["']$/g, "");
-    if (process.env[m[1]] === undefined && v !== "") process.env[m[1]] = v;
+    const key = m?.[1];
+    const raw = m?.[2];
+    if (key === undefined || raw === undefined) continue;
+    const v = raw.replace(/^["']|["']$/g, "");
+    if (process.env[key] === undefined && v !== "") process.env[key] = v;
   }
 }

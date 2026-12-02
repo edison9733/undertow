@@ -8,7 +8,7 @@ const buckets = new Map<string, Bucket>();
 
 /** Token bucket per IP and route: `capacity` requests, refilled evenly over `perMs`. */
 export function rateLimit(req: Request, route: string, capacity: number, perMs: number): { ok: true } | { ok: false; retryAfterSec: number } {
-  const ip = (req.headers.get("x-forwarded-for") ?? "").split(",")[0].trim() || req.headers.get("x-real-ip") || "local";
+  const ip = ((req.headers.get("x-forwarded-for") ?? "").split(",")[0] ?? "").trim() || req.headers.get("x-real-ip") || "local";
   const key = `${route}|${ip}`;
   const now = Date.now();
   const rate = capacity / perMs;

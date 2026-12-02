@@ -1,11 +1,12 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { RULES } from "@/engine/config";
-import { COINGECKO_API_URL } from "@/engine/format";
+import { KNOWN_TOKENS, RULES } from "@/engine/config";
+import { COINGECKO_API_URL, pct } from "@/engine/format";
 
 export const metadata: Metadata = {
   title: { absolute: "Methods: how Undertow decides" },
-  description: "Every rule Undertow uses, with its threshold: the volume split, wallet labels, findings, the verdict, the grounded brief and the data sources.",
+  description:
+    "Every rule Undertow uses, with its threshold: the volume split, wallet labels, findings, the verdict, the payment check, the grounded brief and the data sources.",
 };
 
 // Thresholds come from RULES in src/engine/config.ts, so this page changes when the engine does.
@@ -89,19 +90,88 @@ const FINDINGS: Array<{ name: string; when: string; severity: string }> = [
   { name: "No trades", when: "Coingecko returned no trades for the last day.", severity: "Medium" },
 ];
 
+// The payment check's rules (src/engine/pay-check.ts). The known tokens come from config too.
+const KNOWN = KNOWN_TOKENS.map((k) => k.symbol);
+const knownList = KNOWN.length > 1 ? `${KNOWN.slice(0, -1).join(", ")} or ${KNOWN.slice(-1).join("")}` : KNOWN.join("");
+
+const PAY_RULES: Array<{ id: string; when: string; payer: string; payee: string }> = [
+  {
+    id: "PAY-1",
+    when: `The token calls itself ${knownList} (also read through spellings such as USDt, USDC.e, $USDC and WSOL) but is not the issuer's mint.`,
+    payer: "Block",
+    payee: "Block",
+  },
+  {
+    id: "PAY-2",
+    when: "Coingecko has no price for it, neither aggregated nor on-chain, so the payment can't be valued.",
+    payer: "Warn; Block when you set a limit, since it can't be held to it",
+    payee: "Block",
+  },
+  {
+    id: "PAY-3",
+    when: `A known stablecoin trades more than ${pct(RULES.payPegWarn, 1)} off 1 USD.`,
+    payer: `Warn; Block over ${pct(RULES.payPegBlock)}`,
+    payee: `Warn; Block over ${pct(RULES.payPegBlock)}`,
+  },
+  { id: "PAY-4", when: "At its price, the payment is worth more than your limit for it.", payer: "Block", payee: "Not checked" },
+  {
+    id: "PAY-5",
+    when: `Coingecko's aggregated price and the on-chain DEX price differ by more than ${pct(RULES.payPriceGapWarn)}.`,
+    payer: "Warn",
+    payee: `Warn; Block over ${pct(RULES.payPriceGapBlock)}`,
+  },
+  {
+    id: "PAY-6",
+    when: `Jupiter's quote to sell exactly this amount for USDC is more than ${pct(RULES.payExitWarn)} under its paper value. No route counts as nothing back. Not asked for USDC itself.`,
+    payer: `Note; Warn over ${pct(RULES.payExitBlock)}`,
+    payee: `Warn; Block over ${pct(RULES.payExitBlock)}`,
+  },
+  {
+    id: "PAY-7",
+    when: `A token other than ${knownList} has an active freeze or mint authority (Coingecko token info). The known tokens keep theirs by design.`,
+    payer: "Warn for freeze; Note for mint",
+    payee: "Warn",
+  },
+  { id: "PAY-8", when: "Coingecko's honeypot check is true.", payer: "Block", payee: "Block" },
+  {
+    id: "PAY-9",
+    when: `For a token other than ${knownList}, a quick run of Undertow's own token check gives Avoid or Caution.`,
+    payer: "Warn for Avoid; Note for Caution",
+    payee: "Block for Avoid; Warn for Caution",
+  },
+  {
+    id: "PAY-10",
+    when: `The recipient has no transactions on Solana, or its first one is under ${RULES.payNewWalletHours} h old (Solana RPC).`,
+    payer: "Warn",
+    payee: "Not checked",
+  },
+  {
+    id: "PAY-11",
+    when: "The recipient is a bot or round-trip wallet in this token's own trading. It is matched against the wallets the quick check's findings name and the top holders.",
+    payer: "Warn",
+    payee: "Warn",
+  },
+  { id: "PAY-12", when: "Circle's devnet USDC: devnet tokens have no market, so it is valued as mainnet USDC, and the answer says so.", payer: "Note", payee: "Note" },
+];
+
 const SOURCES: Array<[string, string, string]> = [
   ["Token data", "/onchain/networks/solana/tokens/{mint}?include=top_pools", "Name, price, liquidity, 24 h volume, FDV and top pools."],
   ["Token info", "/onchain/networks/solana/tokens/{mint}/info", "GT Score, mint and freeze authority, honeypot check, holders, top 10 share, developer holding, categories."],
   ["Token trades", "/onchain/networks/solana/tokens/{mint}/trades", "The trade tape: every swap with its wallet, side, size, block, time and Solana signature."],
   ["Top holders", "/onchain/networks/solana/tokens/{mint}/top_holders", "Top holders with their buy and sell counts, to find holders that never bought."],
   ["Holders chart", "/onchain/networks/solana/tokens/{mint}/holders_chart", "The 7-day change in holders."],
-  ["Wallet PnL", "/onchain/wallets/{address}/pnl", "All-time realised profit and tokens traded for the biggest wallets."],
-  ["Wallet balances", "/onchain/wallets/{address}/balances", "The holdings checked on the My wallet page."],
+  ["Wallet PnL", "/onchain/wallets/{address}/pnl", "All-time realised profit and tokens traded for the biggest wallets, and a payment recipient's realised and unrealised profit."],
+  ["Wallet balances", "/onchain/wallets/{address}/balances", "The holdings checked on the My wallet page, and what a payment recipient holds."],
   ["Liquidity events", "/onchain/networks/solana/pools/{pool}/liquidity_events", "Liquidity added and removed (PumpSwap and Meteora DAMM v2 pools)."],
   ["Trending pools", "/onchain/networks/solana/trending_pools", "What the live scan checks on its own."],
   ["New pools", "/onchain/networks/solana/new_pools", "Newly created pools for the live scan."],
   ["Search pools", "/onchain/search/pools", "Turns a ticker or name into a mint."],
   ["Tokens multi", "/onchain/networks/solana/tokens/multi/{a},{b}", "Both prices and decimals for the swap guard."],
+  [
+    "Token price",
+    "/simple/token_price/solana",
+    "Coingecko's aggregated price for the token a payment is in, compared with the on-chain DEX price and, for a stablecoin, with 1 USD.",
+  ],
 ];
 
 export default function MethodsPage() {
@@ -119,6 +189,7 @@ export default function MethodsPage() {
           <a href="#labels">Wallet labels</a>
           <a href="#findings">Findings</a>
           <a href="#verdict">Verdict</a>
+          <a href="#pay">Payment check</a>
           <a href="#brief">The brief</a>
           <a href="#sources">Data sources</a>
           <a href="#not">What it does not do</a>
@@ -226,6 +297,58 @@ export default function MethodsPage() {
         </p>
       </section>
 
+      <section id="pay" className="m-section" aria-labelledby="pay-h">
+        <h2 id="pay-h">The payment check: before the money moves</h2>
+        <p>
+          An x402 payment request names an amount of some token and an address to pay. An agent&apos;s limit is in dollars. Before money moves, the payment check asks three
+          questions: is the volume real, is this payment what it says, and who is on the other side. It answers for the payer (should I pay this?) or for the payee (should I
+          accept this as payment?), and every reason cites the Coingecko, Jupiter or Solana calls behind it.
+        </p>
+        <div className="table-wrap">
+          <table className="tbl">
+            <thead>
+              <tr>
+                <th scope="col">Rule</th>
+                <th scope="col">Checks</th>
+                <th scope="col">Payer</th>
+                <th scope="col">Payee</th>
+              </tr>
+            </thead>
+            <tbody>
+              {PAY_RULES.map((r) => (
+                <tr key={r.id}>
+                  <td className="m-name">{r.id}</td>
+                  <td>{r.when}</td>
+                  <td>{r.payer}</td>
+                  <td>{r.payee}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+        <ul className="m-verdicts">
+          <li className="verdict--avoid">
+            <h3>Don&apos;t pay</h3>
+            <p>Any Block. The payee is told not to accept it.</p>
+          </li>
+          <li className="verdict--caution">
+            <h3>Pay through escrow</h3>
+            <p>
+              Any Warn, and no Block: pay only through escrow, so the money waits until the work is delivered (Tessera does this on Solana). The payee is told to accept only
+              with a margin, or to ask for USDC.
+            </p>
+          </li>
+          <li className="verdict--clear">
+            <h3>Pay</h3>
+            <p>No Block and no Warn.</p>
+          </li>
+        </ul>
+        <p className="m-note">
+          A Note changes nothing: it is kept, with the lines that passed, as a receipt. Coingecko indexes mainnet only, so on devnet the recipient is not looked up. In replay
+          mode Solana and Jupiter are not called, and the answer says so. Undertow only checks: it never holds keys, signs or pays.
+        </p>
+      </section>
+
       <section id="brief" className="m-section" aria-labelledby="brief-h">
         <h2 id="brief-h">The brief: the writer never types a number</h2>
         <p>
@@ -287,12 +410,16 @@ export default function MethodsPage() {
             <h3>Solana RPC, mainnet</h3>
             <p>
               <code>getTransaction</code> re-reads sample trades to confirm the signer, block time and token balance change, and reads a new wallet&apos;s first transaction to find
-              its funder. <code>getSignaturesForAddress</code> finds when a new wallet first appeared.
+              its funder. <code>getSignaturesForAddress</code> finds when a new wallet, or a payment&apos;s recipient, first appeared, and the recipient&apos;s latest
+              transactions.
             </p>
           </div>
           <div>
             <h3>Jupiter</h3>
-            <p>The swap guard asks Jupiter for a quote and compares it with Coingecko&apos;s on-chain prices.</p>
+            <p>
+              The swap guard asks Jupiter for a quote and compares it with Coingecko&apos;s on-chain prices. The payment check asks what the payment&apos;s amount would sell for
+              in USDC.
+            </p>
           </div>
           <div>
             <h3>Claude, optional</h3>
@@ -304,7 +431,7 @@ export default function MethodsPage() {
       <section id="not" className="m-section" aria-labelledby="not-h">
         <h2 id="not-h">What Undertow does not do</h2>
         <ul className="m-not">
-          <li>It does not trade. It never builds, signs or sends a transaction, the swap guard included.</li>
+          <li>It does not trade or pay. It never builds, signs or sends a transaction, the swap guard and the payment check included.</li>
           <li>My wallet is read-only: Undertow asks your wallet for its address and nothing else.</li>
           <li>It does not predict prices or tell you to buy or sell. Nothing here is financial advice.</li>
           <li>

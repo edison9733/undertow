@@ -319,3 +319,168 @@ select {
 @media (prefers-reduced-motion: reduce) {
   .hero-accent { animation: none; }
 }
+
+/*
+ * Fact check (#/factcheck, new in December 2026). The I'm buying / I'm selling
+ * switch is two native radios under pill labels, so arrow keys and screen
+ * readers treat it as one choice; the selected one is filled and dotted, not
+ * only coloured. The three steps are tabs that stack on a phone.
+ */
+.fc-seg {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 0;
+  padding: 6px;
+  min-width: 0;
+  border: 1px solid var(--color-line);
+  border-radius: 28px;
+  background: #0F1412;
+}
+.fc-seg label {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 44px;
+  padding: 0 20px 0 16px;
+  border-radius: 999px;
+  color: var(--color-ink-2);
+  font-size: 0.98rem;
+  font-weight: 500;
+  cursor: pointer;
+  transition: background-color 0.2s, color 0.2s;
+}
+.fc-seg label:hover {
+  color: var(--color-ink);
+}
+.fc-seg input {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: 0;
+  opacity: 0;
+  pointer-events: none;
+}
+.fc-seg .fc-dot {
+  flex: none;
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  box-shadow: inset 0 0 0 1.5px currentColor;
+}
+.fc-seg label:has(input:checked) {
+  background: var(--color-mint);
+  color: #03140C;
+  font-weight: 600;
+}
+.fc-seg label:has(input:checked) .fc-dot {
+  background: #03140C;
+  box-shadow: inset 0 0 0 3px var(--color-mint), 0 0 0 1.5px #03140C;
+}
+.fc-seg label:has(input:focus-visible) {
+  outline: 2px solid var(--color-mint);
+  outline-offset: 2px;
+}
+
+.fc-tabs {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 10px;
+}
+@media (min-width: 768px) {
+  .fc-tabs {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+.fc-tab {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 6px;
+  min-height: 44px;
+  padding: 14px 16px;
+  border: 1px solid var(--color-line);
+  border-radius: 16px;
+  background: #0F1412;
+  color: var(--color-ink-2);
+  text-align: left;
+  cursor: pointer;
+  transition: border-color 0.2s, background-color 0.2s, color 0.2s;
+}
+.fc-tab:hover {
+  border-color: #303B36;
+  color: var(--color-ink);
+}
+.fc-tab[aria-selected="true"] {
+  border-color: color-mix(in oklab, var(--color-mint) 60%, transparent);
+  background: #13201A;
+  color: var(--color-ink);
+}
+.fc-stage {
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--color-ink-3);
+}
+.fc-tab[aria-selected="true"] .fc-stage {
+  color: var(--color-mint);
+}
+.fc-name {
+  font-size: 1.02rem;
+  font-weight: 600;
+  line-height: 1.3;
+}
+
+.fc-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 44px;
+  padding: 0.35rem 14px;
+  border: 1px solid #303B36;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--color-ink-2);
+  font-size: 0.88rem;
+  line-height: 1.3;
+  text-align: left;
+  cursor: pointer;
+  transition: border-color 0.2s, color 0.2s, background-color 0.2s;
+}
+.fc-chip:hover:not(:disabled) {
+  border-color: var(--color-mint);
+  color: var(--color-mint);
+}
+.fc-chip[aria-pressed="true"] {
+  border-color: color-mix(in oklab, var(--color-mint) 60%, transparent);
+  background: #13201A;
+  color: var(--color-ink);
+}
+.fc-chip:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.fc-details > summary {
+  padding: 10px 0;
+  cursor: pointer;
+}
+.fc-break {
+  overflow-wrap: anywhere;
+}
+.fc-pulse {
+  display: inline-block;
+  animation: fc-spin 1.2s linear infinite;
+}
+@keyframes fc-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .fc-pulse {
+    animation: none;
+  }
+}

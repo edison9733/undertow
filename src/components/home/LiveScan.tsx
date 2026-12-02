@@ -78,9 +78,14 @@ export function ScanList() {
   const d = state.data;
   return (
     <>
-      <SectionHead id="scan-h" eyebrow="Live scan" title="Who is trading the hottest pools" aside={d ? <DataBadge mode={d.dataMode} recordedAt={d.recordedAt} at={d.scannedAt} /> : null}>
-        Undertow checks trending and new Solana pools on its own and lists the worst first. Each row reads the latest trades plus samples from across the day; open
-        one for the full report with wallet histories and Solana receipts.
+      <SectionHead
+        id="scan-h"
+        eyebrow="Question 1, on trending pools"
+        title="How much of the trending pools' volume is real"
+        aside={d ? <DataBadge mode={d.dataMode} recordedAt={d.recordedAt} at={d.scannedAt} /> : null}
+      >
+        Undertow checks trending and new Solana pools on its own and puts the worst at the top. Each row reads the latest trades plus samples from across the day; open
+        one for the full report, with wallet histories and the trades behind every finding.
       </SectionHead>
 
       {state.status === "loading" && <ScanSkeleton />}

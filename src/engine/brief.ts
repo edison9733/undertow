@@ -3,7 +3,6 @@
 // writes {fact_id} slots, and code fills them from the facts. Any digit, "$" or "%" outside a slot,
 // or a slot that names no fact, fails validation, and the template is used instead.
 
-import Anthropic from "@anthropic-ai/sdk";
 import type { EngineConfig } from "./config";
 import type { Brief, Report } from "./types";
 
@@ -15,7 +14,10 @@ export function validateSentences(sentences: unknown, facts: Record<string, unkn
   for (const s of sentences) {
     if (typeof s !== "string" || !s.trim()) return { ok: false, why: "empty sentence" };
     if (s.length > 320) return { ok: false, why: "sentence too long" };
-    for (const m of s.matchAll(SLOT)) if (!(m[1] in facts)) return { ok: false, why: `unknown fact {${m[1]}}` };
+    for (const m of s.matchAll(SLOT)) {
+      const key = m[1] ?? ""; // SLOT's one group is not optional, so every match has it
+      if (!(key in facts)) return { ok: false, why: `unknown fact {${key}}` };
+    }
     const bare = s.replace(SLOT, "");
     if (/[0-9]/.test(bare)) return { ok: false, why: "a number was written outside a fact slot" };
     if (/[$%]/.test(bare)) return { ok: false, why: "a $ or % was written outside a fact slot" };
@@ -60,6 +62,14 @@ export async function writeBrief(r: Report, cfg: EngineConfig): Promise<Brief> {
   const findings = r.findings.map((f) => ({ severity: f.severity, title: f.title, detail: f.detail }));
   const input = JSON.stringify({ token: `${r.token.name} (${r.token.symbol})`, verdict: r.verdict.label, facts, findings });
 
+  // Loaded only when Claude writes the brief, so the engine's other users (the template, the fact check that
+  // Tessera's merchant sells) run without the SDK installed.
+  let Anthropic: typeof import("@anthropic-ai/sdk").default;
+  try {
+    Anthropic = (await import("@anthropic-ai/sdk")).default;
+  } catch {
+    return fallback("The Anthropic SDK is not installed, so the fixed template was used.");
+  }
   try {
     const client = new Anthropic({ apiKey: cfg.anthropicKey, maxRetries: 1 });
     const res = await client.beta.messages.create(

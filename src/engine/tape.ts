@@ -54,10 +54,12 @@ export function parseTrades(raw: any[], mint: string): TradeRow[] {
 }
 
 function median(xs: number[]): number | null {
-  if (!xs.length) return null;
   const s = [...xs].sort((a, b) => a - b);
   const m = Math.floor(s.length / 2);
-  return s.length % 2 ? s[m] : (s[m - 1] + s[m]) / 2;
+  const hi = s[m];
+  if (hi === undefined) return null; // no values
+  const lo = s[m - 1];
+  return s.length % 2 || lo === undefined ? hi : (lo + hi) / 2;
 }
 
 export function classify(w: Omit<WalletTape, "behaviour" | "behaviourWhy">): { behaviour: Behaviour; why: string } {
@@ -112,7 +114,13 @@ export function summarizeTape(
       blocks.set(r.block, bl);
     }
     const tsAsc = rows.map((r) => r.ts).sort((a, b) => a - b);
-    const gaps = tsAsc.slice(1).map((t, i) => t - tsAsc[i]);
+    const firstTs = tsAsc[0];
+    const lastTs = tsAsc[tsAsc.length - 1];
+    if (firstTs === undefined || lastTs === undefined) continue; // byWallet holds no empty lists
+    const gaps = tsAsc.flatMap((t, i) => {
+      const prev = tsAsc[i - 1];
+      return prev === undefined ? [] : [t - prev];
+    });
     const flipBlocks = [...blocks.values()].filter((b) => b.b && b.s).length;
     const base = {
       address,
@@ -124,8 +132,8 @@ export function summarizeTape(
       grossUsd: buyUsd + sellUsd,
       netUsd: buyUsd - sellUsd,
       tokenNet,
-      firstAt: new Date(tsAsc[0] * 1000).toISOString(),
-      lastAt: new Date(tsAsc[tsAsc.length - 1] * 1000).toISOString(),
+      firstAt: new Date(firstTs * 1000).toISOString(),
+      lastAt: new Date(lastTs * 1000).toISOString(),
       medianGapSec: median(gaps),
       dustTrades: dust,
       flipBlocks,
@@ -154,8 +162,9 @@ export function summarizeTape(
     coverage === "sampled" ? samples.filter((s) => s.trades > 0).reduce((m, s) => m + spanMin(s), 0) : Math.max((maxTs - minTs) / 60, 1 / 60);
 
   const summary: TapeSummary = {
-    from: new Date(minTs * 1000).toISOString(),
-    to: new Date(maxTs * 1000).toISOString(),
+    // No trades, no window: empty, never 1970-01-01 (which a reader, or a liquidity age, would take at face value).
+    from: tsAll.length ? new Date(minTs * 1000).toISOString() : "",
+    to: tsAll.length ? new Date(maxTs * 1000).toISOString() : "",
     minutes,
     coverage,
     samples,

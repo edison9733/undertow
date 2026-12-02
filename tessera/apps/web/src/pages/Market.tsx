@@ -22,11 +22,13 @@ import {
   verifyOrderForPayment,
   type Order,
 } from '@tessera/sdk';
+import { DeliveryCheck } from './FactCheck';
 import { Footer } from './Landing';
 import { Nav } from '../components/Nav';
 import { Addr, EASE, Reveal, TierBadge } from '../components/ui';
 import { loadBurner, sendWith } from '../lib/burner';
 import { AGENTS_URL, readRpc } from '../lib/client';
+import { factCheckPath } from '../lib/factcheck';
 import { DEMO_VIDEO } from '../lib/media';
 import { duration, explorerAddress, explorerTx, short, tierName, usd } from '../lib/format';
 import { usePayLater } from '../lib/paylater';
@@ -367,8 +369,15 @@ function Checkout({ item, payer, onClose, onBalance }: { item: Item; payer: NonN
         )}
 
         {deliverable !== undefined && (
-          <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.6, ease: EASE }} className="mt-5">
+          <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.6, ease: EASE }} className="mt-5 grid gap-4">
             <Deliverable value={deliverable} />
+            {/* The buyer's own check of what arrived, before Release or Dispute. Nothing here is automatic. */}
+            <DeliveryCheck
+              deliverable={deliverable}
+              sku={item.sku}
+              input={input}
+              escrow={!order ? 'unknown' : order.state === OrderState.Delivered ? (left > 0 ? 'held' : 'hold-over') : order.state === OrderState.Disputed ? 'disputed' : settled ? 'settled' : 'unknown'}
+            />
           </motion.div>
         )}
 
@@ -594,6 +603,9 @@ export function Market() {
                   </div>
                   <div className="display mt-4 text-[2rem] leading-tight">{it.name}</div>
                   <p className="mt-2 text-[0.95rem] leading-relaxed" style={{ color: '#A3ADA7' }}>{it.description}</p>
+                  <a href={`#${factCheckPath({ as: 'buyer', check: 'party', wallet: it.merchantWallet })}`} className="link mt-1 inline-flex min-h-11 items-center self-start text-[0.86rem]" style={{ color: '#A3ADA7' }}>
+                    Check this seller
+                  </a>
                   <div className="mt-auto flex items-end justify-between gap-4 pt-6">
                     <div>
                       <div className="display text-[2rem] leading-none">{usd(BigInt(it.price))}</div>
