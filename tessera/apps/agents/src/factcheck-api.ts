@@ -269,7 +269,13 @@ export function mountFactcheck(app: IRouter, opts: FactcheckApiOptions): void {
   const maxAtOnce = opts.maxAtOnce ?? MAX_AT_ONCE;
   const settings = (x: FactcheckEngine) => opts.config ?? engineConfig(x);
   let running = 0;
-  if (opts.warm && e) void e.getGoodsExamples(settings(e)).catch(() => undefined);
+  if (opts.warm && e) {
+    // Make the goods examples now, and look at them every 5 minutes: once they are older than
+    // LIVE_EXAMPLES_MS this remakes them in the background, so no visitor waits for a live fact check.
+    const warm = () => void e.getGoodsExamples(settings(e)).catch(() => undefined);
+    warm();
+    setInterval(warm, 5 * 60_000).unref();
+  }
 
   /**
    * One check, stopped after `timeoutMs` or when the caller hangs up. Its slot
