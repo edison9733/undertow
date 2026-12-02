@@ -1,0 +1,23 @@
+[title] This is Undertow. Volume lies. Wallets don't.
+
+[home] On a long-tail Solana token, twenty-four hour volume is the first number everyone checks, and the easiest one to fake. Undertow is an AI agent that reads the wallets behind it. On its own, it scans trending and new pools, and ranks them by how much of their volume is real.
+
+[check] Ask it about any token. It reads the trade tape from Coingecko's on-chain API, the latest trades plus samples from across the day, sorts every wallet, and looks up the biggest ones with Coingecko's new Solana wallet endpoints.
+
+[verdict] For TRUMP, only 20% of the volume came from real traders. Bots made 65%. The verdict, Caution, is Undertow's own rule, and every reason is listed.
+
+[brief] The brief is grounded by construction. The writer never types a number. It writes slots, and code fills each one from a checked fact. Hover any number to see the calls it came from.
+
+[findings] Every finding states its rule and shows its receipts. The busiest bot made 119 trades, a median of 1 second apart, and every trade links to its Solana transaction.
+
+[wallets] For the biggest wallets, Undertow pulls all-time profit and the number of tokens each has ever traded. That tells market makers, proven traders and brand-new wallets apart.
+
+[receipts] Then it checks its own sources. 5 of 5 sample trades were read back from Solana mainnet, and the signer, the block time and the token balance change all match Coingecko.
+
+[guard] Agents can ask before they trade. The swap guard compares a Jupiter quote with Coingecko's on-chain price and checks who trades the token. Here it says warn. It never signs anything.
+
+[watch] The same agent runs in the terminal. Watch mode keeps checking trending and new pools on its own, and only speaks when something changes.
+
+[mcp] And as an MCP server, it gives Claude or any agent framework four read-only tools.
+
+[end] Coingecko's on-chain trades, wallets, holders and pools drive every finding, and Solana confirms them. Undertow. Volume lies. Wallets don't.

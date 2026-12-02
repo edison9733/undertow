@@ -1,0 +1,22 @@
+# secrets: never commit keys
+.env
+.env.*
+!.env.example
+
+# dependencies and builds
+node_modules/
+.next/
+out/
+dist/
+coverage/
+*.tsbuildinfo
+next-env.d.ts
+
+# local agent state (watch mode)
+.undertow/
+
+# OS and editors
+.DS_Store
+.vscode/
+.idea/
+*.log

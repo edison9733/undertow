@@ -1,0 +1,39 @@
+import Link from "next/link";
+import { COINGECKO_API_URL } from "@/engine/format";
+import { GITHUB_URL } from "@/lib/ui";
+import { Logo } from "./Logo";
+
+export function Footer() {
+  return (
+    <footer className="footer">
+      <div className="container footer-inner">
+        <div className="footer-brand">
+          <Logo size={24} />
+          <div>
+            <strong>Undertow</strong>
+            <span>Volume lies. Wallets don&apos;t.</span>
+          </div>
+        </div>
+        <div className="footer-text">
+          <p>
+            On-chain data powered by{" "}
+            <a href={COINGECKO_API_URL} target="_blank" rel="noreferrer">
+              Coingecko API
+            </a>
+            .
+          </p>
+          <p>Labels, scores and verdicts are Undertow&apos;s own, not Coingecko fields. Not financial advice.</p>
+          <p>Undertow only reads. It never builds, signs or sends a transaction.</p>
+        </div>
+        <nav className="footer-links" aria-label="Footer">
+          <Link href="/methods">Methods</Link>
+          <Link href="/guard">Swap guard</Link>
+          <Link href="/wallet">My wallet</Link>
+          <a href={GITHUB_URL} target="_blank" rel="noreferrer">
+            GitHub
+          </a>
+        </nav>
+      </div>
+    </footer>
+  );
+}

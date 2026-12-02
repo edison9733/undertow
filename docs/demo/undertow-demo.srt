@@ -1,0 +1,175 @@
+1
+00:00:00,250 --> 00:00:01,498
+This is Undertow.
+
+2
+00:00:01,498 --> 00:00:02,379
+Volume lies.
+
+3
+00:00:02,379 --> 00:00:03,910
+Wallets don't.
+
+4
+00:00:04,310 --> 00:00:08,021
+On a long-tail Solana token, twenty-four hour volume is the first
+
+5
+00:00:08,021 --> 00:00:10,991
+number everyone checks, and the easiest one to fake.
+
+6
+00:00:10,991 --> 00:00:14,245
+Undertow is an AI agent that reads the wallets behind it.
+
+7
+00:00:14,245 --> 00:00:18,014
+On its own, it scans trending and new pools, and ranks them by how
+
+8
+00:00:18,014 --> 00:00:20,170
+much of their volume is real.
+
+9
+00:00:20,570 --> 00:00:21,913
+Ask it about any token.
+
+10
+00:00:21,913 --> 00:00:25,709
+It reads the trade tape from Coingecko's on-chain API, the latest
+
+11
+00:00:25,709 --> 00:00:29,798
+trades plus samples from across the day, sorts every wallet, and looks
+
+12
+00:00:29,798 --> 00:00:34,090
+up the biggest ones with Coingecko's new Solana wallet endpoints.
+
+13
+00:00:34,490 --> 00:00:38,641
+For TRUMP, only 20% of the volume came from real traders.
+
+14
+00:00:38,641 --> 00:00:39,660
+Bots made 65%.
+
+15
+00:00:39,660 --> 00:00:45,480
+The verdict, Caution, is Undertow's own rule, and every reason is listed.
+
+16
+00:00:45,880 --> 00:00:48,034
+The brief is grounded by construction.
+
+17
+00:00:48,034 --> 00:00:49,848
+The writer never types a number.
+
+18
+00:00:49,848 --> 00:00:53,306
+It writes slots, and code fills each one from a checked fact.
+
+19
+00:00:53,306 --> 00:00:56,470
+Hover any number to see the calls it came from.
+
+20
+00:00:56,870 --> 00:01:00,351
+Every finding states its rule and shows its receipts.
+
+21
+00:01:00,351 --> 00:01:04,948
+The busiest bot made 119 trades, a median of 1 second apart, and every
+
+22
+00:01:04,948 --> 00:01:07,940
+trade links to its Solana transaction.
+
+23
+00:01:08,340 --> 00:01:12,285
+For the biggest wallets, Undertow pulls all-time profit and the number
+
+24
+00:01:12,285 --> 00:01:14,032
+of tokens each has ever traded.
+
+25
+00:01:14,032 --> 00:01:18,420
+That tells market makers, proven traders and brand-new wallets apart.
+
+26
+00:01:18,820 --> 00:01:20,537
+Then it checks its own sources.
+
+27
+00:01:20,537 --> 00:01:24,082
+5 of 5 sample trades were read back from Solana mainnet, and the
+
+28
+00:01:24,082 --> 00:01:27,460
+signer, the block time and the token balance change all match
+
+29
+00:01:27,460 --> 00:01:28,510
+Coingecko.
+
+30
+00:01:28,910 --> 00:01:30,810
+Agents can ask before they trade.
+
+31
+00:01:30,810 --> 00:01:34,553
+The swap guard compares a Jupiter quote with Coingecko's on-chain
+
+32
+00:01:34,553 --> 00:01:36,741
+price and checks who trades the token.
+
+33
+00:01:36,741 --> 00:01:37,777
+Here it says warn.
+
+34
+00:01:37,777 --> 00:01:39,660
+It never signs anything.
+
+35
+00:01:40,060 --> 00:01:42,008
+The same agent runs in the terminal.
+
+36
+00:01:42,008 --> 00:01:45,741
+Watch mode keeps checking trending and new pools on its own, and only
+
+37
+00:01:45,741 --> 00:01:47,860
+speaks when something changes.
+
+38
+00:01:48,260 --> 00:01:52,133
+And as an MCP server, it gives Claude or any agent framework four
+
+39
+00:01:52,133 --> 00:01:53,590
+read-only tools.
+
+40
+00:01:53,990 --> 00:01:58,565
+Coingecko's on-chain trades, wallets, holders and pools drive every
+
+41
+00:01:58,565 --> 00:02:00,887
+finding, and Solana confirms them.
+
+42
+00:02:00,887 --> 00:02:01,502
+Undertow.
+
+43
+00:02:01,502 --> 00:02:02,321
+Volume lies.
+
+44
+00:02:02,321 --> 00:02:03,780
+Wallets don't.
