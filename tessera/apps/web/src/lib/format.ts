@@ -34,6 +34,6 @@ export const short = shortAddress;
 export const explorerAddress = (a: string) => `https://explorer.solana.com/address/${a}?cluster=devnet`;
 export const explorerTx = (s: string) => `https://explorer.solana.com/tx/${s}?cluster=devnet`;
 
-export const TIER_DARK = ['#35705a', '#2f9e73', '#4fd19a', '#b9f8da'] as const;
-export const TIER_LIGHT = ['#35705a', '#2f9e73', '#5EE6AB', '#b9f8da'] as const;
+export const TIER_DARK = ['#4A3D86', '#6D4FE0', '#A88BFF', '#ECE6FF'] as const;
+export const TIER_LIGHT = ['#4A3D86', '#6D4FE0', '#C4B5FD', '#ECE6FF'] as const;
 export const SERIES = ['#3987e5', '#d95926', '#199e70', '#c98500'] as const;

@@ -54,7 +54,7 @@ export function Nav({ dark = true }: { dark?: boolean }) {
     setSpy(sectionInView());
   });
   const active = spy ?? path;
-  const bg = dark ? 'rgba(11,14,13,0.72)' : 'rgba(11,14,13,0.78)';
+  const bg = dark ? 'rgba(10,10,12,0.72)' : 'rgba(10,10,12,0.78)';
   return (
     <motion.header
       style={{
@@ -64,9 +64,9 @@ export function Nav({ dark = true }: { dark?: boolean }) {
         backdropFilter: solid ? 'blur(14px) saturate(1.4)' : 'none',
         WebkitBackdropFilter: solid ? 'blur(14px) saturate(1.4)' : 'none',
         background: solid ? bg : 'transparent',
-        borderBottom: `1px solid ${solid ? (dark ? '#232C28' : '#232C28') : 'transparent'}`,
+        borderBottom: `1px solid ${solid ? (dark ? '#2A2833' : '#2A2833') : 'transparent'}`,
         transition: 'background 0.3s, border-color 0.3s',
-        color: dark ? '#E8EDE9' : '#E8EDE9',
+        color: dark ? '#FFFFFF' : '#FFFFFF',
       }}
     >
       <div className="wrap flex h-[68px] items-center justify-between gap-6">
@@ -76,12 +76,12 @@ export function Nav({ dark = true }: { dark?: boolean }) {
             Tessera
           </span>
         </Link>
-        <nav className="hidden items-center gap-7 whitespace-nowrap text-[0.93rem] lg:flex">
+        <nav className="hidden items-center gap-1 whitespace-nowrap text-[0.93rem] lg:flex">
           {LINKS.map(([to, label]) => (
-            <Link key={to} to={to} className="relative py-1">
+            <Link key={to} to={to} className={`nx-nav-link relative py-1${active.startsWith(to) ? ' is-on' : ''}`}>
               <span style={{ opacity: active.startsWith(to) ? 1 : 0.68 }}>{label}</span>
               {active.startsWith(to) && (
-                <motion.span layoutId="nav-underline" style={{ position: 'absolute', left: 0, right: 0, bottom: -2, height: 1.5, background: 'currentColor' }} />
+                <motion.span layoutId="nav-underline" className="nx-nav-underline" style={{ position: 'absolute', left: 0, right: 0, bottom: -2, height: 1.5, background: 'currentColor' }} />
               )}
             </Link>
           ))}
@@ -93,16 +93,16 @@ export function Nav({ dark = true }: { dark?: boolean }) {
                 width: 7,
                 height: 7,
                 borderRadius: 7,
-                background: status === 'live' ? '#2f9e73' : status === 'error' ? '#d03b3b' : '#fab219',
-                boxShadow: status === 'live' ? '0 0 0 4px rgba(47,158,115,0.18)' : 'none',
+                background: status === 'live' ? '#6D4FE0' : status === 'error' ? '#d03b3b' : '#fab219',
+                boxShadow: status === 'live' ? '0 0 0 4px rgba(109,79,224,0.18)' : 'none',
               }}
             />
             {NETWORK} · {status === 'live' ? 'live' : status === 'error' ? 'unreachable' : 'loading'}
           </span>
           <button
             ref={menuButton}
-            className="rounded-full border px-3.5 py-2 text-[0.88rem] lg:hidden"
-            style={{ borderColor: dark ? '#303B36' : '#303B36', cursor: 'pointer' }}
+            className="nx-menu-btn rounded-full border px-3.5 py-2 text-[0.88rem] lg:hidden"
+            style={{ borderColor: dark ? '#383542' : '#383542', cursor: 'pointer' }}
             onClick={() => setOpen((o) => !o)}
             aria-expanded={open}
             aria-controls="nav-menu"
@@ -112,9 +112,9 @@ export function Nav({ dark = true }: { dark?: boolean }) {
         </div>
       </div>
       {open && (
-        <nav id="nav-menu" className="wrap grid gap-1 pb-4 lg:hidden" style={{ background: dark ? '#0B0E0D' : '#0B0E0D' }}>
+        <nav id="nav-menu" className="wrap grid gap-1 pb-4 lg:hidden" style={{ background: dark ? '#0A0A0C' : '#0A0A0C' }}>
           {LINKS.map(([to, label]) => (
-            <Link key={to} to={to} className="rounded-xl px-3 py-3 text-[1.05rem]" style={{ background: active.startsWith(to) ? (dark ? '#232C28' : '#1A211E') : 'transparent' }} onClick={() => setOpen(false)}>
+            <Link key={to} to={to} className="nx-menu-link rounded-xl px-3 py-3 text-[1.05rem]" style={{ background: active.startsWith(to) ? (dark ? '#2A2833' : '#1D1B24') : 'transparent' }} onClick={() => setOpen(false)}>
               {label}
             </Link>
           ))}

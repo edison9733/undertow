@@ -23,26 +23,26 @@ export function Feed({ events, byWallet, limit = 14 }: { events: FeedEvent[]; by
               href={explorerAddress(e.order)}
               target="_blank"
               rel="noreferrer"
-              className="grid grid-cols-[5.4rem_minmax(0,1fr)_auto] items-center gap-3 py-2 text-[0.8rem] sm:grid-cols-[5.4rem_minmax(0,1fr)_auto_auto]"
-              style={{ borderBottom: '1px solid #1A211E' }}
+              className="nx-feed-row grid grid-cols-[5.4rem_minmax(0,1fr)_auto] items-center gap-3 py-2 text-[0.8rem] sm:grid-cols-[5.4rem_minmax(0,1fr)_auto_auto]"
+              style={{ borderBottom: '1px solid rgba(255,255,255,0.1)' }}
               title="Open this order account in Solana Explorer"
             >
               <StateChip kind={e.kind} />
-              <span className="mono truncate" style={{ color: '#E8EDE9' }}>
-                {name(e.buyer)} <span style={{ color: '#86918B' }}>→</span> {name(e.merchant)}
-                {e.kind === 'delivered' && <span style={{ color: '#86918B' }}> · held {duration(e.holdSecs)}</span>}
+              <span className="mono truncate" style={{ color: '#FFFFFF' }}>
+                {name(e.buyer)} <span style={{ color: '#9A97A3' }}>→</span> {name(e.merchant)}
+                {e.kind === 'delivered' && <span style={{ color: '#9A97A3' }}> · held {duration(e.holdSecs)}</span>}
               </span>
-              <span className="mono text-right" style={{ color: '#86918B' }}>
+              <span className="mono text-right" style={{ color: '#FFFFFF' }}>
                 {usd(e.amount)}
               </span>
-              <span className="mono hidden sm:inline" style={{ color: '#86918B', fontSize: '0.7rem' }}>
+              <span className="mono hidden sm:inline" style={{ color: '#9A97A3', fontSize: '0.7rem' }}>
                 {ago(e.at)}
               </span>
             </a>
           </motion.li>
         ))}
       </AnimatePresence>
-      {events.length === 0 && <li className="mono py-6 text-[0.8rem]" style={{ color: '#86918B' }}>Waiting for the first order…</li>}
+      {events.length === 0 && <li className="mono py-6 text-[0.8rem]" style={{ color: '#9A97A3' }}>Waiting for the first order…</li>}
     </ol>
   );
 }

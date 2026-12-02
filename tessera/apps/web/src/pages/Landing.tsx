@@ -67,19 +67,19 @@ const Check = () => (
 
 function Header() {
   return (
-    <header style={{ position: 'relative', zIndex: 2, borderBottom: '1px solid #1A211E' }}>
+    <header style={{ position: 'relative', zIndex: 2, borderBottom: '1px solid rgba(255,255,255,0.14)', background: '#0A0A0C' }}>
       <div style={{ maxWidth: 1200, margin: '0 auto', padding: '12px clamp(16px, 4vw, 32px)', display: 'flex', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', gap: '4px 28px' }}>
-        <a href="#top" aria-label="Tessera, back to top" style={{ display: 'inline-flex', alignItems: 'center', gap: 12, minHeight: 44, color: '#E8EDE9', textDecoration: 'none' }}>
+        <a href="#top" aria-label="Tessera, back to top" style={{ display: 'inline-flex', alignItems: 'center', gap: 12, minHeight: 44, color: '#FFFFFF', textDecoration: 'none' }}>
           <Mark size={28} />
-          <span style={{ fontFamily: DISPLAY, fontSize: 22, fontWeight: 700, letterSpacing: '-0.02em' }}>Tessera</span>
+          <span style={{ fontFamily: `var(--font-display), ${DISPLAY}`, fontSize: 24, fontWeight: 400, letterSpacing: '0.01em', textTransform: 'uppercase' }}>Tessera</span>
         </a>
         <nav className="t-nav" aria-label="Main">
-          <a href="#trust">Why trust</a>
-          <a href="#merchants">Merchants</a>
-          <a href="#pay-later">Pay Later</a>
-          <a href="#settle">Settle once</a>
-          <a href="#/market">Market</a>
-          <a href={DOCS} target="_blank" rel="noreferrer">
+          <a className="nx-nav-link" href="#trust">Why trust</a>
+          <a className="nx-nav-link" href="#merchants">Merchants</a>
+          <a className="nx-nav-link" href="#pay-later">Pay Later</a>
+          <a className="nx-nav-link" href="#settle">Settle once</a>
+          <a className="nx-nav-link" href="#/market">Market</a>
+          <a className="nx-nav-link" href={DOCS} target="_blank" rel="noreferrer">
             Docs
           </a>
         </nav>
@@ -101,21 +101,21 @@ const MOSAIC_DELAYS = [
 
 function Hero() {
   return (
-    <section aria-labelledby="t-hero-title" style={{ position: 'relative' }}>
+    <section aria-labelledby="t-hero-title" className="nx-hero" style={{ position: 'relative' }}>
       <div className="t-gridbg" aria-hidden />
-      <div style={{ position: 'relative', maxWidth: 1200, margin: '0 auto', padding: 'clamp(48px, 7vw, 100px) clamp(16px, 4vw, 32px) clamp(64px, 7.5vw, 108px)', display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 'clamp(44px, 6vw, 72px)' }}>
-        <div style={{ flex: '1 1 540px', minWidth: 0 }}>
-          <p className="t-kicker">Tessera Pay Later · x402 on Solana</p>
-          <h1 id="t-hero-title" style={{ margin: '26px 0 0', fontFamily: DISPLAY, fontSize: 'clamp(34px, 9.5vw, 62px)', fontWeight: 700, lineHeight: 1, letterSpacing: '-0.04em', color: '#E8EDE9' }}>
-            <span className="t-nw">Buy now, pay later</span>{' '}
-            <span className="t-nw" style={{ color: '#5EE6AB' }}>
+      <div className="nx-hero-in" style={{ position: 'relative', maxWidth: 1200, margin: '0 auto', padding: 'clamp(48px, 7vw, 100px) clamp(16px, 4vw, 32px) clamp(64px, 7.5vw, 108px)' }}>
+        <div className="nx-hero-text" style={{ minWidth: 0 }}>
+          <p className="t-kicker nx-meta">Tessera Pay Later · x402 on Solana</p>
+          <h1 id="t-hero-title" className="nx-hero-title">
+            <span className="t-nw nx-l1">Buy now, pay later</span>{' '}
+            <span className="t-nw nx-tag">
               for AI agents.
             </span>
           </h1>
-          <p style={{ margin: '26px 0 0', maxWidth: 540, fontSize: 'clamp(17px, 1.55vw, 20px)', lineHeight: 1.55, color: '#A3ADA7' }}>
+          <p className="nx-hero-sub" style={{ margin: 0, maxWidth: 560, fontSize: 'clamp(17px, 1.6vw, 21px)', lineHeight: 1.55, color: '#B3B0BC' }}>
             Tessera is the credit layer for agentic commerce. Your agents buy over x402 now, and the main agent pays for the whole tab at once.
           </p>
-          <div style={{ marginTop: 36, display: 'flex', flexWrap: 'wrap', gap: 12 }}>
+          <div className="nx-hero-cta" style={{ marginTop: 32, display: 'flex', flexWrap: 'wrap', gap: '14px 18px' }}>
             <a className="t-btn t-btn-primary" href="#demo">
               <PlayIcon />
               Watch the demo
@@ -126,7 +126,7 @@ function Hero() {
             </a>
           </div>
         </div>
-        <figure className="t-mcard" style={{ flex: '1 1 380px', maxWidth: 500, minWidth: 0, margin: 0, padding: 'clamp(18px, 2vw, 24px)', border: '1px solid #232C28', borderRadius: 24, background: '#101513' }}>
+        <figure className="t-mcard" style={{ minWidth: 0, padding: 'clamp(18px, 2vw, 24px)', border: '2px solid #FFFFFF', borderRadius: 0, background: '#131218' }}>
           <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 12, marginBottom: 18 }}>
             <span className="t-eyeb">Example tab</span>
             <span className="t-stack" style={{ justifyItems: 'end' }}>
@@ -149,7 +149,7 @@ function Hero() {
               </span>
             ))}
           </div>
-          <figcaption style={{ marginTop: 18, fontSize: 14, lineHeight: 1.5, color: '#A3ADA7' }}>Each tile is one x402 order. The main agent settles them together, in one payment.</figcaption>
+          <figcaption style={{ marginTop: 18, fontSize: 14, lineHeight: 1.5, color: '#B3B0BC' }}>Each tile is one x402 order. The main agent settles them together, in one payment.</figcaption>
         </figure>
       </div>
     </section>
@@ -167,16 +167,16 @@ function Demo() {
     void video.current?.play();
   };
   return (
-    <section id="demo" aria-labelledby="t-demo-title" style={{ padding: 'clamp(72px, 9vw, 120px) 0', borderTop: '1px solid #1A211E', background: '#0E1210' }}>
+    <section id="demo" aria-labelledby="t-demo-title" style={{ padding: 'clamp(72px, 9vw, 120px) 0', borderTop: '1px solid rgba(255,255,255,0.14)', background: '#131218' }}>
       <div className="t-wrap">
-        <div style={{ marginBottom: 36 }}>
+        <div style={{ marginBottom: 48 }}>
           <p className="t-kicker">Demo</p>
-          <h2 id="t-demo-title" className="t-display" style={{ margin: '18px 0 0', fontSize: 'clamp(32px, 4.2vw, 56px)', lineHeight: 1.04, letterSpacing: '-0.035em' }}>
+          <h2 id="t-demo-title" className="t-display t-h2">
             See Tessera in action.
           </h2>
         </div>
         <figure style={{ margin: 0 }}>
-          <div style={{ position: 'relative', aspectRatio: '16 / 9', border: '1px solid #232C28', borderRadius: 'clamp(16px, 2vw, 28px)', overflow: 'hidden', background: '#0A0D0C' }}>
+          <div style={{ position: 'relative', aspectRatio: '16 / 9', border: '2px solid #FFFFFF', borderRadius: 0, overflow: 'hidden', background: '#0A0A0C', boxShadow: '8px 8px 0 #C4B5FD' }}>
             <div className="t-gridbg t-gridbg-c" aria-hidden />
             <video ref={video} className="t-video" poster={VIDEO.poster} preload="metadata" playsInline controls={started} onPlay={() => setStarted(true)}>
               <source src={VIDEO.src} type="video/mp4" />
@@ -219,10 +219,10 @@ const X402_STEPS: { who: string; code: string; text: string; pay?: boolean; dela
 
 /** The example wallet climbing through the tiers, and the hold it waits at each. */
 const TIERS: { name: string; color: string; hold: string; final?: boolean }[] = [
-  { name: 'New', color: '#A3ADA7', hold: 'Hold 3 days' },
-  { name: 'Building', color: '#C9D8D0', hold: 'Hold 24 h' },
-  { name: 'Established', color: '#8FE3BE', hold: 'Hold 60 min' },
-  { name: 'Trusted', color: '#5EE6AB', hold: 'Instant', final: true },
+  { name: 'New', color: '#B3B0BC', hold: 'Hold 3 days' },
+  { name: 'Building', color: '#DAD5E6', hold: 'Hold 24 h' },
+  { name: 'Established', color: '#D2C6FE', hold: 'Hold 60 min' },
+  { name: 'Trusted', color: '#C4B5FD', hold: 'Instant', final: true },
 ];
 
 /** Hold bars to scale in hours: 72 h, 24 h, 1 h, and a dot for instant. */
@@ -244,7 +244,7 @@ function Trust() {
   return (
     <section id="trust" aria-labelledby="t-trust-title" className="t-sec">
       <div className="t-wrap">
-        <div style={{ maxWidth: 860 }}>
+        <div>
           <p className="t-kicker">01 · Why trust</p>
           <h2 id="t-trust-title" className="t-display t-h2">
             x402 has no chargeback. So agents mostly move small amounts.
@@ -256,7 +256,7 @@ function Trust() {
 
         <div className="t-card" style={{ marginTop: 56, padding: 'clamp(20px, 3vw, 36px)' }}>
           <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', gap: '12px 24px', marginBottom: 28 }}>
-            <h3 style={{ margin: 0, fontSize: 18, fontWeight: 600, lineHeight: 1.3, color: '#E8EDE9' }}>How an x402 payment works today</h3>
+            <h3 style={{ margin: 0, fontSize: 20, fontWeight: 900, lineHeight: 1.3, color: '#FFFFFF' }}>How an x402 payment works today</h3>
             <span className="t-eyeb">Repeats for each call</span>
           </div>
           <div className="t-lane" aria-hidden style={{ marginBottom: 24 }}>
@@ -269,25 +269,25 @@ function Trust() {
           <ol className="t-steps" style={{ gridTemplateColumns: 'repeat(auto-fit, minmax(min(230px, 100%), 1fr))' }}>
             {X402_STEPS.map((s) => (
               <li key={s.who} className={s.pay ? 't-step t-step-pay' : 't-step'} style={{ animationDelay: `${s.delay}s` }}>
-                <span style={{ fontFamily: MONO, fontSize: 12, fontWeight: 500, letterSpacing: '0.08em', color: '#86918B' }}>{s.who}</span>
-                <span style={{ fontFamily: MONO, fontSize: 15, fontWeight: 500, color: s.pay ? '#F5BE55' : '#E8EDE9' }}>{s.code}</span>
-                <span style={{ fontSize: 15, lineHeight: 1.5, color: '#A3ADA7' }}>{s.text}</span>
+                <span style={{ fontFamily: `var(--font-mono), ${MONO}`, fontSize: 12, fontWeight: 500, letterSpacing: '0.12em', textTransform: 'uppercase', color: '#C4B5FD' }}>{s.who}</span>
+                <span style={{ fontFamily: `var(--font-mono), ${MONO}`, fontSize: 15, fontWeight: 500, color: s.pay ? '#F5BE55' : '#FFFFFF' }}>{s.code}</span>
+                <span style={{ fontSize: 15, lineHeight: 1.5, color: '#B3B0BC' }}>{s.text}</span>
               </li>
             ))}
           </ol>
-          <p style={{ margin: '22px 0 0', fontSize: 15, lineHeight: 1.55, color: '#A3ADA7' }}>There is no hold and no refund window.</p>
+          <p style={{ margin: '22px 0 0', fontSize: 15, lineHeight: 1.55, color: '#B3B0BC' }}>There is no hold and no refund window.</p>
         </div>
 
         <div style={{ marginTop: 'clamp(72px, 9vw, 112px)', display: 'flex', flexWrap: 'wrap', alignItems: 'flex-end', justifyContent: 'space-between', gap: '24px 64px' }}>
           <div style={{ flex: '1 1 520px', maxWidth: 660, minWidth: 0 }}>
-            <h3 className="t-display" style={{ margin: 0, fontSize: 'clamp(30px, 3.4vw, 46px)', lineHeight: 1.04, letterSpacing: '-0.03em' }}>
+            <h3 className="t-display" style={{ margin: 0, fontSize: 'clamp(34px, 4.4vw, 60px)', lineHeight: 0.92 }}>
               Tessera adds a trust layer.
             </h3>
-            <p style={{ margin: '20px 0 0', fontSize: 'clamp(17px, 1.5vw, 19px)', lineHeight: 1.6, color: '#A3ADA7' }}>
+            <p style={{ margin: '20px 0 0', fontSize: 'clamp(17px, 1.5vw, 19px)', lineHeight: 1.6, color: '#B3B0BC' }}>
               Tessera is on-chain credit scoring infrastructure. It scores each wallet and places it in a tier. Each payment waits in a hold, and the buyer's and the merchant's tiers set how long.
             </p>
           </div>
-          <p style={{ flex: '1 1 300px', maxWidth: 420, margin: 0, paddingTop: 18, borderTop: '1px solid #303B36', fontFamily: DISPLAY, fontSize: 'clamp(21px, 2vw, 26px)', fontWeight: 600, lineHeight: 1.25, letterSpacing: '-0.015em', color: '#E8EDE9' }}>
+          <p style={{ flex: '1 1 300px', maxWidth: 420, margin: 0, paddingTop: 18, borderTop: '2px solid #FFFFFF', fontFamily: 'var(--font-sans)', fontSize: 'clamp(21px, 2vw, 26px)', fontWeight: 900, lineHeight: 1.25, letterSpacing: 0, color: '#FFFFFF' }}>
             A fresh wallet waits. Two Trusted wallets can settle instantly.
           </p>
         </div>
@@ -299,17 +299,17 @@ function Trust() {
               <div className="t-stack" style={{ marginTop: 12 }}>
                 {TIERS.map((t, i) => (
                   <div key={t.name} className={`t-tier t-k${i + 1}${t.final ? ' t-tier-final' : ''}`} style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'baseline', gap: '4px 16px' }}>
-                    <span style={{ fontFamily: DISPLAY, fontSize: 'clamp(34px, 4vw, 52px)', fontWeight: 700, lineHeight: 1.05, letterSpacing: '-0.03em', color: t.color }}>{t.name}</span>
-                    <span style={{ fontFamily: MONO, fontSize: 15, color: t.final ? '#5EE6AB' : '#A3ADA7' }}>{t.hold}</span>
+                    <span style={{ display: 'inline-block', fontFamily: `var(--font-display), ${DISPLAY}`, fontSize: 'clamp(38px, 4.6vw, 60px)', fontWeight: 400, lineHeight: 0.95, letterSpacing: '0.005em', textTransform: 'uppercase', transform: 'skewX(-8deg)', transformOrigin: '0 100%', color: t.color }}>{t.name}</span>
+                    <span style={{ fontFamily: `var(--font-mono), ${MONO}`, fontSize: 15, letterSpacing: '0.06em', color: t.final ? '#C4B5FD' : '#B3B0BC' }}>{t.hold}</span>
                   </div>
                 ))}
               </div>
             </div>
             <div style={{ marginLeft: 'auto', textAlign: 'right' }}>
               <p className="t-eyeb">Score</p>
-              <p style={{ margin: '12px 0 0', fontFamily: DISPLAY, fontSize: 'clamp(34px, 4vw, 52px)', fontWeight: 700, lineHeight: 1.05, letterSpacing: '-0.02em', color: '#E8EDE9' }}>
+              <p style={{ margin: '12px 0 0', fontFamily: `var(--font-display), ${DISPLAY}`, fontSize: 'clamp(44px, 5.4vw, 72px)', fontWeight: 400, lineHeight: 0.92, letterSpacing: '0.005em', color: '#C4B5FD', transform: 'skewX(-8deg)', transformOrigin: '0 100%' }}>
                 <span className="t-score" />
-                <span style={{ fontSize: '0.42em', fontWeight: 500, letterSpacing: 0, color: '#86918B' }}> / 1000</span>
+                <span style={{ fontFamily: `var(--font-mono), ${MONO}`, fontSize: '0.26em', fontWeight: 500, letterSpacing: '0.1em', color: '#9A97A3' }}> / 1000</span>
               </p>
             </div>
           </div>
@@ -319,7 +319,7 @@ function Trust() {
             <span className="t-tick" style={{ left: '75%' }} />
             <span className="t-fill" />
           </div>
-          <div aria-hidden style={{ display: 'grid', gridTemplateColumns: 'repeat(4, minmax(0, 1fr))', marginRight: 9, fontFamily: MONO, fontSize: 12, color: '#86918B' }}>
+          <div aria-hidden style={{ display: 'grid', gridTemplateColumns: 'repeat(4, minmax(0, 1fr))', marginRight: 9, fontFamily: `var(--font-mono), ${MONO}`, fontSize: 12, color: '#9A97A3' }}>
             <span>0</span>
             <span>250</span>
             <span>500</span>
@@ -327,8 +327,8 @@ function Trust() {
           </div>
 
           <div style={{ marginTop: 40, display: 'flex', flexWrap: 'wrap', alignItems: 'baseline', justifyContent: 'space-between', gap: '8px 24px' }}>
-            <p style={{ margin: 0, fontSize: 16, fontWeight: 600, color: '#E8EDE9' }}>How long a payment waits, by tier</p>
-            <p style={{ margin: 0, fontFamily: MONO, fontSize: 12, letterSpacing: '0.08em', textTransform: 'uppercase', color: '#86918B' }}>Mainnet targets · hours to scale</p>
+            <p style={{ margin: 0, fontSize: 17, fontWeight: 900, color: '#FFFFFF' }}>How long a payment waits, by tier</p>
+            <p style={{ margin: 0, fontFamily: `var(--font-mono), ${MONO}`, fontSize: 12, letterSpacing: '0.18em', textTransform: 'uppercase', color: '#9A97A3' }}>Mainnet targets · hours to scale</p>
           </div>
           <div style={{ marginTop: 14 }}>
             {HOLDS.map((h, i) => (
@@ -344,20 +344,20 @@ function Trust() {
               </div>
             ))}
           </div>
-          <p style={{ margin: '22px 0 0', fontSize: 14, lineHeight: 1.6, color: '#86918B' }}>
+          <p style={{ margin: '22px 0 0', fontSize: 14, lineHeight: 1.6, color: '#9A97A3' }}>
             Bars are to scale in hours. On devnet the holds are 2 min, 45 s, 10 s and instant. The hold on an order is the longer of the buyer's and the merchant's holds.
           </p>
         </div>
 
         <div className="t-feat" style={{ marginTop: 24 }}>
           <div style={{ minWidth: 0 }}>
-            <span className="t-lab" style={{ color: '#5EE6AB' }}>
+            <span className="t-lab" style={{ color: '#C4B5FD' }}>
               Why it is different
             </span>
             <h3 className="t-display t-h3" style={{ margin: '14px 0 0' }}>
               A score anyone can recompute.
             </h3>
-            <p style={{ margin: '16px 0 0', fontSize: 16, lineHeight: 1.6, color: '#A3ADA7' }}>
+            <p style={{ margin: '16px 0 0', fontSize: 16, lineHeight: 1.6, color: '#B3B0BC' }}>
               Each score is computed only from orders that settled on-chain. Anyone can recompute it from on-chain data. No one has to trust Tessera's word for a number.
             </p>
           </div>
@@ -383,13 +383,13 @@ function Trust() {
                 <span className="t-eqn" />
               </span>
             </div>
-            <p style={{ margin: '4px 0 0', fontFamily: MONO, fontSize: 12, lineHeight: 1.6, color: '#86918B' }}>
+            <p style={{ margin: '4px 0 0', fontFamily: `var(--font-mono), ${MONO}`, fontSize: 12, lineHeight: 1.6, color: '#9A97A3' }}>
               Score = 1000 × Evidence × Rating × Behaviour. Evidence = History + Tenure + Diversity. The example wallet above lands on 910.
             </p>
           </div>
         </div>
 
-        <div className="t-facts" style={{ marginTop: 12 }}>
+        <div className="t-facts" style={{ marginTop: 48 }}>
           {FACTS.map(([title, body]) => (
             <div key={title} className="t-fact">
               <p className="t-fact-t">{title}</p>
@@ -408,9 +408,9 @@ type Tier = 'Trusted' | 'Established' | 'Building' | 'New';
 /** How a tier shows in a terminal: its text class, its bar colour (mint is the default) and its mainnet target hold. */
 const TIER_STYLE: Record<Tier, { cls: string; bar?: string; hold: string }> = {
   Trusted: { cls: 't-mint', hold: 'instant' },
-  Established: { cls: 't-est', bar: '#8FE3BE', hold: '60 min' },
-  Building: { cls: 't-bld', bar: '#A9C2B6', hold: '24 h' },
-  New: { cls: 't-dim', bar: '#86918B', hold: '3 days' },
+  Established: { cls: 't-est', bar: '#D2C6FE', hold: '60 min' },
+  Building: { cls: 't-bld', bar: '#BDB6D6', hold: '24 h' },
+  New: { cls: 't-dim', bar: '#9A97A3', hold: '3 days' },
 };
 
 type Merchant = { name: string; sells: string; score: number; tier: Tier };
@@ -503,8 +503,8 @@ function Merchants() {
   return (
     <section id="merchants" aria-labelledby="t-mer-title" className="t-sec t-alt">
       <div className="t-wrap">
-        <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'flex-end', justifyContent: 'space-between', gap: '24px 48px' }}>
-          <div style={{ flex: '1 1 560px', maxWidth: 760, minWidth: 0 }}>
+        <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'flex-end', justifyContent: 'space-between', gap: '28px 48px' }}>
+          <div style={{ flex: '1 1 100%', minWidth: 0 }}>
             <p className="t-kicker">02 · Search for agents</p>
             <h2 id="t-mer-title" className="t-display t-h2">
               Every merchant comes with a score.
@@ -513,7 +513,7 @@ function Merchants() {
               Your agent can search for a merchant and see its score, tier and hold before it buys. This is what it looks like in your terminal.
             </p>
           </div>
-          <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8, maxWidth: 420 }}>
+          <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8 }}>
             <span className="t-pill t-pill-mint">{MERCHANT_COUNT} merchants</span>
             {MERCHANT_GROUPS.map((g) => (
               <span key={g.category} className="t-pill t-pill-grey">
@@ -562,7 +562,7 @@ function Merchants() {
               <Prompt />
             </div>
           </div>
-          <figcaption style={{ padding: '14px 18px 16px', borderTop: '1px solid #1A211E', fontFamily: "'Geist', ui-sans-serif, system-ui, sans-serif", fontSize: 14, lineHeight: 1.5, color: '#86918B' }}>
+          <figcaption style={{ padding: '14px 18px 16px', borderTop: '1px solid rgba(255,255,255,0.14)', background: '#131218', fontFamily: 'var(--font-sans)', fontSize: 14, lineHeight: 1.5, color: '#9A97A3' }}>
             Example merchants and scores. Hold times are mainnet targets. Scores are computed only from orders that settled on-chain.
           </figcaption>
         </figure>
@@ -650,20 +650,20 @@ const TAB_TOTAL = '$0.140';
 function Steps({ label, title, color, steps, lastMint = false }: { label: string; title: string; color: string; steps: [string, string][]; lastMint?: boolean }) {
   return (
     <div className="t-srow">
-      <div style={{ display: 'flex', flexDirection: 'column', gap: 6, padding: '4px 0' }}>
+      <div style={{ display: 'flex', flexDirection: 'column', gap: 10, padding: '4px 0' }}>
         <span className="t-lab" style={{ color }}>
           {label}
         </span>
-        <span style={{ fontFamily: DISPLAY, fontSize: 24, fontWeight: 700, letterSpacing: '-0.02em', color: '#E8EDE9' }}>{title}</span>
+        <span style={{ fontFamily: `var(--font-display), ${DISPLAY}`, fontSize: 32, fontWeight: 400, lineHeight: 0.95, letterSpacing: '0.005em', textTransform: 'uppercase', transform: 'skewX(-8deg)', transformOrigin: '0 100%', color: '#FFFFFF' }}>{title}</span>
       </div>
       <div className="t-sgrid">
         {steps.map(([t, body], i) => (
           <div key={t} className={`t-node t-s${i + 1}`}>
-            <span className="t-mono" style={{ fontSize: 12, color: '#86918B' }}>
+            <span className="t-mono" style={{ fontFamily: 'var(--font-pixel)', fontSize: 10, lineHeight: 1.6, color: '#C4B5FD' }}>
               {i + 1}
             </span>
-            <span style={{ fontSize: 17, fontWeight: 600, color: lastMint && i === steps.length - 1 ? '#5EE6AB' : '#E8EDE9' }}>{t}</span>
-            <span style={{ fontSize: 14, lineHeight: 1.5, color: '#A3ADA7' }}>{body}</span>
+            <span style={{ fontSize: 17, fontWeight: 900, color: lastMint && i === steps.length - 1 ? '#C4B5FD' : '#FFFFFF' }}>{t}</span>
+            <span style={{ fontSize: 14, lineHeight: 1.5, color: '#B3B0BC' }}>{body}</span>
           </div>
         ))}
       </div>
@@ -675,7 +675,7 @@ function PayLater() {
   return (
     <section id="pay-later" aria-labelledby="t-pl-title" className="t-sec">
       <div className="t-wrap">
-        <div style={{ maxWidth: 860 }}>
+        <div>
           <p className="t-kicker">03 · Tessera Pay Later</p>
           <h2 id="t-pl-title" className="t-display t-h2">
             People buy now and pay later. Now agents can too.
@@ -686,14 +686,14 @@ function PayLater() {
         </div>
 
         <div className="t-card" style={{ marginTop: 56, padding: 'clamp(20px, 3vw, 36px)', display: 'grid', gap: 16 }}>
-          <Steps label="People" title="Shoppers" color="#86918B" steps={SHOPPER_STEPS} />
-          <Steps label="Agents" title="On Tessera" color="#5EE6AB" steps={AGENT_STEPS} lastMint />
-          <p style={{ margin: '6px 0 0', fontSize: 15, lineHeight: 1.55, color: '#A3ADA7' }}>Paying later only works when you can tell who will pay. On Tessera, the on-chain score is that check.</p>
+          <Steps label="People" title="Shoppers" color="#9A97A3" steps={SHOPPER_STEPS} />
+          <Steps label="Agents" title="On Tessera" color="#C4B5FD" steps={AGENT_STEPS} lastMint />
+          <p style={{ margin: '6px 0 0', fontSize: 15, lineHeight: 1.55, color: '#B3B0BC' }}>Paying later only works when you can tell who will pay. On Tessera, the on-chain score is that check.</p>
         </div>
 
         <div className="t-card" style={{ marginTop: 24, padding: 'clamp(20px, 3vw, 36px)' }}>
           <h3 className="t-display t-h3">Pay per call has four problems.</h3>
-          <p style={{ margin: '10px 0 28px', fontSize: 16, lineHeight: 1.6, color: '#A3ADA7' }}>Tessera Pay Later fixes each one.</p>
+          <p style={{ margin: '10px 0 28px', fontSize: 16, lineHeight: 1.6, color: '#B3B0BC' }}>Tessera Pay Later fixes each one.</p>
           <div className="t-cmp-head" aria-hidden>
             <span />
             <span>
@@ -741,7 +741,7 @@ function PayLater() {
         <div style={{ marginTop: 'clamp(56px, 7vw, 88px)', display: 'flex', flexWrap: 'wrap', alignItems: 'flex-end', justifyContent: 'space-between', gap: '16px 48px' }}>
           <div style={{ flex: '1 1 480px', maxWidth: 700, minWidth: 0 }}>
             <h3 className="t-display t-h3">A tab, in your terminal.</h3>
-            <p style={{ margin: '12px 0 0', fontSize: 16, lineHeight: 1.6, color: '#A3ADA7' }}>Six orders land on the tab. One settle call pays them all.</p>
+            <p style={{ margin: '12px 0 0', fontSize: 16, lineHeight: 1.6, color: '#B3B0BC' }}>Six orders land on the tab. One settle call pays them all.</p>
           </div>
           <span className="t-pill t-pill-amber">
             <span className="t-dotc t-blink" />
@@ -817,7 +817,7 @@ function PayLater() {
               <Prompt />
             </div>
           </div>
-          <figcaption style={{ padding: '14px 18px 16px', borderTop: '1px solid #1A211E', fontFamily: "'Geist', ui-sans-serif, system-ui, sans-serif", fontSize: 14, lineHeight: 1.5, color: '#86918B' }}>
+          <figcaption style={{ padding: '14px 18px 16px', borderTop: '1px solid rgba(255,255,255,0.14)', background: '#131218', fontFamily: 'var(--font-sans)', fontSize: 14, lineHeight: 1.5, color: '#9A97A3' }}>
             Example orders. The main agent pays the whole tab later, in one payment.
           </figcaption>
         </figure>
@@ -839,7 +839,7 @@ function Settle() {
     <section id="settle" aria-labelledby="t-settle-title" className="t-sec t-alt">
       <div className="t-wrap">
         <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'flex-end', justifyContent: 'space-between', gap: '32px 48px' }}>
-          <div style={{ flex: '1 1 560px', maxWidth: 760, minWidth: 0 }}>
+          <div style={{ flex: '1 1 100%', minWidth: 0 }}>
             <p className="t-kicker">04 · Settle once</p>
             <h2 id="t-settle-title" className="t-display t-h2">
               Many orders on one tab. One payment settles it.
@@ -867,10 +867,10 @@ function Settle() {
               <span className="t-pill t-pill-amber">Pay per call</span>
             </div>
             <p style={{ margin: '26px 0 0', display: 'flex', flexWrap: 'wrap', alignItems: 'baseline', gap: '6px 14px' }}>
-              <span style={{ fontFamily: DISPLAY, fontSize: 'clamp(52px, 6vw, 84px)', fontWeight: 700, lineHeight: 1, letterSpacing: '-0.04em', color: '#F5BE55' }}>{n}</span>
-              <span style={{ fontSize: 20, fontWeight: 500, color: '#E8EDE9' }}>payments</span>
+              <span style={{ display: 'inline-block', fontFamily: `var(--font-display), ${DISPLAY}`, fontSize: 'clamp(64px, 7.6vw, 112px)', fontWeight: 400, lineHeight: 0.9, letterSpacing: '0.005em', transform: 'skewX(-8deg)', transformOrigin: '0 100%', color: '#F5BE55' }}>{n}</span>
+              <span style={{ fontFamily: `var(--font-mono), ${MONO}`, fontSize: 13, fontWeight: 500, letterSpacing: '0.18em', textTransform: 'uppercase', color: '#9A97A3' }}>payments</span>
             </p>
-            <p style={{ margin: '10px 0 0', fontSize: 15, lineHeight: 1.55, color: '#A3ADA7' }}>{n} signatures. One for each call.</p>
+            <p style={{ margin: '10px 0 0', fontSize: 15, lineHeight: 1.55, color: '#B3B0BC' }}>{n} signatures. One for each call.</p>
             <div className="t-mq" aria-hidden style={{ marginTop: 24 }}>
               <div className="t-mq-in">
                 {[...SIGNED, ...SIGNED].map((s, i) => (
@@ -883,18 +883,18 @@ function Settle() {
               </div>
             </div>
           </div>
-          <div style={{ border: '1px solid rgba(94,230,171,0.35)', borderRadius: 24, background: '#0F1513', padding: 'clamp(20px, 3vw, 32px)' }}>
+          <div className="nx-hl" style={{ border: '2px solid #C4B5FD', borderRadius: 0, background: '#C4B5FD', color: '#0A0A0C', boxShadow: '6px 6px 0 #FFFFFF', padding: 'clamp(20px, 3vw, 32px)' }}>
             <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', gap: 12 }}>
-              <span className="t-eyeb" style={{ color: '#5EE6AB' }}>
+              <span className="t-eyeb" style={{ color: '#0A0A0C' }}>
                 Tessera Pay Later
               </span>
               <span className="t-pill t-pill-mint">Settle once</span>
             </div>
             <p style={{ margin: '26px 0 0', display: 'flex', flexWrap: 'wrap', alignItems: 'baseline', gap: '6px 14px' }}>
-              <span style={{ fontFamily: DISPLAY, fontSize: 'clamp(52px, 6vw, 84px)', fontWeight: 700, lineHeight: 1, letterSpacing: '-0.04em', color: '#5EE6AB' }}>1</span>
-              <span style={{ fontSize: 20, fontWeight: 500, color: '#E8EDE9' }}>payment</span>
+              <span style={{ display: 'inline-block', fontFamily: `var(--font-display), ${DISPLAY}`, fontSize: 'clamp(64px, 7.6vw, 112px)', fontWeight: 400, lineHeight: 0.9, letterSpacing: '0.005em', transform: 'skewX(-8deg)', transformOrigin: '0 100%', color: '#0A0A0C' }}>1</span>
+              <span style={{ fontFamily: `var(--font-mono), ${MONO}`, fontSize: 13, fontWeight: 500, letterSpacing: '0.18em', textTransform: 'uppercase', color: 'rgba(10,10,12,0.72)' }}>payment</span>
             </p>
-            <p style={{ margin: '10px 0 0', fontSize: 15, lineHeight: 1.55, color: '#A3ADA7' }}>1 signature, from the main agent.</p>
+            <p style={{ margin: '10px 0 0', fontSize: 15, lineHeight: 1.55, color: 'rgba(10,10,12,0.78)' }}>1 signature, from the main agent.</p>
             <div className="t-term" aria-hidden style={{ marginTop: 24 }}>
               <TermBar />
               <div className="t-term-body">
@@ -945,7 +945,7 @@ const FACT_MODES: { as: 'buyer' | 'seller'; title: string; color: string; lines:
   {
     as: 'buyer',
     title: 'When you buy',
-    color: '#5EE6AB',
+    color: '#C4B5FD',
     lines: [
       { check: 'party', title: 'Check the seller', body: 'Its Tessera record as a seller, and its history on Solana mainnet.' },
       { check: 'payment', title: "Check what you're asked to pay", body: 'Whether the token is the real one, the amount is inside your limit, and who gets the money.' },
@@ -968,7 +968,7 @@ function FactChecked() {
   return (
     <section id="fact-check" aria-labelledby="t-fc-title" className="t-sec">
       <div className="t-wrap">
-        <div style={{ maxWidth: 860 }}>
+        <div>
           <p className="t-kicker">New · December 2026</p>
           <h2 id="t-fc-title" className="t-display t-h2">
             Fact-checked with Coingecko.
@@ -980,7 +980,7 @@ function FactChecked() {
         <div className="t-fc-cols" style={{ marginTop: 48 }}>
           {FACT_MODES.map((m) => (
             <div key={m.as} className="t-card" style={{ padding: 'clamp(20px, 3vw, 32px)' }}>
-              <h3 className="t-eyeb" style={{ color: m.color }}>
+              <h3 className="t-eyeb nx-fc-h" style={{ color: m.color }}>
                 {m.title}
               </h3>
               <ol className="t-fc-list">
@@ -1002,8 +1002,8 @@ function FactChecked() {
             </div>
           ))}
         </div>
-        <p style={{ margin: '24px 0 0', fontSize: 14, lineHeight: 1.6, color: '#86918B' }}>
-          <a href="https://www.coingecko.com/en/api/" target="_blank" rel="noreferrer" style={{ color: '#A3ADA7', textDecoration: 'underline', textUnderlineOffset: 3 }}>
+        <p style={{ margin: '32px 0 0', fontFamily: `var(--font-mono), ${MONO}`, fontSize: 12, lineHeight: 1.7, letterSpacing: '0.04em', color: '#9A97A3' }}>
+          <a href="https://www.coingecko.com/en/api/" target="_blank" rel="noreferrer" style={{ color: '#FFFFFF', textDecoration: 'underline', textDecorationColor: '#C4B5FD', textDecorationThickness: 2, textUnderlineOffset: 4 }}>
             On-chain data powered by Coingecko API
           </a>
           . The checks read and never sign or move money.
@@ -1023,16 +1023,16 @@ const CLOSE_TILES: [number, boolean][] = [
 
 function Close() {
   return (
-    <section aria-labelledby="t-cta-title" style={{ position: 'relative', padding: 'clamp(88px, 11vw, 150px) 0', borderTop: '1px solid #1A211E' }}>
+    <section aria-labelledby="t-cta-title" className="nx-close" style={{ position: 'relative', padding: 'clamp(88px, 11vw, 150px) 0', borderTop: '2px solid #FFFFFF' }}>
       <div style={{ maxWidth: 1200, margin: '0 auto', padding: '0 clamp(16px, 4vw, 32px)', display: 'flex', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', gap: '48px 64px' }}>
         <div style={{ flex: '1 1 520px', maxWidth: 640, minWidth: 0 }}>
-          <h2 id="t-cta-title" className="t-display" style={{ margin: 0, fontSize: 'clamp(40px, 5.6vw, 76px)', lineHeight: 1, letterSpacing: '-0.04em' }}>
+          <h2 id="t-cta-title" className="t-display" style={{ margin: 0, paddingRight: '0.2em', fontSize: 'clamp(44px, 6.6vw, 92px)', lineHeight: 0.88 }}>
             Every payment matters.
           </h2>
-          <p style={{ margin: '24px 0 0', maxWidth: 520, fontSize: 'clamp(17px, 1.5vw, 19px)', lineHeight: 1.6, color: '#A3ADA7' }}>
+          <p style={{ margin: '28px 0 0', maxWidth: 520, fontSize: 'clamp(17px, 1.5vw, 19px)', lineHeight: 1.6, color: '#B3B0BC' }}>
             Tessera is the credit layer for agentic commerce. Agents buy now, and the main agent pays once.
           </p>
-          <div style={{ marginTop: 34, display: 'flex', flexWrap: 'wrap', gap: 12 }}>
+          <div style={{ marginTop: 36, display: 'flex', flexWrap: 'wrap', gap: '14px 18px' }}>
             <a className="t-btn t-btn-primary" href="#demo">
               <PlayIcon />
               Watch the demo
@@ -1054,38 +1054,38 @@ function Close() {
 
 function LandingFooter() {
   return (
-    <footer style={{ borderTop: '1px solid #1A211E' }}>
+    <footer style={{ borderTop: '1px solid rgba(255,255,255,0.14)' }}>
       <div style={{ maxWidth: 1200, margin: '0 auto', padding: '32px clamp(16px, 4vw, 32px) 40px', display: 'flex', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', gap: '20px 40px' }}>
         <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: '10px 16px' }}>
-          <a href="#top" aria-label="Tessera, back to top" style={{ display: 'inline-flex', alignItems: 'center', gap: 10, minHeight: 44, color: '#E8EDE9', textDecoration: 'none' }}>
+          <a href="#top" aria-label="Tessera, back to top" style={{ display: 'inline-flex', alignItems: 'center', gap: 10, minHeight: 44, color: '#FFFFFF', textDecoration: 'none' }}>
             <Mark size={22} />
-            <span style={{ fontFamily: DISPLAY, fontSize: 18, fontWeight: 700, letterSpacing: '-0.02em' }}>Tessera</span>
+            <span style={{ fontFamily: `var(--font-display), ${DISPLAY}`, fontSize: 20, fontWeight: 400, letterSpacing: '0.01em', textTransform: 'uppercase' }}>Tessera</span>
           </a>
-          <span style={{ fontSize: 14, color: '#86918B' }}>The credit layer for agentic commerce.</span>
+          <span style={{ fontSize: 14, color: '#9A97A3' }}>The credit layer for agentic commerce.</span>
         </div>
         <nav className="t-nav" aria-label="Footer">
-          <a href="#trust">Why trust</a>
-          <a href="#merchants">Merchants</a>
-          <a href="#pay-later">Pay Later</a>
-          <a href={DOCS} target="_blank" rel="noreferrer">
+          <a className="nx-nav-link" href="#trust">Why trust</a>
+          <a className="nx-nav-link" href="#merchants">Merchants</a>
+          <a className="nx-nav-link" href="#pay-later">Pay Later</a>
+          <a className="nx-nav-link" href={DOCS} target="_blank" rel="noreferrer">
             Docs
           </a>
-          <a href={REPO} target="_blank" rel="noreferrer">
+          <a className="nx-nav-link" href={REPO} target="_blank" rel="noreferrer">
             GitHub
           </a>
         </nav>
-        <span style={{ fontSize: 13, color: '#86918B' }}>© 2026 Tessera · Built on Solana and x402</span>
+        <span style={{ fontFamily: `var(--font-mono), ${MONO}`, fontSize: 12, letterSpacing: '0.08em', color: '#9A97A3' }}>© 2026 Tessera · Built on Solana and x402</span>
       </div>
       {/* The site's live pages, which read devnet in the browser. A row of their own, so the design's row stays as it is. */}
       <div style={{ maxWidth: 1200, margin: '0 auto', padding: '0 clamp(16px, 4vw, 32px) 28px', display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: '4px 24px' }}>
-        <span className="t-lab" style={{ color: '#86918B' }}>
+        <span className="t-lab" style={{ color: '#9A97A3' }}>
           Live on devnet
         </span>
         <nav className="t-nav" aria-label="Live pages">
-          <Link to="/network">Live network</Link>
-          <Link to="/agents">Agents</Link>
-          <Link to="/market">Market</Link>
-          <Link to="/formula">The score</Link>
+          <Link to="/network" className="nx-nav-link">Live network</Link>
+          <Link to="/agents" className="nx-nav-link">Agents</Link>
+          <Link to="/market" className="nx-nav-link">Market</Link>
+          <Link to="/formula" className="nx-nav-link">The score</Link>
         </nav>
       </div>
     </footer>
@@ -1095,8 +1095,8 @@ function LandingFooter() {
 /** The footer of the other pages (agents, market, formula, review), unchanged. */
 export function Footer({ dark = true }: { dark?: boolean }) {
   return (
-    <footer style={{ borderTop: '1px solid #1A211E', background: '#0B0E0D' }}>
-      <div className="wrap flex flex-wrap items-center justify-between gap-6 py-10 text-[0.86rem]" style={{ color: dark ? '#86918B' : '#A3ADA7' }}>
+    <footer style={{ borderTop: '1px solid #1D1B24', background: '#0A0A0C' }}>
+      <div className="wrap flex flex-wrap items-center justify-between gap-6 py-10 text-[0.86rem]" style={{ color: dark ? '#9A97A3' : '#B3B0BC' }}>
         <span className="inline-flex items-center gap-2.5">
           <Mark size={18} />
           Tessera. Devnet demo, unaudited. Not financial infrastructure yet.
@@ -1127,7 +1127,7 @@ export function Landing() {
     first.current = false;
   }, [path]);
   return (
-    <div id="top" className="t-root" data-motion="on" style={{ background: '#0B0E0D', color: '#E8EDE9', fontFamily: "'Geist', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif", fontSize: 16, lineHeight: 1.6, overflowX: 'clip' }}>
+    <div id="top" className="t-root nx-landing" data-motion="on" style={{ background: '#0A0A0C', color: '#FFFFFF', fontFamily: 'var(--font-sans)', fontSize: 16, lineHeight: 1.6, overflowX: 'clip' }}>
       <Header />
       <Hero />
       <Demo />

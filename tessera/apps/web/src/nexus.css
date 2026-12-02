@@ -1,0 +1,425 @@
+/*
+ * The Nexus format: the same site, the same words, a different look.
+ *
+ * Read with rea (REA: Reverse Engineer Anything) from nexushk.tech/university on 3 Dec 2026: its one
+ * stylesheet gives the tokens below. Near-black violet inks, one lavender accent, Anton headings set in
+ * capitals and slanted, DM Mono labels with wide tracking, Press Start 2P for small tags, slanted
+ * buttons with a hard offset shadow, square corners, a lavender dot grid and faint scanlines.
+ * Nothing here changes text or behaviour: only how Tessera's own classes look.
+ */
+:root {
+  --nx-ink: #0a0a0c;
+  --nx-ink2: #131218;
+  --nx-ink3: #1d1b24;
+  --nx-acc: #c4b5fd;
+  --nx-acc-d: #6d4fe0;
+  --nx-lav: #a88bff;
+  --nx-grey: #9a97a3;
+  --nx-white: #ffffff;
+  --nx-line: rgba(255, 255, 255, 0.14);
+  --nx-pop: cubic-bezier(0.2, 1.6, 0.4, 1);
+  --nx-ease: cubic-bezier(0.7, 0, 0.2, 1);
+}
+
+html {
+  background: var(--nx-ink);
+  /* slanted headings lean a few pixels past the right edge; never let that scroll the page (as Nexus does) */
+  overflow-x: clip;
+}
+
+body {
+  font-size: 16px;
+  line-height: 1.6;
+}
+
+/* faint scanlines over everything, as on the Nexus page */
+body::after {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: 90;
+  pointer-events: none;
+  background: repeating-linear-gradient(0deg, rgba(255, 255, 255, 0.035) 0 1px, transparent 1px 3px);
+}
+
+::selection {
+  background: var(--nx-acc);
+  color: var(--nx-ink);
+}
+
+:focus-visible {
+  outline: 2px solid var(--nx-acc);
+  outline-offset: 3px;
+}
+
+/* ---------- type ---------- */
+
+/* Headings: Anton, in capitals, slanted a little from the baseline */
+.display {
+  font-family: var(--font-display);
+  font-weight: 400;
+  letter-spacing: 0.005em;
+  line-height: 0.95;
+  text-transform: uppercase;
+}
+
+h1.display,
+h2.display {
+  transform: skewX(-8deg);
+  transform-origin: 0 100%;
+  line-height: 0.9;
+}
+
+/*
+ * The accented words of a heading: a lavender block, the way Nexus marks a phrase. A plain inline
+ * background fills Anton's whole content area (1.51em), which would paint over the line above. So it
+ * is a band over the capitals only (they run from 20.7% to 78.1% of the content area, measured in the
+ * browser), and a heading with such a block gets a line height of 1, so each band starts below the
+ * line above's baseline.
+ */
+.display em {
+  font-style: normal;
+  font-weight: 400;
+  color: var(--nx-ink);
+  background: linear-gradient(180deg, transparent 14%, var(--nx-acc) 14%, var(--nx-acc) 84%, transparent 84%);
+  padding: 0 0.12em;
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
+}
+
+/* important: page styles set tighter heading line heights, and below 1 the bands overlap */
+.display:has(em) {
+  line-height: 1 !important;
+}
+
+/* The home page headline's accented words: a lavender tag with a white offset edge, no shimmer */
+.hero-accent {
+  font-style: normal;
+  padding: 0 0.14em;
+  color: var(--nx-ink);
+  background: var(--nx-acc);
+  -webkit-background-clip: border-box;
+  background-clip: border-box;
+  box-shadow: 0.07em 0.07em 0 var(--nx-white);
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
+  animation: none;
+}
+
+.mono {
+  font-family: var(--font-mono);
+  font-feature-settings: normal;
+  letter-spacing: 0.01em;
+}
+
+/* Labels: DM Mono, small, wide tracking */
+.eyebrow {
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  font-weight: 500;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+}
+
+/* Small pixel tags, for the few labels that work as stage markers */
+.nx-pixel {
+  font-family: var(--font-pixel);
+  font-size: 0.6rem;
+  letter-spacing: 0.04em;
+  line-height: 1.6;
+  text-transform: uppercase;
+}
+
+.link {
+  text-decoration-color: color-mix(in oklab, var(--nx-acc) 60%, transparent);
+  text-decoration-thickness: 1px;
+}
+
+.link:hover {
+  color: var(--nx-acc);
+  text-decoration-color: var(--nx-acc);
+}
+
+/* ---------- surfaces ---------- */
+
+.night {
+  background: var(--nx-ink);
+}
+
+/* the dot grid: lavender, 12 px, as on Nexus's section backgrounds */
+.gridded {
+  background-image: radial-gradient(rgba(168, 139, 255, 0.2) 1px, transparent 1.3px);
+  background-size: 12px 12px;
+}
+
+.card,
+.night .card,
+.card-night {
+  border: 1px solid var(--nx-line);
+  border-radius: 0;
+  background: var(--nx-ink2);
+}
+
+/* ---------- buttons ---------- */
+
+.btn {
+  position: relative;
+  border-radius: 0;
+  padding: 0.8rem 1.35rem;
+  font-family: var(--font-sans);
+  font-size: 0.95rem;
+  font-weight: 900;
+  letter-spacing: 0.02em;
+  border: 0;
+  background: var(--nx-white);
+  color: var(--nx-ink);
+  transform: skewX(-12deg);
+  box-shadow: 5px 5px 0 var(--nx-acc);
+  transition: transform 0.18s var(--nx-pop), box-shadow 0.18s var(--nx-pop), background 0.15s, color 0.15s;
+}
+
+.btn:hover:not(:disabled) {
+  transform: skewX(-12deg) translate(-2px, -2px);
+  box-shadow: 7px 7px 0 var(--nx-acc);
+}
+
+.btn:active:not(:disabled) {
+  transform: skewX(-12deg) translate(3px, 3px);
+  box-shadow: 2px 2px 0 var(--nx-acc);
+}
+
+.btn-ink,
+.btn-mint {
+  background: var(--nx-acc);
+  color: var(--nx-ink);
+  font-weight: 900;
+  box-shadow: 5px 5px 0 var(--nx-white);
+}
+
+.btn-ink:hover:not(:disabled),
+.btn-mint:hover:not(:disabled) {
+  background: var(--nx-acc);
+  transform: skewX(-12deg) translate(-2px, -2px);
+  box-shadow: 7px 7px 0 var(--nx-white);
+}
+
+.btn-ink:active:not(:disabled),
+.btn-mint:active:not(:disabled) {
+  box-shadow: 2px 2px 0 var(--nx-white);
+}
+
+.btn-ghost,
+.night .btn-ghost {
+  background: transparent;
+  color: var(--nx-white);
+  box-shadow: inset 0 0 0 2px var(--nx-white);
+}
+
+.btn-ghost:hover:not(:disabled),
+.night .btn-ghost:hover:not(:disabled) {
+  background: var(--nx-white);
+  color: var(--nx-ink);
+  border-color: transparent;
+  box-shadow: inset 0 0 0 2px var(--nx-white), 5px 5px 0 var(--nx-acc);
+}
+
+.btn-ghost:active:not(:disabled) {
+  box-shadow: inset 0 0 0 2px var(--nx-white);
+}
+
+/* ---------- fields ---------- */
+
+.field {
+  border-radius: 0;
+  border: 2px solid var(--nx-line);
+  background: var(--nx-ink);
+  color: var(--nx-white);
+}
+
+.field:focus {
+  border-color: var(--nx-acc);
+  box-shadow: 4px 4px 0 var(--nx-acc-d);
+}
+
+.field::placeholder {
+  color: #77747f;
+}
+
+/* the playground's sliders: square track, square thumb */
+.range::-webkit-slider-runnable-track {
+  border-radius: 0;
+}
+.range::-moz-range-track,
+.range::-moz-range-progress {
+  border-radius: 0;
+}
+.range::-webkit-slider-thumb {
+  border-radius: 0;
+  border-color: var(--nx-ink);
+  box-shadow: 3px 3px 0 var(--nx-white);
+}
+.range::-moz-range-thumb {
+  border-radius: 0;
+  border-color: var(--nx-ink);
+  box-shadow: 3px 3px 0 var(--nx-white);
+}
+
+.night *::-webkit-scrollbar-thumb {
+  border-radius: 0;
+  background: var(--nx-ink3);
+}
+
+/* ---------- navigation ---------- */
+
+.nx-nav-link {
+  position: relative;
+  isolation: isolate;
+  padding: 0.45rem 0.7rem;
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  font-weight: 500;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+/* the active and hovered link: a slanted lavender block behind the words */
+.nx-nav-link::before {
+  content: "";
+  position: absolute;
+  inset: 2px -2px;
+  z-index: -1;
+  background: var(--nx-acc);
+  transform: skewX(-14deg) scaleX(0);
+  transform-origin: 0 50%;
+  transition: transform 0.22s var(--nx-ease);
+}
+
+.nx-nav-link:hover::before,
+.nx-nav-link.is-on::before {
+  transform: skewX(-14deg) scaleX(1);
+}
+
+.nx-nav-link:hover,
+.nx-nav-link.is-on {
+  color: var(--nx-ink);
+}
+
+.nx-nav-link:hover > span,
+.nx-nav-link.is-on > span {
+  opacity: 1 !important;
+}
+
+/* the slanted block replaces the old underline */
+.nx-nav-underline {
+  display: none;
+}
+
+.nx-menu-btn {
+  border-radius: 0 !important;
+  border: 2px solid var(--nx-white) !important;
+  font-family: var(--font-pixel);
+  font-size: 0.6rem !important;
+  text-transform: uppercase;
+}
+
+.nx-menu-link {
+  font-family: var(--font-display);
+  font-size: 1.6rem !important;
+  text-transform: uppercase;
+  transform: skewX(-8deg);
+  transform-origin: 0 100%;
+}
+
+/* ---------- the fact check's switch, steps and chips ---------- */
+
+.fc-seg {
+  gap: 10px;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+}
+
+.fc-seg label {
+  border-radius: 0;
+  padding: 0 22px 0 18px;
+  font-weight: 900;
+  color: var(--nx-white);
+  transform: skewX(-12deg);
+  box-shadow: inset 0 0 0 2px var(--nx-white);
+}
+
+.fc-seg .fc-dot {
+  border-radius: 0;
+}
+
+.fc-seg label:has(input:checked) {
+  background: var(--nx-acc);
+  color: var(--nx-ink);
+  font-weight: 900;
+  box-shadow: 5px 5px 0 var(--nx-white);
+}
+
+.fc-seg label:has(input:checked) .fc-dot {
+  background: var(--nx-ink);
+  box-shadow: none;
+}
+
+.fc-tab {
+  border-radius: 0;
+  border: 1px solid var(--nx-line);
+  background: var(--nx-ink2);
+}
+
+.fc-tab:hover {
+  border-color: var(--nx-white);
+}
+
+.fc-tab[aria-selected="true"] {
+  border-color: var(--nx-acc);
+  background: var(--nx-acc);
+  color: var(--nx-ink);
+  box-shadow: 5px 5px 0 var(--nx-white);
+}
+
+.fc-stage {
+  font-family: var(--font-pixel);
+  font-size: 0.55rem;
+  letter-spacing: 0.04em;
+  line-height: 1.7;
+  color: var(--nx-acc);
+}
+
+.fc-tab[aria-selected="true"] .fc-stage {
+  color: var(--nx-ink);
+}
+
+.fc-name {
+  font-weight: 900;
+}
+
+.fc-chip {
+  border-radius: 0;
+  border: 0;
+  box-shadow: inset 0 0 0 1px var(--nx-line);
+  color: var(--nx-white);
+  transform: skewX(-12deg);
+}
+
+.fc-chip:hover:not(:disabled) {
+  box-shadow: inset 0 0 0 2px var(--nx-acc);
+  color: var(--nx-acc);
+}
+
+.fc-chip[aria-pressed="true"] {
+  background: var(--nx-white);
+  color: var(--nx-ink);
+  box-shadow: 4px 4px 0 var(--nx-acc);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .btn,
+  .nx-nav-link::before {
+    transition: none;
+  }
+}

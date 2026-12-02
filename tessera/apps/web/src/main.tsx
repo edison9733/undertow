@@ -13,6 +13,7 @@ import { Market } from './pages/Market';
 import { Network } from './pages/Network';
 import { Review } from './pages/Review';
 import './styles.css';
+import './nexus.css';
 
 /** The home page's tab title, as index.html sets it. */
 const HOME_TITLE = 'Tessera · Buy now, pay later for AI agents';

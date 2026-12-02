@@ -9,8 +9,8 @@ import { recordedAt, reproduce, session } from '../lib/findDemo';
 import { useProfiles } from '../lib/store';
 import { Big, Body, Deck, Frame, Kicker, Rise, Source, type Slide } from './Deck';
 
-const mint = '#5EE6AB';
-const white = '#E8EDE9';
+const mint = '#C4B5FD';
+const white = '#FFFFFF';
 
 /** A caption bar over live footage, so the site itself stays the subject. */
 const Caption = ({ children, side = false }: { children: React.ReactNode; side?: boolean }) => (
@@ -25,7 +25,7 @@ const Caption = ({ children, side = false }: { children: React.ReactNode; side?:
       padding: '18px 26px',
       borderRadius: 18,
       background: 'rgba(10,11,9,0.9)',
-      border: '1px solid #232C28',
+      border: '1px solid #2A2833',
       color: white,
       fontSize: side ? 23 : 27,
       lineHeight: 1.35,
@@ -73,7 +73,7 @@ function Live({ route, run, zoom = 1 }: { route: string; run?: (doc: Document, w
     };
   }, [run]);
   const base = `${window.location.origin}${window.location.pathname}`;
-  return <iframe ref={ref} title={route} src={`${base}#${route}`} style={{ position: 'absolute', left: 0, top: 0, width: `${100 / zoom}%`, height: `${100 / zoom}%`, border: 0, transform: `scale(${zoom})`, transformOrigin: '0 0', background: '#0B0E0D' }} />;
+  return <iframe ref={ref} title={route} src={`${base}#${route}`} style={{ position: 'absolute', left: 0, top: 0, width: `${100 / zoom}%`, height: `${100 / zoom}%`, border: 0, transform: `scale(${zoom})`, transformOrigin: '0 0', background: '#0A0A0C' }} />;
 }
 
 const press = (doc: Document, text: string, nth = 0): boolean => {
@@ -206,9 +206,9 @@ type Line = readonly [tag: '' | '$' | 'ok' | 'no' | 'dim', text: string];
 
 /** Lines of real output, typed in one after another. */
 function Terminal({ lines, step, size = 19, start = 0.5 }: { lines: readonly Line[]; step: number; size?: number; start?: number }) {
-  const colour = (tag: Line[0]) => (tag === 'ok' ? mint : tag === 'no' ? '#F5BE55' : tag === '$' ? white : tag === 'dim' ? '#6B7771' : '#C9D2CC');
+  const colour = (tag: Line[0]) => (tag === 'ok' ? mint : tag === 'no' ? '#F5BE55' : tag === '$' ? white : tag === 'dim' ? '#77747F' : '#D9D6E0');
   return (
-    <div style={{ marginTop: 24, borderRadius: 22, background: '#070908', border: '1px solid #232C28', padding: '24px 30px', flex: 1 }}>
+    <div style={{ marginTop: 24, borderRadius: 22, background: '#070709', border: '1px solid #2A2833', padding: '24px 30px', flex: 1 }}>
       {lines.map(([tag, line], k) => (
         <motion.div key={k} className="mono" initial={{ opacity: 0, x: -8 }} animate={{ opacity: 1, x: 0 }} transition={{ duration: 0.35, delay: start + k * step }} style={{ fontSize: size, lineHeight: 1.7, color: colour(tag), whiteSpace: 'pre', overflow: 'hidden', marginTop: tag === '$' && k > 0 ? 10 : 0 }}>
           {tag === '$' ? '$ ' : '  '}
@@ -257,7 +257,7 @@ function PayLaterFlowScene() {
     ['5 · release', 'the escrow pays the merchant, minus its 1%'],
     ['6 · repay --all', 'price + 2% to the pool, every loan in one transaction'],
   ];
-  const grey = '#6B7771';
+  const grey = '#77747F';
   return (
     <Frame pad={72}>
       <Kicker>New in 2.0 · pay later over x402 · programs/tessera-paylater</Kicker>
@@ -265,15 +265,15 @@ function PayLaterFlowScene() {
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(6, 1fr)', gap: 12, marginTop: 34 }}>
         {steps.map(([h, b], k) => (
           <Rise key={h} delay={0.4 + k * 0.14}>
-            <div style={{ padding: '16px 18px', borderRadius: 16, border: `1px solid ${k === 1 ? mint : '#232C28'}`, background: k === 1 ? '#13201A' : '#101513', height: '100%' }}>
+            <div style={{ padding: '16px 18px', borderRadius: 16, border: `1px solid ${k === 1 ? mint : '#2A2833'}`, background: k === 1 ? '#1E1A2E' : '#131218', height: '100%' }}>
               <div className="display" style={{ fontSize: 27, color: white }}>{h}</div>
-              <div style={{ fontSize: 16, marginTop: 6, lineHeight: 1.35, color: '#A3ADA7' }}>{b}</div>
+              <div style={{ fontSize: 16, marginTop: 6, lineHeight: 1.35, color: '#B3B0BC' }}>{b}</div>
             </div>
           </Rise>
         ))}
       </div>
       <Rise delay={1.4} style={{ marginTop: 26 }}>
-        <pre className="mono" style={{ fontSize: 17.5, lineHeight: 1.6, margin: 0, padding: '24px 30px', borderRadius: 22, background: '#101513', border: '1px solid #232C28', color: '#C9D2CC' }}>
+        <pre className="mono" style={{ fontSize: 17.5, lineHeight: 1.6, margin: 0, padding: '24px 30px', borderRadius: 22, background: '#131218', border: '1px solid #2A2833', color: '#D9D6E0' }}>
 {`pub fn buy_now(ctx: Context<BuyNow>, loan_id: [u8; 32], amount: u64, request_hash: [u8; 32]) -> Result<()> {
     let order = read_order(&a.order)?;    `}<span style={{ color: grey }}>{"// the escrow's own order: owner, address and type checked"}</span>{`
     require_keys_eq!(order.buyer, a.buyer.key(), PayLaterError::NotTheBuyer);
@@ -334,7 +334,7 @@ function PayLaterCommandsScene() {
     <Frame pad={84}>
       <Kicker>Pay later over x402 · a real run on devnet, on the new escrow tESs6b4J…, 28 Oct 2026</Kicker>
       <Terminal lines={PAYLATER_TERMINAL} step={1.1} size={18.5} />
-      <div className="mono" style={{ fontSize: 14, color: '#6B7771', marginTop: 12 }}>
+      <div className="mono" style={{ fontSize: 14, color: '#77747F', marginTop: 12 }}>
         The limit follows the score: 1.026626 USDC in Nova's 402, as a Building buyer. 2.865299 after this repayment, at Established 527 with three loans repaid on time (boost +8.74%). Charlie, which disputes what it receives, was New then. Times in UTC (28 Oct in UTC+8). Lines shortened with ….
       </div>
     </Frame>
@@ -357,12 +357,12 @@ function FailedScene() {
       <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 14, marginTop: 30 }}>
         {cases.map(([h, b, isNew], k) => (
           <Rise key={h} delay={0.4 + k * 0.14}>
-            <div style={{ padding: '16px 22px', borderRadius: 18, border: `1px solid ${isNew ? mint : '#232C28'}`, background: isNew ? '#13201A' : '#101513', height: '100%' }}>
+            <div style={{ padding: '16px 22px', borderRadius: 18, border: `1px solid ${isNew ? mint : '#2A2833'}`, background: isNew ? '#1E1A2E' : '#131218', height: '100%' }}>
               <div className="display" style={{ fontSize: 30, color: white }}>
                 {h}
                 {isNew && <span className="mono" style={{ fontSize: 14, color: mint, marginLeft: 10 }}>new</span>}
               </div>
-              <div style={{ fontSize: 19, marginTop: 6, lineHeight: 1.35, color: '#A3ADA7' }}>{b}</div>
+              <div style={{ fontSize: 19, marginTop: 6, lineHeight: 1.35, color: '#B3B0BC' }}>{b}</div>
             </div>
           </Rise>
         ))}
@@ -398,13 +398,13 @@ export const DEMO: Slide[] = [
         <Kicker>The one design decision everything rests on</Kicker>
         <Big size={70} max="22ch" color={white}>The program trusts a balance, <em>not a message.</em></Big>
         <Rise delay={0.6} style={{ marginTop: 28 }}>
-          <pre className="mono" style={{ fontSize: 20, lineHeight: 1.5, margin: 0, padding: '24px 32px', borderRadius: 22, background: '#101513', border: '1px solid #232C28', color: '#C9D2CC' }}>
-<span style={{ color: '#6B7771' }}>{'/// Permissionless on purpose: the only input it trusts is the vault balance.'}</span>{`
+          <pre className="mono" style={{ fontSize: 20, lineHeight: 1.5, margin: 0, padding: '24px 32px', borderRadius: 22, background: '#131218', border: '1px solid #2A2833', color: '#D9D6E0' }}>
+<span style={{ color: '#77747F' }}>{'/// Permissionless on purpose: the only input it trusts is the vault balance.'}</span>{`
 pub fn confirm_funded(ctx: Context<ConfirmFunded>) -> Result<()> {
     let vault_balance = ctx.accounts.vault.amount;
     let order = &mut ctx.accounts.order;
     require!(order.state == OrderState::AwaitingPayment, TesseraError::InvalidState);
-    ...   `}<span style={{ color: '#6B7771' }}>{'// and the quote\'s payment window: PaymentWindowClosed'}</span>{`
+    ...   `}<span style={{ color: '#77747F' }}>{'// and the quote\'s payment window: PaymentWindowClosed'}</span>{`
     `}<span style={{ color: mint }}>{'require!(vault_balance >= order.amount, TesseraError::VaultUnderfunded);'}</span>{`
     order.state = OrderState::Funded;
     ...

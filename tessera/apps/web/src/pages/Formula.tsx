@@ -131,7 +131,7 @@ function Hero() {
       <div className="s-wrap" style={{ position: 'relative', paddingTop: 'clamp(40px, 6vw, 80px)', paddingBottom: 'clamp(64px, 8vw, 112px)', display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 'clamp(40px, 6vw, 72px)' }}>
         <div style={{ flex: '1 1 460px', minWidth: 0 }}>
           <p className="s-kicker">The score</p>
-          <h1 id="s-hero-title" className="s-disp" style={{ margin: '26px 0 0', fontSize: 'clamp(40px, 5.6vw, 74px)', lineHeight: 1, letterSpacing: '-0.04em' }}>
+          <h1 id="s-hero-title" className="s-disp" style={{ margin: '26px 0 0', fontSize: 'clamp(52px, 7vw, 104px)', lineHeight: 0.88, letterSpacing: '0.005em' }}>
             Every rule, <span className="s-hi">in the open.</span>
           </h1>
           <p className="s-lead" style={{ maxWidth: 520 }}>The program, the SDK and this page compute the score with the same arithmetic. Anyone can check it.</p>
@@ -156,7 +156,7 @@ function Hero() {
               </div>
             </div>
           </figure>
-          <p style={{ margin: '16px 0 0', fontSize: 14, lineHeight: 1.6, color: '#86918B' }}>
+          <p style={{ margin: '16px 0 0', fontSize: 14, lineHeight: 1.6, color: '#9A97A3' }}>
             On a real wallet, <span className="s-mono s-wht">{'tessera score <wallet>'}</span> also reads the score the program stored. When the two agree, it ends with <span className="s-ps">✓ same result from the program and the SDK</span>. If the score has moved since the program stored it, the tick line says which moment was compared.
           </p>
         </div>
@@ -191,11 +191,11 @@ function FormulaSection() {
 function Factor({ kind, name, formula, f, children, keyLine, delay }: { kind: 'Evidence' | 'Quality'; name: string; formula: string; f: score.Factor; children: ReactNode; keyLine: string; delay?: string }) {
   return (
     <div className="s-fac">
-      <span className="s-lab" style={{ color: kind === 'Evidence' ? '#86918B' : '#F5BE55' }}>{kind}</span>
-      <h3 className="s-disp" style={{ margin: 0, fontSize: 26, letterSpacing: '-0.02em' }}>{name}</h3>
+      <span className="s-lab" style={{ color: kind === 'Evidence' ? '#A88BFF' : '#F5BE55' }}>{kind}</span>
+      <h3 className="s-disp" style={{ margin: 0, fontSize: 30, letterSpacing: '0.01em' }}>{name}</h3>
       <p className="s-fac-f" style={{ margin: 0 }}>{formula}</p>
       <div className="s-fbar" role="img" aria-label={`${name} ${f2(f.milli)}`} style={delay ? { animationDelay: delay } : undefined}><span style={{ width: pct(f.milli) }} /></div>
-      <p style={{ margin: 0, fontSize: 14, lineHeight: 1.55, color: '#A3ADA7' }}>{children}</p>
+      <p style={{ margin: 0, fontSize: 14, lineHeight: 1.55, color: '#B3B0BC' }}>{children}</p>
       <p className="s-fkey">{keyLine}</p>
     </div>
   );
@@ -246,27 +246,27 @@ function Tiers({ devnet }: { devnet: Params }) {
         <h2 id="s-tiers-title" className="s-disp s-h2">Climb a tier. Wait less. Count for more.</h2>
         <div className="s-card" style={{ marginTop: 44, padding: 'clamp(20px, 3vw, 36px)' }}>
           <div className="s-tier-h" aria-hidden>
-            <span className="s-lab" style={{ color: '#86918B' }}>Tier</span>
-            <span className="s-lab s-tx" style={{ color: '#86918B' }}>Who gets here</span>
-            <span className="s-lab" style={{ color: '#86918B' }}>Counts as</span>
-            <span className="s-lab" style={{ color: '#86918B' }}>Hold</span>
+            <span className="s-lab" style={{ color: '#9A97A3' }}>Tier</span>
+            <span className="s-lab s-tx" style={{ color: '#9A97A3' }}>Who gets here</span>
+            <span className="s-lab" style={{ color: '#9A97A3' }}>Counts as</span>
+            <span className="s-lab" style={{ color: '#9A97A3' }}>Hold</span>
           </div>
           {TIERS.map((name, t) => (
             <div key={name} className={`s-tier s-t${t + 1}`}>
-              <span style={{ fontSize: 17, fontWeight: 600, color: t === 3 ? '#5EE6AB' : '#E8EDE9' }}>
+              <span style={{ fontSize: 17, fontWeight: 900, color: t === 3 ? '#C4B5FD' : '#FFFFFF' }}>
                 <span className="s-dots" aria-hidden>
                   {[0, 1, 2, 3].map((i) => <span key={i} className={i <= t ? 's-on' : undefined} />)}
                 </span>
                 {name}
               </span>
-              <span className="s-tx" style={{ fontSize: 15, lineHeight: 1.5, color: '#A3ADA7' }}>{who[t]}</span>
-              <span className="s-mono" style={{ fontSize: 14, color: '#E8EDE9' }}>{score.TIER_WEIGHT[t]}%</span>
-              <span className="s-mono" style={{ fontSize: 14, color: t === 3 ? '#5EE6AB' : '#E8EDE9' }}>
+              <span className="s-tx" style={{ fontSize: 15, lineHeight: 1.5, color: '#B3B0BC' }}>{who[t]}</span>
+              <span className="s-mono" style={{ fontSize: 14, color: '#FFFFFF' }}>{score.TIER_WEIGHT[t]}%</span>
+              <span className="s-mono" style={{ fontSize: 14, color: t === 3 ? '#C4B5FD' : '#FFFFFF' }}>
                 {hold(P, t)}{t < 3 && <span className="s-dim"> · devnet {hold(devnet, t)}</span>}
               </span>
             </div>
           ))}
-          <p style={{ margin: '20px 0 0', fontSize: 14, lineHeight: 1.6, color: '#86918B' }}>Mainnet holds are targets. The hold on an order is the longer of the buyer's and the merchant's holds.</p>
+          <p style={{ margin: '20px 0 0', fontSize: 14, lineHeight: 1.6, color: '#9A97A3' }}>Mainnet holds are targets. The hold on an order is the longer of the buyer's and the merchant's holds.</p>
         </div>
         <ul className="s-list" style={{ marginTop: 28, gridTemplateColumns: 'repeat(auto-fit, minmax(min(300px, 100%), 1fr))', gap: '16px 32px' }}>
           <li><span><b>{P.pairHistoryMin === 2 ? 'Two' : P.pairHistoryMin} reviewed, undisputed orders</b> with a merchant, the first old enough and no penalty, and the buyer is Trusted for that merchant. One dispute ends it.</span></li>
@@ -350,11 +350,11 @@ function Simulator({ devnet }: { devnet: Params }) {
         <div className="s-sim" style={{ marginTop: 40 }}>
           <div style={{ display: 'grid', gap: 12 }}>
             <div className="s-live" aria-hidden>
-              <span className="s-disp" style={{ fontSize: 30, lineHeight: 1, letterSpacing: '-0.03em', color: '#E8EDE9' }}>
-                {e.score}<span style={{ fontSize: 13, fontWeight: 500, letterSpacing: 0, color: '#86918B' }}> / 1000</span>
+              <span className="s-disp" style={{ fontSize: 34, lineHeight: 1, letterSpacing: '0.01em', color: '#C4B5FD' }}>
+                {e.score}<span style={{ fontSize: 13, fontWeight: 500, letterSpacing: 0, color: '#9A97A3' }}> / 1000</span>
               </span>
-              <span style={{ fontSize: 16, fontWeight: 600, color: '#5EE6AB' }}>{TIERS[e.tier]}</span>
-              <span className="s-mono" style={{ fontSize: 13, color: '#A3ADA7' }}>hold {hold(P, e.tier)}</span>
+              <span style={{ fontSize: 16, fontWeight: 900, color: '#C4B5FD' }}>{TIERS[e.tier]}</span>
+              <span className="s-mono" style={{ fontSize: 13, color: '#B3B0BC' }}>hold {hold(P, e.tier)}</span>
             </div>
             <Control
               label="Total sales"
@@ -402,25 +402,25 @@ function Simulator({ devnet }: { devnet: Params }) {
             <div className="s-card" style={{ padding: 'clamp(20px, 3vw, 32px)' }}>
               <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'flex-start', justifyContent: 'space-between', gap: '16px 32px' }}>
                 <div>
-                  <span className="s-lab" style={{ color: '#86918B' }}>Score</span>
-                  <p className="s-disp" style={{ margin: '10px 0 0', fontSize: 'clamp(56px, 7vw, 96px)', lineHeight: 1, letterSpacing: '-0.04em', color: '#E8EDE9' }}>
-                    {e.score}<span style={{ fontSize: '0.3em', fontWeight: 500, letterSpacing: 0, color: '#86918B' }}> / 1000</span>
+                  <span className="s-lab" style={{ color: '#9A97A3' }}>Score</span>
+                  <p className="s-disp" style={{ margin: '10px 0 0', fontSize: 'clamp(72px, 9.6vw, 136px)', lineHeight: 0.88, letterSpacing: '0.005em', color: '#C4B5FD' }}>
+                    {e.score}<span style={{ fontSize: '0.3em', fontWeight: 500, letterSpacing: 0, color: '#9A97A3' }}> / 1000</span>
                   </p>
                 </div>
                 <div style={{ textAlign: 'right', marginLeft: 'auto' }}>
-                  <span className="s-lab" style={{ color: '#86918B' }}>Tier</span>
-                  <p className="s-disp" style={{ margin: '10px 0 0', fontSize: 'clamp(28px, 3vw, 40px)', letterSpacing: '-0.02em', color: '#5EE6AB' }}>{TIERS[e.tier]}</p>
-                  <p className="s-mono" style={{ margin: '6px 0 0', fontSize: 14, color: '#A3ADA7' }}>hold {hold(P, e.tier)} <span className="s-dim">· devnet {hold(devnet, e.tier)}</span></p>
+                  <span className="s-lab" style={{ color: '#9A97A3' }}>Tier</span>
+                  <p className="s-disp" style={{ margin: '10px 0 0', fontSize: 'clamp(32px, 3.6vw, 52px)', letterSpacing: '0.01em', color: '#C4B5FD' }}>{TIERS[e.tier]}</p>
+                  <p className="s-mono" style={{ margin: '6px 0 0', fontSize: 14, color: '#B3B0BC' }}>hold {hold(P, e.tier)} <span className="s-dim">· devnet {hold(devnet, e.tier)}</span></p>
                 </div>
               </div>
               <div className="s-meter" aria-hidden style={{ margin: '28px 9px 10px 0' }}>
                 {P.tierScore.map((t) => <i key={t} style={{ left: `${t / 10}%` }} />)}
                 <b style={{ width: `${e.score / 10}%` }} />
               </div>
-              <div aria-hidden className="s-mono" style={{ display: 'grid', gridTemplateColumns: 'repeat(4, minmax(0, 1fr))', marginRight: 9, fontSize: 12, color: '#86918B' }}>
+              <div aria-hidden className="s-mono" style={{ display: 'grid', gridTemplateColumns: 'repeat(4, minmax(0, 1fr))', marginRight: 9, fontSize: 12, color: '#9A97A3' }}>
                 <span>0</span>{P.tierScore.map((t) => <span key={t}>{t}</span>)}
               </div>
-              <p style={{ margin: '20px 0 0', fontSize: 15, lineHeight: 1.55, color: '#A3ADA7' }} aria-live="polite">{nextLine}</p>
+              <p style={{ margin: '20px 0 0', fontSize: 15, lineHeight: 1.55, color: '#B3B0BC' }} aria-live="polite">{nextLine}</p>
             </div>
             <div className="s-term" aria-live="polite">
               <TermBar title="tessera · agent shell" right="live" />
@@ -491,7 +491,7 @@ function Rewards() {
             </div>
           </div>
         </figure>
-        <p style={{ margin: '16px 0 0', fontSize: 14, color: '#86918B' }}>Paid {dollars(paid)} on a local validator running the real program. The rules are in docs/REWARDS.md.</p>
+        <p style={{ margin: '16px 0 0', fontSize: 14, color: '#9A97A3' }}>Paid {dollars(paid)} on a local validator running the real program. The rules are in docs/REWARDS.md.</p>
       </div>
     </section>
   );
@@ -596,7 +596,7 @@ function Limits() {
       <div className="s-wrap" style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(420px, 100%), 1fr))', gap: '48px 64px' }}>
         <div>
           <p className="s-kicker" style={{ color: '#F5BE55' }}>08 · What it cannot do</p>
-          <h2 id="s-limits-title" className="s-disp" style={{ margin: '20px 0 0', fontSize: 'clamp(30px, 3.4vw, 44px)' }}>It prices faking. It does not detect it.</h2>
+          <h2 id="s-limits-title" className="s-disp" style={{ margin: '20px 0 0', fontSize: 'clamp(36px, 4.6vw, 64px)' }}>It prices faking. It does not detect it.</h2>
           <ul className="s-list" style={{ marginTop: 28 }}>
             <li><span><b>Tell a bot from a customer</b> who spends the same money.</span></li>
             <li><span><b>Stop one person running many wallets.</b> Each earns its own record, and caps what a record can take.</span></li>
@@ -606,7 +606,7 @@ function Limits() {
         </div>
         <div>
           <p className="s-kicker">09 · Where the ideas come from</p>
-          <h2 className="s-disp" style={{ margin: '20px 0 0', fontSize: 'clamp(30px, 3.4vw, 44px)' }}>Known rails. One change.</h2>
+          <h2 className="s-disp" style={{ margin: '20px 0 0', fontSize: 'clamp(36px, 4.6vw, 64px)' }}>Known rails. One change.</h2>
           <ul className="s-list" style={{ marginTop: 28 }}>
             <li><span><b>ERC-8004, Trustless Agents.</b> Identity, reputation and validation registries for agents. Tessera is not an implementation of it. The agent account, the review accounts and the delivery hash play those roles on Solana.</span></li>
             <li><span><b>Visa Compelling Evidence 3.0.</b> Earlier undisputed purchases as evidence a later one is legitimate. The pair account is that evidence, kept by the program.</span></li>
@@ -623,7 +623,7 @@ export function Formula() {
   const { config } = useChain();
   const devnet = config?.params ?? DEVNET_PARAMS;
   return (
-    <div className="s-root" data-motion="on" style={{ background: '#0B0E0D', color: '#E8EDE9', fontFamily: "'Geist', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif", fontSize: 16, lineHeight: 1.6, overflowX: 'clip' }}>
+    <div className="s-root" data-motion="on" style={{ background: '#0A0A0C', color: '#FFFFFF', fontFamily: 'var(--font-sans)', fontSize: 16, lineHeight: 1.6, overflowX: 'clip' }}>
       <Nav />
       <main>
         <Hero />

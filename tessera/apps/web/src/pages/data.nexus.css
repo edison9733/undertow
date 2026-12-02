@@ -1,0 +1,317 @@
+/*
+ * The Nexus format for the data pages: Agents, an agent's credit file, the live network and the attack lab.
+ * Read with rea from nexushk.tech/university. Format only: no rule here adds, hides or reorders a word.
+ * Every rule sits under .nx-data, the class on those pages' roots, so nothing reaches another page.
+ * The tokens (--nx-*) come from src/nexus.css.
+ */
+
+/* ---------- heads: a huge slanted Anton title over a white rule with a lavender tab ---------- */
+
+.nx-data .nx-rule {
+  position: relative;
+  border-bottom: 2px solid var(--nx-white);
+}
+
+.nx-data h1.nx-rule {
+  padding-bottom: 0.16em;
+  line-height: 0.88;
+}
+
+.nx-data .nx-rule::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  bottom: -5px;
+  width: 140px;
+  max-width: 40%;
+  height: 8px;
+  background: var(--nx-acc);
+  transform: skewX(-30deg);
+  transform-origin: 0 100%;
+  pointer-events: none;
+}
+
+/* the "← all agents" link reads as a DM Mono label */
+.nx-data .nx-back {
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+}
+
+/* any heading that is not an h1 or h2 but should slant like one */
+.nx-data .nx-slant {
+  transform: skewX(-8deg);
+  transform-origin: 0 100%;
+}
+
+/* ---------- switches: slanted, square, a white edge; the chosen one lavender with a white offset ---------- */
+
+.nx-data .nx-tab {
+  font-weight: 900;
+  letter-spacing: 0.02em;
+  transform: skewX(-12deg);
+  box-shadow: inset 0 0 0 2px var(--nx-white);
+  transition: transform 0.18s var(--nx-pop), box-shadow 0.18s var(--nx-pop);
+}
+
+.nx-data .nx-tab:hover {
+  transform: skewX(-12deg) translate(-2px, -2px);
+  box-shadow: inset 0 0 0 2px var(--nx-white), 4px 4px 0 var(--nx-acc);
+}
+
+.nx-data .nx-tab:active {
+  transform: skewX(-12deg) translate(2px, 2px);
+}
+
+.nx-data .nx-tab[aria-pressed="true"],
+.nx-data .nx-tab[aria-selected="true"] {
+  box-shadow: 5px 5px 0 var(--nx-white);
+}
+
+.nx-data .nx-tab[aria-pressed="true"]:hover,
+.nx-data .nx-tab[aria-selected="true"]:hover {
+  box-shadow: 7px 7px 0 var(--nx-white);
+}
+
+/* small flags beside a name (8004, penalty, disputes, history): a square outline in their own colour */
+.nx-data .nx-tag {
+  display: inline-block;
+  padding: 0 0.5em;
+  line-height: 1.7;
+  letter-spacing: 0.06em;
+  box-shadow: inset 0 0 0 1px currentColor;
+}
+
+/* ---------- big numbers: Anton, lavender, slanted ---------- */
+
+.nx-data .nx-stat-num {
+  color: var(--nx-acc);
+  line-height: 0.9;
+  transform: skewX(-8deg);
+  transform-origin: 0 100%;
+}
+
+/* the score gauge: square ends, the score as a slanted lavender Anton number, pixel threshold marks */
+.nx-data .nx-gauge path {
+  stroke-linecap: butt;
+}
+
+.nx-data .nx-gauge-num {
+  fill: var(--nx-acc);
+  transform: skewX(-8deg);
+  transform-box: fill-box;
+  transform-origin: 50% 100%;
+}
+
+.nx-data .nx-gauge-t {
+  font-family: var(--font-pixel);
+  font-size: 7px;
+  fill: var(--nx-lav);
+}
+
+.nx-data .nx-gauge-l {
+  fill: var(--nx-white);
+}
+
+/* ---------- rows: Press Start 2P lavender labels, plain values, a line between ---------- */
+
+.nx-data .nx-kv {
+  row-gap: 0;
+}
+
+.nx-data .nx-kv > span {
+  display: flex;
+  align-items: center;
+  padding: 8px 0;
+  border-top: 1px solid var(--nx-line);
+}
+
+.nx-data .nx-kv > span:nth-child(odd) {
+  padding-right: 10px;
+  font-family: var(--font-pixel);
+  font-size: 8px;
+  line-height: 1.7;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+  color: var(--nx-lav);
+}
+
+.nx-data .nx-kv > span:nth-child(even) {
+  justify-content: flex-end;
+}
+
+/* clickable list rows (the feed, recent orders): a lavender tint and a lavender edge on hover */
+.nx-data .nx-feed-row,
+.nx-profile .nx-orow {
+  padding-inline: 8px;
+  transition: background-color 0.15s, box-shadow 0.15s;
+}
+
+.nx-data .nx-feed-row:hover,
+.nx-profile .nx-orow:hover {
+  background: rgba(196, 181, 253, 0.07);
+  box-shadow: inset 3px 0 0 var(--nx-acc);
+}
+
+/* the order state reads as a label */
+.nx-data .nx-feed-row > span:first-child,
+.nx-profile .nx-orow > span:first-child {
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+
+/* ---------- Agents: the leaderboard ---------- */
+
+.nx-agents .nx-board thead th {
+  border-bottom: 2px solid var(--nx-white);
+}
+
+.nx-agents .nx-board th:first-child,
+.nx-agents .nx-board td:first-child {
+  padding-left: 12px;
+}
+
+.nx-agents .nx-board th:last-child,
+.nx-agents .nx-board td:last-child {
+  padding-right: 12px;
+}
+
+.nx-agents .nx-board .nx-row {
+  transition: background-color 0.15s;
+}
+
+.nx-agents .nx-board .nx-row:hover {
+  background: rgba(196, 181, 253, 0.07);
+}
+
+.nx-agents .nx-board .nx-row:hover td:first-child {
+  box-shadow: inset 4px 0 0 var(--nx-acc);
+}
+
+.nx-agents .nx-board .nx-score {
+  color: var(--nx-acc);
+  transform: skewX(-8deg);
+  transform-origin: 100% 100%;
+}
+
+/* ---------- the credit file ---------- */
+
+/* the three figures under the name: a Nexus stats strip, white rules above and below */
+.nx-profile .nx-stats {
+  gap: 0;
+  border-block: 2px solid var(--nx-white);
+}
+
+.nx-profile .nx-stats > .card {
+  border: 0;
+  background: transparent;
+  padding-inline: 0;
+}
+
+.nx-profile .nx-stats > .card + .card {
+  border-top: 1px solid var(--nx-line);
+}
+
+@media (min-width: 640px) {
+  .nx-profile .nx-stats > .card {
+    padding-inline: 20px;
+  }
+
+  .nx-profile .nx-stats > .card:first-child {
+    padding-left: 0;
+  }
+
+  .nx-profile .nx-stats > .card + .card {
+    border-top: 0;
+    border-left: 1px solid var(--nx-line);
+  }
+}
+
+/* the score card is the page's highlighted box */
+.nx-profile .nx-file {
+  border: 2px solid var(--nx-white);
+  box-shadow: 6px 6px 0 var(--nx-acc);
+}
+
+/* the pay-later line and the penalty note: a coloured bar down the left edge */
+.nx-profile .nx-callout {
+  padding-left: 1.5rem;
+  box-shadow: inset 6px 0 0 var(--nx-acc);
+}
+
+.nx-profile .nx-callout-warn {
+  box-shadow: inset 6px 0 0 #f0a08f;
+}
+
+/* "As a merchant", "As a buyer", "Instant settlement" as Nexus rows */
+.nx-profile .nx-rows {
+  row-gap: 0;
+}
+
+.nx-profile .nx-rows dt,
+.nx-profile .nx-rows dd {
+  display: flex;
+  align-items: center;
+  margin: 0;
+  padding: 9px 0;
+  border-top: 1px solid var(--nx-line);
+}
+
+.nx-profile .nx-rows dt {
+  padding-right: 12px;
+  font-family: var(--font-pixel);
+  font-size: 8px;
+  line-height: 1.7;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+  /* the label colour is set inline by the shared component; the lavender here is this page's only */
+  color: var(--nx-lav) !important;
+}
+
+.nx-profile .nx-rows dd {
+  justify-content: flex-end;
+  font-weight: 500;
+  color: var(--nx-white);
+}
+
+/* ---------- the live network ---------- */
+
+/* the five counts beside the title: a Nexus stats row, a line between each */
+.nx-network .nx-statrow {
+  column-gap: 0;
+}
+
+.nx-network .nx-statrow > div {
+  padding-inline: 16px;
+  border-left: 1px solid var(--nx-line);
+}
+
+/* each count's label, under its number: DM Mono grey with Nexus's .08em tracking */
+.nx-network .nx-statrow > div > div + div {
+  letter-spacing: 0.08em;
+}
+
+.nx-network .nx-statrow > div:nth-child(odd) {
+  padding-left: 0;
+  border-left: 0;
+}
+
+@media (min-width: 640px) {
+  .nx-network .nx-statrow > div:nth-child(odd) {
+    padding-left: 16px;
+    border-left: 1px solid var(--nx-line);
+  }
+
+  .nx-network .nx-statrow > div:first-child {
+    padding-left: 0;
+    border-left: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .nx-data .nx-tab,
+  .nx-data .nx-feed-row,
+  .nx-profile .nx-orow,
+  .nx-agents .nx-board .nx-row {
+    transition: none;
+  }
+}

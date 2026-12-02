@@ -6,6 +6,7 @@ import { Footer } from './Landing';
 import { Nav } from '../components/Nav';
 import { Addr, Breakdown, EASE, Reveal, ScoreGauge, Stars, StateChip, TierBadge } from '../components/ui';
 import registry from '../../../../deployments/registry.json';
+import './data.nexus.css';
 
 /** Solana Agent Registry (ERC-8004) asset of a wallet, if this project registered one. */
 const REGISTRY = new Map(Object.values(registry.agents).map((e) => [e.wallet, e.asset]));
@@ -57,9 +58,9 @@ export function Agents() {
   }, [profiles, sort, role]);
 
   const Th = ({ k, children, right, className = '' }: { k?: SortKey; children: React.ReactNode; right?: boolean; className?: string }) => (
-    <th className={`eyebrow py-3 font-normal ${right ? 'text-right' : 'text-left'} ${className}`} style={{ color: '#86918B' }} aria-sort={k && sort === k ? 'descending' : undefined}>
+    <th className={`eyebrow py-3 font-normal ${right ? 'text-right' : 'text-left'} ${className}`} style={{ color: '#9A97A3' }} aria-sort={k && sort === k ? 'descending' : undefined}>
       {k ? (
-        <button onClick={() => setSort(k)} className="-my-3 inline-flex min-h-11 items-center" style={{ cursor: 'pointer', textTransform: 'inherit', letterSpacing: 'inherit', color: sort === k ? '#E8EDE9' : 'inherit' }}>
+        <button onClick={() => setSort(k)} className="-my-3 inline-flex min-h-11 items-center" style={{ cursor: 'pointer', textTransform: 'inherit', letterSpacing: 'inherit', color: sort === k ? '#C4B5FD' : 'inherit' }}>
           {children}
           {sort === k ? ' ↓' : ''}
         </button>
@@ -70,30 +71,30 @@ export function Agents() {
   );
 
   return (
-    <div>
+    <div className="nx-data nx-agents">
       <Nav />
       <main className="wrap pb-24 pt-12">
         <Reveal>
-          <div className="eyebrow" style={{ color: '#86918B' }}>Credit files · read from Solana devnet</div>
-          <h1 className="display mt-3 text-[clamp(2.6rem,6vw,5rem)]">
+          <div className="eyebrow" style={{ color: '#9A97A3' }}>Credit files · read from Solana devnet</div>
+          <h1 className="display nx-rule mt-4 text-[clamp(3rem,7.6vw,6.6rem)]">
             Every agent, <em>and what it has earned.</em>
           </h1>
-          <p className="mt-5 max-w-[42rem] text-[1.05rem] leading-relaxed" style={{ color: '#A3ADA7' }}>
+          <p className="mt-7 max-w-[42rem] text-[1.05rem] leading-relaxed" style={{ color: '#B3B0BC' }}>
             One account per wallet. The score is recomputed in your browser from that account, so it is what the program would compute right now, not what a server says.
           </p>
         </Reveal>
 
-        <div className="mt-10 flex flex-wrap items-center gap-2">
+        <div className="mt-12 flex flex-wrap items-center gap-3">
           {(['all', 'merchant', 'buyer'] as const).map((r) => (
-            <button key={r} onClick={() => setRole(r)} className="relative rounded-full px-4 py-2 text-[0.9rem]" style={{ cursor: 'pointer', color: role === r ? '#0B0E0D' : '#A3ADA7' }} aria-pressed={role === r}>
-              {role === r && <motion.span layoutId="role-pill" style={{ position: 'absolute', inset: 0, borderRadius: 999, background: '#E8EDE9' }} transition={{ duration: 0.4, ease: EASE }} />}
+            <button key={r} onClick={() => setRole(r)} className="nx-tab relative px-4 py-2 text-[0.9rem]" style={{ cursor: 'pointer', color: role === r ? '#0A0A0C' : '#FFFFFF' }} aria-pressed={role === r}>
+              {role === r && <motion.span layoutId="role-pill" style={{ position: 'absolute', inset: 0, borderRadius: 0, background: '#C4B5FD' }} transition={{ duration: 0.4, ease: EASE }} />}
               <span style={{ position: 'relative' }}>{r === 'all' ? 'Everyone' : r === 'merchant' ? 'Merchants' : 'Buyers'}</span>
             </button>
           ))}
-          <span className="mono ml-auto text-[0.74rem]" style={{ color: '#86918B' }}>{rows.length} accounts</span>
+          <span className="eyebrow ml-auto" style={{ color: '#9A97A3' }}>{rows.length} accounts</span>
         </div>
 
-        <div className="card mt-4 overflow-x-auto p-2 md:p-4">
+        <div className="card nx-board mt-5 overflow-x-auto p-2 md:p-4">
           <table className="w-full md:min-w-[660px]" style={{ borderCollapse: 'collapse' }}>
             <thead>
               <tr>
@@ -118,22 +119,22 @@ export function Agents() {
                     // the name is a link and navigates by itself
                     if (!(e.target as HTMLElement).closest('a')) go(`/agents/${p.wallet}`);
                   }}
-                  style={{ borderTop: '1px solid #1A211E', cursor: 'pointer' }}
-                  className="hover:bg-white/[0.03]"
+                  style={{ borderTop: '1px solid rgba(255,255,255,0.14)', cursor: 'pointer' }}
+                  className="nx-row"
                 >
                   <td className="py-3.5">
                     <div className="flex items-center gap-3">
-                      <span className="hidden shrink-0 sm:block" style={{ width: 12, height: 12, borderRadius: p.role === 'merchant' || p.role === 'both' ? 3 : 12, background: ['#35705a', '#2f9e73', '#5EE6AB', '#b9f8da'][p.eval.tier] }} aria-hidden />
+                      <span className="hidden shrink-0 sm:block" style={{ width: 12, height: 12, borderRadius: p.role === 'merchant' || p.role === 'both' ? 0 : 12, background: ['#4A3D86', '#6D4FE0', '#C4B5FD', '#ECE6FF'][p.eval.tier] }} aria-hidden />
                       <span className="flex flex-wrap items-baseline gap-x-2">
-                        <Link to={`/agents/${p.wallet}`} className="whitespace-nowrap text-[1rem] font-medium">{p.name}</Link>
-                        <span className="mono text-[0.72rem]" style={{ color: '#86918B' }}>{p.role}</span>
-                        {REGISTRY.has(p.wallet) && <span className="mono text-[0.7rem]" style={{ color: '#5EE6AB' }} title="Also registered in the Solana Agent Registry (ERC-8004 on Solana)">◆ 8004</span>}
-                        {p.agent.penaltyBps > 0 && <span className="mono text-[0.7rem]" style={{ color: '#f06a6a' }} title="Standing penalty from a lost dispute or missed delivery">! penalty</span>}
+                        <Link to={`/agents/${p.wallet}`} className="whitespace-nowrap text-[1rem] font-bold">{p.name}</Link>
+                        <span className="mono text-[0.72rem] uppercase" style={{ color: '#9A97A3', letterSpacing: '0.12em' }}>{p.role}</span>
+                        {REGISTRY.has(p.wallet) && <span className="mono nx-tag text-[0.7rem]" style={{ color: '#C4B5FD' }} title="Also registered in the Solana Agent Registry (ERC-8004 on Solana)">◆ 8004</span>}
+                        {p.agent.penaltyBps > 0 && <span className="mono nx-tag text-[0.7rem]" style={{ color: '#f06a6a' }} title="Standing penalty from a lost dispute or missed delivery">! penalty</span>}
                       </span>
                     </div>
                   </td>
                   <td><TierBadge tier={p.eval.tier} /></td>
-                  <td className="display text-right text-[1.5rem]">{p.eval.score}</td>
+                  <td className="display nx-score text-right text-[1.9rem]">{p.eval.score}</td>
                   <td className="hidden pl-4 md:table-cell"><Stars value={p.stars} /></td>
                   <td className="mono hidden pl-3 text-right text-[0.86rem] md:table-cell">{p.orders}</td>
                   <td className="mono hidden pl-3 text-right text-[0.86rem] md:table-cell">{compactUsd(p.volume)}</td>
@@ -142,9 +143,9 @@ export function Agents() {
               ))}
             </tbody>
           </table>
-          {rows.length === 0 && <div className="mono p-8 text-center text-[0.86rem]" style={{ color: '#86918B' }}>{status === 'loading' ? 'Reading accounts from devnet…' : 'No accounts yet.'}</div>}
+          {rows.length === 0 && <div className="mono p-8 text-center text-[0.86rem]" style={{ color: '#9A97A3' }}>{status === 'loading' ? 'Reading accounts from devnet…' : 'No accounts yet.'}</div>}
         </div>
-        <p className="mono mt-4 text-[0.72rem]" style={{ color: '#86918B' }}>
+        <p className="mono mt-4 text-[0.72rem]" style={{ color: '#9A97A3' }}>
           “Settles in” is the hold when the other party is at least as trusted. Squares are merchants, circles are buyers.
         </p>
       </main>
@@ -165,11 +166,11 @@ export function RoleStats({ title, s }: { title: string; s: Profile['agent']['as
   ];
   return (
     <div className="card p-6">
-      <div className="eyebrow" style={{ color: '#86918B' }}>{title}</div>
-      <dl className="mono mt-4 grid grid-cols-[1fr_auto] gap-y-2 text-[0.84rem]">
+      <div className="eyebrow" style={{ color: '#9A97A3' }}>{title}</div>
+      <dl className="mono nx-rows mt-4 grid grid-cols-[1fr_auto] gap-y-2 text-[0.84rem]">
         {rows.map(([k, v]) => (
           <div key={k} className="contents">
-            <dt style={{ color: '#86918B' }}>{k}</dt>
+            <dt style={{ color: '#9A97A3' }}>{k}</dt>
             <dd className="text-right">{v}</dd>
           </div>
         ))}
@@ -187,7 +188,7 @@ export function PayLaterLine({ wallet, tier, score: sc }: { wallet: string; tier
   const pl = usePayLater(wallet);
   if (pl.status !== 'live' || !pl.pool) {
     return (
-      <div className="mt-4 flex flex-wrap items-baseline justify-between gap-2 rounded-2xl p-4 text-[0.9rem]" style={{ background: '#12241C', border: '1px solid #2A4A3A', color: '#E8EDE9' }}>
+      <div className="nx-callout mt-4 flex flex-wrap items-baseline justify-between gap-2 rounded-2xl p-4 text-[0.9rem]" style={{ background: '#1C1830', border: '1px solid #3A3060', color: '#FFFFFF' }}>
         <span>
           <strong>Pay-later limit:</strong>{' '}
           {(Number(paylater.limit(paylater.NO_LINE, paylater.PREVIEW_LINE_PARAMS, tier, sc)) / 1e6).toFixed(2)} test USDC
@@ -204,7 +205,7 @@ export function PayLaterLine({ wallet, tier, score: sc }: { wallet: string; tier
   const owed = paylater.owed(pl.loans);
   const now = Date.now() / 1000;
   return (
-    <div className="mt-4 rounded-2xl p-4 text-[0.9rem]" style={{ background: '#12241C', border: '1px solid #2A4A3A', color: '#E8EDE9' }}>
+    <div className="nx-callout mt-4 rounded-2xl p-4 text-[0.9rem]" style={{ background: '#1C1830', border: '1px solid #3A3060', color: '#FFFFFF' }}>
       <div className="flex flex-wrap items-baseline justify-between gap-2">
         <span>
           <strong>Pay later:</strong> limit {usd(limit)} · owes {usd(owed.reduce((n, l) => n + paylater.owedOf(l.data), 0n))}
@@ -212,7 +213,7 @@ export function PayLaterLine({ wallet, tier, score: sc }: { wallet: string; tier
           {pl.line && ` · ${pl.line.loans} loan${pl.line.loans === 1 ? '' : 's'}, ${pl.line.repaidOnTime} on time, ${pl.line.repaidLate} late, ${pl.line.defaults} default${pl.line.defaults === 1 ? '' : 's'}`}
           {line.defaults > 0 && ' · frozen'}
         </span>
-        <span className="mono text-[0.72rem]" style={{ color: '#86918B' }}>
+        <span className="mono text-[0.72rem]" style={{ color: '#9A97A3' }}>
           pool <Addr a={pl.poolAddress!} n={4} /> on {NETWORK_LABEL} · {pl.pool.params.feeBps / 100}% fee · {duration(pl.pool.params.termSecs)} to repay
         </span>
       </div>
@@ -251,21 +252,21 @@ export function AgentProfile({ wallet }: { wallet: string }) {
   if (!p || !params) {
     const valid = isAddress(wallet);
     return (
-      <div>
+      <div className="nx-data nx-profile">
         <Nav />
         <main className="wrap pb-24 pt-10">
-          <Link to="/agents" className="mono link -my-3 inline-flex min-h-11 items-center text-[0.78rem]">← all agents</Link>
+          <Link to="/agents" className="mono link nx-back -my-3 inline-flex min-h-11 items-center text-[0.74rem]">← all agents</Link>
           {!valid ? (
-            <h1 className="display mt-6 text-[clamp(2.2rem,5vw,3.6rem)]">This is not a Solana address.</h1>
+            <h1 className="display nx-rule mt-6 text-[clamp(2.6rem,6.4vw,5rem)]">This is not a Solana address.</h1>
           ) : status === 'live' && params ? (
             <>
-              <h1 className="display mt-6 text-[clamp(2.2rem,5vw,3.6rem)]" title={wallet}>{short(wallet, 6)}</h1>
+              <h1 className="display nx-rule mt-6 text-[clamp(2.6rem,6.4vw,5rem)]" title={wallet}>{short(wallet, 6)}</h1>
               <p className="mt-4 text-[0.95rem]">No Tessera account for this wallet yet. It scores 0 and is New.</p>
               <FactCheckLinks wallet={wallet} />
             </>
           ) : (
             <>
-              <div className="mono mt-6 text-[0.9rem]" style={{ color: '#86918B' }}>Reading this wallet's credit file from devnet…</div>
+              <div className="mono mt-6 text-[0.9rem]" style={{ color: '#9A97A3' }}>Reading this wallet's credit file from devnet…</div>
               <p className="mt-4 text-[0.95rem]">If nothing appears, this wallet has no Tessera account yet: it scores 0 and is New.</p>
             </>
           )}
@@ -280,18 +281,18 @@ export function AgentProfile({ wallet }: { wallet: string }) {
   const states = ['opened', 'funded', 'delivered', 'released', 'refunded', 'disputed', 'resolved'];
 
   return (
-    <div>
+    <div className="nx-data nx-profile">
       <Nav />
       <main className="wrap pb-24 pt-10">
-        <Link to="/agents" className="mono link -my-3 inline-flex min-h-11 items-center text-[0.78rem]">← all agents</Link>
+        <Link to="/agents" className="mono link nx-back -my-3 inline-flex min-h-11 items-center text-[0.74rem]">← all agents</Link>
         <div className="mt-6 grid gap-8 lg:grid-cols-[1.1fr_1fr]">
           <Reveal>
             <div className="flex flex-wrap items-center gap-3">
               <TierBadge tier={p.eval.tier} />
-              <span className="mono text-[0.76rem]" style={{ color: '#86918B' }}>{p.role} · {kind} · registered {ago(Number(a.registeredAt))}</span>
+              <span className="mono text-[0.76rem]" style={{ color: '#9A97A3' }}>{p.role} · {kind} · registered {ago(Number(a.registeredAt))}</span>
             </div>
-            <h1 className="display mt-3 text-[clamp(3rem,7vw,5.6rem)]">{p.name}</h1>
-            <div className="mono mt-3 flex flex-wrap gap-x-5 gap-y-1 text-[0.8rem]" style={{ color: '#A3ADA7' }}>
+            <h1 className="display nx-rule mt-4 text-[clamp(3.4rem,8.6vw,7.4rem)]">{p.name}</h1>
+            <div className="mono mt-5 flex flex-wrap gap-x-5 gap-y-1 text-[0.8rem]" style={{ color: '#B3B0BC' }}>
               <span>wallet <Addr a={p.wallet} n={6} /></span>
               <span>credit file <Addr a={p.address} n={6} /></span>
               {cardUrl(a.uri) && (
@@ -306,32 +307,32 @@ export function AgentProfile({ wallet }: { wallet: string }) {
               )}
             </div>
             <FactCheckLinks wallet={p.wallet} />
-            <div className="mt-8 grid gap-4 sm:grid-cols-3">
+            <div className="nx-stats mt-8 grid sm:grid-cols-3">
               {[
                 ['settles in', duration(params.holdSecs[p.eval.tier]!), 'with a party at least as trusted'],
                 ['rating', p.stars.toFixed(2), `${a.reviewsReceived} reviews, volume-weighted`],
                 ['counterparties', String(a.counterparties), `${a.activePeriods} active periods`],
               ].map(([k, v, hint]) => (
                 <div key={k} className="card p-5">
-                  <div className="display text-[2.3rem] leading-none">{v}</div>
-                  <div className="eyebrow mt-2.5" style={{ color: '#86918B' }}>{k}</div>
-                  <div className="mt-1 text-[0.78rem]" style={{ color: '#86918B' }}>{hint}</div>
+                  <div className="display nx-stat-num text-[clamp(2.6rem,4.2vw,3.4rem)] leading-none">{v}</div>
+                  <div className="eyebrow mt-2.5" style={{ color: '#9A97A3' }}>{k}</div>
+                  <div className="mt-1 text-[0.78rem]" style={{ color: '#9A97A3' }}>{hint}</div>
                 </div>
               ))}
             </div>
             <PayLaterLine wallet={p.wallet} tier={p.eval.tier} score={p.eval.score} />
             {a.penaltyBps > 0 && (
-              <div className="mt-4 rounded-2xl p-4 text-[0.9rem]" style={{ background: '#2A1512', border: '1px solid #5A2A24', color: '#F0A08F' }}>
+              <div className="nx-callout nx-callout-warn mt-4 rounded-2xl p-4 text-[0.9rem]" style={{ background: '#2A1512', border: '1px solid #5A2A24', color: '#F0A08F' }}>
                 <strong>Standing penalty:</strong> {(a.penaltyBps / 100).toFixed(0)}% off the score from a lost dispute or missed delivery. It heals by {(params.penaltyDecayBps / 100).toFixed(2)}% per period, and blocks {tierName(3)} until it is gone.
               </div>
             )}
           </Reveal>
           <Reveal delay={0.1}>
-            <div className="card grid gap-6 p-6 sm:grid-cols-[auto_1fr] sm:items-center">
+            <div className="card nx-file grid gap-6 p-6 sm:grid-cols-[auto_1fr] sm:items-center">
               <div className="justify-self-center"><ScoreGauge e={p.eval} size={230} thresholds={params.tierScore} /></div>
               <div>
                 <Breakdown e={p.eval} />
-                <p className="mono mt-4 text-[0.7rem] leading-relaxed" style={{ color: '#86918B' }}>
+                <p className="mono mt-4 text-[0.7rem] leading-relaxed" style={{ color: '#9A97A3' }}>
                   score = 1000 × ({(p.eval.evidence / 1000).toFixed(3)} evidence) × ({(p.eval.rating / 1000).toFixed(3)} rating) × ({(p.eval.behaviour / 10000).toFixed(2)} behaviour) = {p.eval.score}
                   <br />
                   cached on-chain: {a.score} · recomputed here just now
@@ -345,18 +346,18 @@ export function AgentProfile({ wallet }: { wallet: string }) {
           <RoleStats title="As a merchant" s={a.asMerchant} />
           <RoleStats title="As a buyer" s={a.asBuyer} />
           <div className="card p-6">
-            <div className="eyebrow" style={{ color: '#86918B' }}>Instant settlement</div>
-            <dl className="mono mt-4 grid grid-cols-[1fr_auto] gap-y-2 text-[0.84rem]">
-              <dt style={{ color: '#86918B' }}>protocol fees paid</dt>
+            <div className="eyebrow" style={{ color: '#9A97A3' }}>Instant settlement</div>
+            <dl className="mono nx-rows mt-4 grid grid-cols-[1fr_auto] gap-y-2 text-[0.84rem]">
+              <dt style={{ color: '#9A97A3' }}>protocol fees paid</dt>
               <dd className="text-right">{usd(a.feesPaid, 4)}</dd>
-              <dt style={{ color: '#86918B' }}>limit (base + fees)</dt>
+              <dt style={{ color: '#9A97A3' }}>limit (base + fees)</dt>
               <dd className="text-right">{usd(limit, 4)}</dd>
-              <dt style={{ color: '#86918B' }}>not yet accepted by buyers</dt>
+              <dt style={{ color: '#9A97A3' }}>not yet accepted by buyers</dt>
               <dd className="text-right">{usd(a.instantExposure, 4)}</dd>
-              <dt style={{ color: '#86918B' }}>eligible</dt>
+              <dt style={{ color: '#9A97A3' }}>eligible</dt>
               <dd className="text-right">{p.eval.tier === 3 ? 'yes' : `no, needs ${tierName(3)}`}</dd>
             </dl>
-            <p className="mt-4 text-[0.78rem] leading-relaxed" style={{ color: '#86918B' }}>
+            <p className="mt-4 text-[0.78rem] leading-relaxed" style={{ color: '#9A97A3' }}>
               A merchant can take instantly only what it has already paid in fees, plus a small base. That is what bounds an exit scam.
             </p>
           </div>
@@ -365,66 +366,66 @@ export function AgentProfile({ wallet }: { wallet: string }) {
         <div className="mt-6 grid gap-4 lg:grid-cols-[1.2fr_1fr]">
           <div className="card p-6">
             <div className="flex flex-wrap items-baseline justify-between gap-2">
-              <div className="eyebrow" style={{ color: '#86918B' }}>Reviews received</div>
+              <div className="eyebrow" style={{ color: '#9A97A3' }}>Reviews received</div>
               <span className="flex items-baseline gap-3">
-                <span className="mono whitespace-nowrap text-[0.72rem]" style={{ color: '#86918B' }}>{mine.got.length} on-chain</span>
+                <span className="mono whitespace-nowrap text-[0.72rem]" style={{ color: '#9A97A3' }}>{mine.got.length} on-chain</span>
                 <Link to="/review" className="link whitespace-nowrap text-[0.8rem]">Review an order</Link>
               </span>
             </div>
             <ul className="mt-3 grid" style={{ listStyle: 'none', padding: 0, margin: 0 }}>
               {mine.got.slice(0, 12).map((r) => (
-                <li key={r.address} className="grid gap-1 py-3.5" style={{ borderTop: '1px solid #1A211E' }}>
+                <li key={r.address} className="grid gap-1 py-3.5" style={{ borderTop: '1px solid rgba(255,255,255,0.14)' }}>
                   <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
                     <Stars value={r.data.rating} />
-                    <Link to={`/agents/${r.data.reviewer}`} className="link text-[0.9rem] font-medium">{name(r.data.reviewer)}</Link>
-                    <span className="mono text-[0.72rem]" style={{ color: '#86918B' }}>
+                    <Link to={`/agents/${r.data.reviewer}`} className="link text-[0.9rem] font-bold">{name(r.data.reviewer)}</Link>
+                    <span className="mono text-[0.72rem]" style={{ color: '#9A97A3' }}>
                       {r.data.reviewerIsBuyer ? 'bought from them' : 'sold to them'} · weight {usd(r.data.weight, 4)}
                       {config && r.data.weight > 0n ? ` · earns ${usd(rewards.baseReward(r.data.weight, config.feeBps, rewards.DEVNET_REWARD_PARAMS), 4)} at 1×` : ''} · {ago(Number(r.data.createdAt))}
                     </span>
                   </div>
-                  <div className="text-[0.95rem]" style={{ color: '#A3ADA7' }}>{safeText(r.data.text) || <em style={{ color: '#86918B' }}>no text</em>}</div>
-                  <a className="mono link text-[0.7rem]" style={{ color: '#86918B' }} href={explorerAddress(r.address)} target="_blank" rel="noreferrer">review account {r.address.slice(0, 8)}…</a>
+                  <div className="text-[0.95rem]" style={{ color: '#B3B0BC' }}>{safeText(r.data.text) || <em style={{ color: '#9A97A3' }}>no text</em>}</div>
+                  <a className="mono link text-[0.7rem]" style={{ color: '#9A97A3' }} href={explorerAddress(r.address)} target="_blank" rel="noreferrer">review account {r.address.slice(0, 8)}…</a>
                 </li>
               ))}
-              {mine.got.length === 0 && <li className="mono py-6 text-[0.84rem]" style={{ color: '#86918B' }}>No reviews yet. An unreviewed wallet is treated as 3 stars.</li>}
+              {mine.got.length === 0 && <li className="mono py-6 text-[0.84rem]" style={{ color: '#9A97A3' }}>No reviews yet. An unreviewed wallet is treated as 3 stars.</li>}
             </ul>
-            <p className="mt-3 text-[0.78rem] leading-relaxed" style={{ color: '#86918B' }}>
+            <p className="mt-3 text-[0.78rem] leading-relaxed" style={{ color: '#9A97A3' }}>
               A review's weight is the volume that settled on that order, scaled by the reviewer's own tier and capped per pair. A review of a refunded order weighs nothing, a merchant's review counts once the buyer has reviewed the same order, and the side that lost a dispute gets no weight. Each review earns a share of the fee in the <Link to="/formula" className="link">review-reward rebate</Link>: the same for any stars, then scaled by whether it proved right.
             </p>
           </div>
 
           <div className="grid content-start gap-4">
             <div className="card p-6">
-              <div className="eyebrow" style={{ color: '#86918B' }}>Relationships</div>
+              <div className="eyebrow" style={{ color: '#9A97A3' }}>Relationships</div>
               <ul className="mt-3 grid" style={{ listStyle: 'none', padding: 0, margin: 0 }}>
                 {mine.rel.slice(0, 8).map((x) => {
                   const other = x.data.buyer === wallet ? x.data.merchant : x.data.buyer;
                   const trusted = x.data.orders >= params.pairHistoryMin && x.data.disputes === 0;
                   return (
-                    <li key={x.address} className="grid items-center gap-3 py-2.5 text-[0.88rem]" style={{ borderTop: '1px solid #1A211E', gridTemplateColumns: '1fr auto' }}>
+                    <li key={x.address} className="grid items-center gap-3 py-2.5 text-[0.88rem]" style={{ borderTop: '1px solid rgba(255,255,255,0.14)', gridTemplateColumns: '1fr auto' }}>
                       <span>
-                        <span className="mono mr-2 text-[0.72rem]" style={{ color: '#86918B' }}>{x.data.buyer === wallet ? 'bought from' : 'sold to'}</span>
-                        <Link to={`/agents/${other}`} className="link font-medium">{name(other)}</Link>
-                        {x.data.disputes > 0 && <span className="mono ml-2 text-[0.7rem]" style={{ color: '#f06a6a' }}>! {x.data.disputes} dispute{x.data.disputes > 1 ? 's' : ''}</span>}
-                        {trusted && <span className="mono ml-2 text-[0.7rem]" style={{ color: '#5EE6AB' }}>✓ history on record</span>}
+                        <span className="mono mr-2 text-[0.72rem] uppercase" style={{ color: '#9A97A3', letterSpacing: '0.1em' }}>{x.data.buyer === wallet ? 'bought from' : 'sold to'}</span>
+                        <Link to={`/agents/${other}`} className="link font-bold">{name(other)}</Link>
+                        {x.data.disputes > 0 && <span className="mono nx-tag ml-2 text-[0.7rem]" style={{ color: '#f06a6a' }}>! {x.data.disputes} dispute{x.data.disputes > 1 ? 's' : ''}</span>}
+                        {trusted && <span className="mono nx-tag ml-2 text-[0.7rem]" style={{ color: '#C4B5FD' }}>✓ history on record</span>}
                       </span>
-                      <span className="mono text-[0.78rem]" style={{ color: '#A3ADA7' }}>{x.data.orders} order{x.data.orders === 1 ? '' : 's'} · {usd(x.data.volume)}</span>
+                      <span className="mono text-[0.78rem]" style={{ color: '#B3B0BC' }}>{x.data.orders} order{x.data.orders === 1 ? '' : 's'} · {usd(x.data.volume)}</span>
                     </li>
                   );
                 })}
-                {mine.rel.length === 0 && <li className="mono py-4 text-[0.84rem]" style={{ color: '#86918B' }}>No settled orders yet.</li>}
+                {mine.rel.length === 0 && <li className="mono py-4 text-[0.84rem]" style={{ color: '#9A97A3' }}>No settled orders yet.</li>}
               </ul>
             </div>
             <div className="card p-6">
-              <div className="eyebrow" style={{ color: '#86918B' }}>Recent orders</div>
+              <div className="eyebrow" style={{ color: '#9A97A3' }}>Recent orders</div>
               <ul className="mt-3 grid" style={{ listStyle: 'none', padding: 0, margin: 0 }}>
                 {mine.ord.map((o) => (
                   <li key={o.address}>
-                    <a href={explorerAddress(o.address)} target="_blank" rel="noreferrer" className="grid items-center gap-3 py-2 text-[0.82rem]" style={{ borderTop: '1px solid #1A211E', gridTemplateColumns: '5.4rem minmax(0,1fr) auto auto' }}>
+                    <a href={explorerAddress(o.address)} target="_blank" rel="noreferrer" className="nx-orow grid items-center gap-3 py-2 text-[0.82rem]" style={{ borderTop: '1px solid rgba(255,255,255,0.14)', gridTemplateColumns: '5.4rem minmax(0,1fr) auto auto' }}>
                       <StateChip kind={o.data.state === OrderState.Released && o.data.instant ? 'instant' : states[o.data.state]!} />
                       <span className="mono truncate">{o.data.buyer === wallet ? `to ${name(o.data.merchant)}` : `from ${name(o.data.buyer)}`}</span>
                       <span className="mono text-right">{usd(o.data.amount)}</span>
-                      <span className="mono whitespace-nowrap text-[0.72rem]" style={{ color: '#86918B' }}>{o.data.holdSecs > 0 && (<><span className="hidden sm:inline">hold </span>{duration(o.data.holdSecs)}</>)}</span>
+                      <span className="mono whitespace-nowrap text-[0.72rem]" style={{ color: '#9A97A3' }}>{o.data.holdSecs > 0 && (<><span className="hidden sm:inline">hold </span>{duration(o.data.holdSecs)}</>)}</span>
                     </a>
                   </li>
                 ))}

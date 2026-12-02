@@ -10,39 +10,51 @@
  * palette validated for colour-blind separation on the night surface.
  */
 @theme {
-  --font-display: "Bricolage Grotesque", "Geist", ui-sans-serif, system-ui, sans-serif;
-  --font-sans: "Geist", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
-  --font-mono: "Geist Mono", ui-monospace, "SF Mono", Menlo, monospace;
+  /* The Nexus format (read with rea from nexushk.tech/university): Anton headings, DM Mono labels,
+     Press Start 2P tags, Helvetica Neue text, square corners. */
+  --font-display: "Anton", Impact, "Helvetica Neue", sans-serif;
+  --font-sans: "Helvetica Neue", Helvetica, Arial, ui-sans-serif, sans-serif;
+  --font-mono: "DM Mono", ui-monospace, "SF Mono", Menlo, monospace;
+  --font-pixel: "Press Start 2P", ui-monospace, monospace;
 
-  --color-paper: #0B0E0D;
-  --color-paper-2: #101513;
-  --color-paper-3: #1A211E;
-  --color-ink: #E8EDE9;
-  --color-ink-2: #A3ADA7;
-  --color-ink-3: #86918B;
-  --color-line: #232C28;
+  --radius-xs: 0;
+  --radius-sm: 0;
+  --radius-md: 0;
+  --radius-lg: 0;
+  --radius-xl: 0;
+  --radius-2xl: 0;
+  --radius-3xl: 0;
+  --radius-4xl: 0;
 
-  --color-night: #0B0E0D;
-  --color-night-2: #101513;
-  --color-night-3: #1A211E;
-  --color-night-line: #232C28;
-  --color-fog: #A3ADA7;
-  --color-fog-2: #86918B;
+  --color-paper: #0A0A0C;
+  --color-paper-2: #131218;
+  --color-paper-3: #1D1B24;
+  --color-ink: #FFFFFF;
+  --color-ink-2: #B3B0BC;
+  --color-ink-3: #9A97A3;
+  --color-line: #2A2833;
 
-  --color-mint: #5EE6AB;
-  --color-mint-2: #4fd19a;
+  --color-night: #0A0A0C;
+  --color-night-2: #131218;
+  --color-night-3: #1D1B24;
+  --color-night-line: #2A2833;
+  --color-fog: #B3B0BC;
+  --color-fog-2: #9A97A3;
+
+  --color-mint: #C4B5FD;
+  --color-mint-2: #A88BFF;
   --color-lilac: #dccbff;
 
   /* ordinal tier ramp, light surface: New -> Trusted */
-  --color-tier-l0: #35705a;
-  --color-tier-l1: #2f9e73;
-  --color-tier-l2: #5EE6AB;
-  --color-tier-l3: #b9f8da;
+  --color-tier-l0: #4A3D86;
+  --color-tier-l1: #6D4FE0;
+  --color-tier-l2: #C4B5FD;
+  --color-tier-l3: #ECE6FF;
   /* ordinal tier ramp, dark surface: New -> Trusted */
-  --color-tier-d0: #35705a;
-  --color-tier-d1: #2f9e73;
-  --color-tier-d2: #4fd19a;
-  --color-tier-d3: #b9f8da;
+  --color-tier-d0: #4A3D86;
+  --color-tier-d1: #6D4FE0;
+  --color-tier-d2: #A88BFF;
+  --color-tier-d3: #ECE6FF;
 
   /* categorical series, dark surface (fixed order) */
   --color-s1: #3987e5;
@@ -51,7 +63,7 @@
   --color-s4: #c98500;
 
   /* status, always shipped with a label */
-  --color-good: #5EE6AB;
+  --color-good: #C4B5FD;
   --color-warn: #fab219;
   --color-serious: #ec835a;
   --color-critical: #d03b3b;
@@ -76,7 +88,7 @@ body {
 
 ::selection {
   background: var(--color-mint);
-  color: #03140C;
+  color: #0A0A0C;
 }
 
 .display {
@@ -126,7 +138,7 @@ body {
 .card {
   border: 1px solid var(--color-line);
   border-radius: 24px;
-  background: #0F1412;
+  background: #111016;
 }
 
 .night .card,
@@ -163,18 +175,18 @@ body {
 .btn-ink,
 .btn-mint {
   background: var(--color-mint);
-  color: #03140C;
+  color: #0A0A0C;
   font-weight: 600;
 }
 
 .btn-ink:hover:not(:disabled),
 .btn-mint:hover:not(:disabled) {
-  background: #86F0C3;
+  background: #D9CEFF;
   transform: translateY(-1px);
 }
 
 .btn-ghost {
-  border-color: #303B36;
+  border-color: #383542;
   color: var(--color-ink);
   background: transparent;
 }
@@ -265,17 +277,17 @@ select {
 .range::-webkit-slider-runnable-track {
   height: 8px;
   border-radius: 8px;
-  background: linear-gradient(to right, #5EE6AB var(--fill, 0%), #232C28 var(--fill, 0%));
+  background: linear-gradient(to right, #C4B5FD var(--fill, 0%), #2A2833 var(--fill, 0%));
 }
 .range::-moz-range-track {
   height: 8px;
   border-radius: 8px;
-  background: #232C28;
+  background: #2A2833;
 }
 .range::-moz-range-progress {
   height: 8px;
   border-radius: 8px;
-  background: #5EE6AB;
+  background: #C4B5FD;
 }
 .range::-webkit-slider-thumb {
   -webkit-appearance: none;
@@ -283,20 +295,20 @@ select {
   height: 26px;
   margin-top: -9px;
   border-radius: 50%;
-  background: #5EE6AB;
-  border: 4px solid #0F1412;
+  background: #C4B5FD;
+  border: 4px solid #111016;
   box-shadow: 0 1px 4px rgba(20, 19, 15, 0.35);
 }
 .range::-moz-range-thumb {
   width: 20px;
   height: 20px;
   border-radius: 50%;
-  background: #5EE6AB;
-  border: 4px solid #0F1412;
+  background: #C4B5FD;
+  border: 4px solid #111016;
   box-shadow: 0 1px 4px rgba(20, 19, 15, 0.35);
 }
 .range:focus-visible {
-  outline: 2px solid #5EE6AB;
+  outline: 2px solid #C4B5FD;
   outline-offset: 4px;
   border-radius: 8px;
 }
@@ -305,7 +317,7 @@ select {
 .hero-accent {
   font-style: italic;
   padding-right: 0.06em;
-  background: linear-gradient(100deg, #0f5c40 0%, #2f9e73 28%, #6fe0ad 50%, #2f9e73 72%, #0f5c40 100%);
+  background: linear-gradient(100deg, #3B2A80 0%, #6D4FE0 28%, #C4B5FD 50%, #6D4FE0 72%, #3B2A80 100%);
   background-size: 250% 100%;
   -webkit-background-clip: text;
   background-clip: text;
@@ -335,7 +347,7 @@ select {
   min-width: 0;
   border: 1px solid var(--color-line);
   border-radius: 28px;
-  background: #0F1412;
+  background: #111016;
 }
 .fc-seg label {
   position: relative;
@@ -371,12 +383,12 @@ select {
 }
 .fc-seg label:has(input:checked) {
   background: var(--color-mint);
-  color: #03140C;
+  color: #0A0A0C;
   font-weight: 600;
 }
 .fc-seg label:has(input:checked) .fc-dot {
-  background: #03140C;
-  box-shadow: inset 0 0 0 3px var(--color-mint), 0 0 0 1.5px #03140C;
+  background: #0A0A0C;
+  box-shadow: inset 0 0 0 3px var(--color-mint), 0 0 0 1.5px #0A0A0C;
 }
 .fc-seg label:has(input:focus-visible) {
   outline: 2px solid var(--color-mint);
@@ -402,19 +414,19 @@ select {
   padding: 14px 16px;
   border: 1px solid var(--color-line);
   border-radius: 16px;
-  background: #0F1412;
+  background: #111016;
   color: var(--color-ink-2);
   text-align: left;
   cursor: pointer;
   transition: border-color 0.2s, background-color 0.2s, color 0.2s;
 }
 .fc-tab:hover {
-  border-color: #303B36;
+  border-color: #383542;
   color: var(--color-ink);
 }
 .fc-tab[aria-selected="true"] {
   border-color: color-mix(in oklab, var(--color-mint) 60%, transparent);
-  background: #13201A;
+  background: #1E1A2E;
   color: var(--color-ink);
 }
 .fc-stage {
@@ -439,7 +451,7 @@ select {
   gap: 6px;
   min-height: 44px;
   padding: 0.35rem 14px;
-  border: 1px solid #303B36;
+  border: 1px solid #383542;
   border-radius: 999px;
   background: transparent;
   color: var(--color-ink-2);
@@ -455,7 +467,7 @@ select {
 }
 .fc-chip[aria-pressed="true"] {
   border-color: color-mix(in oklab, var(--color-mint) 60%, transparent);
-  background: #13201A;
+  background: #1E1A2E;
   color: var(--color-ink);
 }
 .fc-chip:disabled {

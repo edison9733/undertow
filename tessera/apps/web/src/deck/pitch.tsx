@@ -6,8 +6,8 @@ import * as payout from '../lib/rewardsDemo';
 import snapshot from '../../../../deployments/snapshot.json';
 import { Big, Body, Deck, Frame, Kicker, Rise, Source, type Slide } from './Deck';
 
-const mint = '#5EE6AB';
-const white = '#E8EDE9';
+const mint = '#C4B5FD';
+const white = '#FFFFFF';
 
 function RewardsSlide() {
   const glib = payout.rows.filter((r) => r.subject === 'glib');
@@ -19,27 +19,27 @@ function RewardsSlide() {
       </Big>
       <div style={{ display: 'grid', gridTemplateColumns: '1.25fr 1fr', gap: 52, marginTop: 36, alignItems: 'start' }}>
         <Rise delay={0.4}>
-          <div className="mono" style={{ fontSize: 19, color: '#A3ADA7', marginBottom: 12 }}>Three buyers reviewed Glib. Then Glib took an order and never delivered.</div>
+          <div className="mono" style={{ fontSize: 19, color: '#B3B0BC', marginBottom: 12 }}>Three buyers reviewed Glib. Then Glib took an order and never delivered.</div>
           <div style={{ display: 'grid', gap: 10 }}>
             {glib.map((r, k) => {
               const good = r.label === 'early_warning';
               return (
                 <Rise key={r.reviewer} delay={0.7 + k * 0.16}>
-                  <div style={{ display: 'grid', gridTemplateColumns: '1fr 150px', alignItems: 'center', gap: 16, padding: '14px 22px', borderRadius: 16, border: `1px solid ${good ? mint : '#232C28'}`, background: good ? '#13201A' : '#101513' }}>
+                  <div style={{ display: 'grid', gridTemplateColumns: '1fr 150px', alignItems: 'center', gap: 16, padding: '14px 22px', borderRadius: 16, border: `1px solid ${good ? mint : '#2A2833'}`, background: good ? '#1E1A2E' : '#131218' }}>
                     <div>
                       <span className="display" style={{ fontSize: 32, color: white }}>{payout.cap(r.reviewer)}</span>
                       <span style={{ fontSize: 24, color: '#F5BE55', marginLeft: 12 }}>{'★'.repeat(r.rating)}</span>
-                      <span style={{ fontSize: 24, color: '#3A4741' }}>{'★'.repeat(5 - r.rating)}</span>
+                      <span style={{ fontSize: 24, color: '#44414D' }}>{'★'.repeat(5 - r.rating)}</span>
                       <div className="mono" style={{ fontSize: 16, color: good ? mint : '#F5BE55', marginTop: 2 }}>{payout.LABELS[r.label]!.x} · {payout.LABELS[r.label]!.short}</div>
                     </div>
-                    <div className="display" style={{ textAlign: 'right', fontSize: 40, color: good ? mint : '#86918B' }}>${r.reward}</div>
+                    <div className="display" style={{ textAlign: 'right', fontSize: 40, color: good ? mint : '#9A97A3' }}>${r.reward}</div>
                   </div>
                 </Rise>
               );
             })}
           </div>
           <Rise delay={1.3}>
-            <div className="mono" style={{ fontSize: 17, marginTop: 14, color: '#A3ADA7' }}>
+            <div className="mono" style={{ fontSize: 17, marginTop: 14, color: '#B3B0BC' }}>
               Paid on chain: <span style={{ color: mint }}>{payout.fees.paidToReviewers} USDC of {payout.fees.collected} USDC in fees</span>, to {payout.rows.filter((r) => Number(r.reward) > 0).length} reviews
             </div>
           </Rise>
@@ -51,9 +51,9 @@ function RewardsSlide() {
             ['Faking it loses money', 'At most 75% of an order’s fee comes back, so farming with your own wallets never pays.'],
           ].map(([h, b], k) => (
             <Rise key={h} delay={0.9 + k * 0.15}>
-              <div style={{ padding: '18px 24px', borderRadius: 18, border: '1px solid #232C28', background: '#101513' }}>
+              <div style={{ padding: '18px 24px', borderRadius: 18, border: '1px solid #2A2833', background: '#131218' }}>
                 <div className="display" style={{ fontSize: 32, color: white }}>{h}</div>
-                <div style={{ fontSize: 21, marginTop: 6, lineHeight: 1.35, color: '#A3ADA7' }}>{b}</div>
+                <div style={{ fontSize: 21, marginTop: 6, lineHeight: 1.35, color: '#B3B0BC' }}>{b}</div>
               </div>
             </Rise>
           ))}
@@ -82,10 +82,10 @@ function PayLaterSlide() {
           <div style={{ display: 'grid', gap: 10 }}>
             {rows.map(([name, line, amount], k) => (
               <Rise key={name} delay={0.6 + k * 0.16}>
-                <div style={{ display: 'flex', alignItems: 'center', padding: '14px 22px', borderRadius: 16, border: `1px solid ${k === 1 ? mint : '#232C28'}`, background: k === 1 ? '#13201A' : '#101513' }}>
+                <div style={{ display: 'flex', alignItems: 'center', padding: '14px 22px', borderRadius: 16, border: `1px solid ${k === 1 ? mint : '#2A2833'}`, background: k === 1 ? '#1E1A2E' : '#131218' }}>
                   <div style={{ flex: 1 }}>
                     <span className="display" style={{ fontSize: 32, color: white }}>{name}</span>
-                    <div className="mono" style={{ fontSize: 16, color: k === 1 ? mint : '#86918B' }}>{line}</div>
+                    <div className="mono" style={{ fontSize: 16, color: k === 1 ? mint : '#9A97A3' }}>{line}</div>
                   </div>
                   <span className="display" style={{ fontSize: 40, color: k === 1 ? mint : white }}>{amount}</span>
                 </div>
@@ -93,7 +93,7 @@ function PayLaterSlide() {
             ))}
           </div>
           <Rise delay={1.3}>
-            <div className="mono" style={{ fontSize: 17, marginTop: 14, color: '#A3ADA7' }}>
+            <div className="mono" style={{ fontSize: 17, marginTop: 14, color: '#B3B0BC' }}>
               A 0.20 USDC purchase on credit. <span style={{ color: mint }}>Credit never skips buyer protection</span>: refund and dispute work as for any order.
             </div>
           </Rise>
@@ -105,9 +105,9 @@ function PayLaterSlide() {
             ['Or default, in public', 'Anyone can mark a late loan. The line freezes at zero for good.'],
           ].map(([h, b], k) => (
             <Rise key={h} delay={0.9 + k * 0.15}>
-              <div style={{ padding: '18px 24px', borderRadius: 18, border: '1px solid #232C28', background: '#101513' }}>
+              <div style={{ padding: '18px 24px', borderRadius: 18, border: '1px solid #2A2833', background: '#131218' }}>
                 <div className="display" style={{ fontSize: 32, color: white }}>{h}</div>
-                <div style={{ fontSize: 21, marginTop: 6, lineHeight: 1.35, color: '#A3ADA7' }}>{b}</div>
+                <div style={{ fontSize: 21, marginTop: 6, lineHeight: 1.35, color: '#B3B0BC' }}>{b}</div>
               </div>
             </Rise>
           ))}
@@ -120,7 +120,7 @@ function PayLaterSlide() {
 
 /** The 402 with its second option. The shape is the merchant server's (apps/agents/src/paylater.ts). */
 function X402Slide() {
-  const grey = '#6B7771';
+  const grey = '#77747F';
   return (
     <Frame pad={84}>
       <Kicker>x402 · a second way to pay, in the same 402</Kicker>
@@ -128,7 +128,7 @@ function X402Slide() {
         The 402 also offers <em style={{ whiteSpace: 'nowrap' }}>tessera-paylater.</em>
       </Big>
       <Rise delay={0.6} style={{ marginTop: 36 }}>
-        <pre className="mono" style={{ fontSize: 22, lineHeight: 1.6, margin: 0, padding: '28px 36px', borderRadius: 22, background: '#101513', border: '1px solid #232C28', color: '#C9D2CC' }}>
+        <pre className="mono" style={{ fontSize: 22, lineHeight: 1.6, margin: 0, padding: '28px 36px', borderRadius: 22, background: '#131218', border: '1px solid #2A2833', color: '#D9D6E0' }}>
 {`HTTP/1.1 402 Payment Required
 "accepts": [
   { "scheme": "exact",            "payTo": "<order>", "amount": "200000" },   `}<span style={{ color: grey }}>{'// any x402 client'}</span>{`
@@ -145,9 +145,9 @@ function X402Slide() {
           ['3 · Then it delivers', 'The pool has paid the vault and the escrow has confirmed it, in one instruction.'],
         ].map(([h, b], k) => (
           <Rise key={h} delay={1.0 + k * 0.15}>
-            <div style={{ padding: '18px 24px', borderRadius: 18, border: `1px solid ${k === 2 ? mint : '#232C28'}`, background: k === 2 ? '#13201A' : '#101513', height: '100%' }}>
+            <div style={{ padding: '18px 24px', borderRadius: 18, border: `1px solid ${k === 2 ? mint : '#2A2833'}`, background: k === 2 ? '#1E1A2E' : '#131218', height: '100%' }}>
               <div className="display" style={{ fontSize: 30, color: white }}>{h}</div>
-              <div style={{ fontSize: 20, marginTop: 6, lineHeight: 1.35, color: '#A3ADA7' }}>{b}</div>
+              <div style={{ fontSize: 20, marginTop: 6, lineHeight: 1.35, color: '#B3B0BC' }}>{b}</div>
             </div>
           </Rise>
         ))}
@@ -175,10 +175,10 @@ export function DevnetSlide({ pad = 96 }: { pad?: number }) {
       <div style={{ marginTop: 40 }}>
         {DEVNET.map(([k, a, note, accent], i) => (
           <Rise key={k} delay={0.4 + i * 0.12}>
-            <div style={{ display: 'grid', gridTemplateColumns: '250px 640px 1fr', alignItems: 'baseline', padding: '14px 0', borderTop: '1px solid #232C28', borderBottom: i === DEVNET.length - 1 ? '1px solid #232C28' : undefined, fontSize: 24 }}>
+            <div style={{ display: 'grid', gridTemplateColumns: '250px 640px 1fr', alignItems: 'baseline', padding: '14px 0', borderTop: '1px solid #2A2833', borderBottom: i === DEVNET.length - 1 ? '1px solid #2A2833' : undefined, fontSize: 24 }}>
               <span style={{ color: white }}>{k}</span>
-              <span className="mono" style={{ fontSize: 20, color: accent ? mint : '#A3ADA7' }}>{a}</span>
-              <span style={{ fontSize: 20, color: '#86918B' }}>{note}</span>
+              <span className="mono" style={{ fontSize: 20, color: accent ? mint : '#B3B0BC' }}>{a}</span>
+              <span style={{ fontSize: 20, color: '#9A97A3' }}>{note}</span>
             </div>
           </Rise>
         ))}
@@ -211,7 +211,7 @@ function LimitsSlide() {
       <div style={{ marginTop: 40, maxWidth: 1300 }}>
         {items.map(([h, b], i) => (
           <Rise key={h} delay={0.4 + i * 0.14}>
-            <div style={{ display: 'grid', gridTemplateColumns: '40px 1fr', padding: '16px 0', borderTop: '1px solid #232C28', borderBottom: i === items.length - 1 ? '1px solid #232C28' : undefined, fontSize: 27, lineHeight: 1.35 }}>
+            <div style={{ display: 'grid', gridTemplateColumns: '40px 1fr', padding: '16px 0', borderTop: '1px solid #2A2833', borderBottom: i === items.length - 1 ? '1px solid #2A2833' : undefined, fontSize: 27, lineHeight: 1.35 }}>
               <span style={{ color: '#F5BE55' }}>○</span>
               <span>
                 <span style={{ color: white }}>{h}</span> {b}
@@ -237,22 +237,22 @@ function TierSlide() {
       <div style={{ display: 'grid', gap: 12, marginTop: 28 }}>
         {[0, 1, 2, 3].map((t) => (
           <Rise key={t} delay={0.4 + t * 0.12}>
-            <div style={{ display: 'grid', gridTemplateColumns: '230px 1fr 270px', alignItems: 'center', gap: 28, padding: '20px 26px', border: `1px solid ${t === 3 ? mint : '#232C28'}`, borderRadius: 18, background: t === 3 ? '#13201A' : '#101513' }}>
+            <div style={{ display: 'grid', gridTemplateColumns: '230px 1fr 270px', alignItems: 'center', gap: 28, padding: '20px 26px', border: `1px solid ${t === 3 ? mint : '#2A2833'}`, borderRadius: 18, background: t === 3 ? '#1E1A2E' : '#131218' }}>
               <span className="mono" style={{ display: 'inline-flex', alignItems: 'center', gap: 14, fontSize: 22, color: t === 3 ? mint : white }}>
                 <span style={{ display: 'inline-flex', gap: 5 }} aria-hidden>
                   {[0, 1, 2, 3].map((i) => (
-                    <span key={i} style={{ width: 11, height: 11, borderRadius: 11, background: i <= t ? TIER_DARK[t] : 'transparent', boxShadow: `inset 0 0 0 1.5px ${i <= t ? TIER_DARK[t] : '#3A4741'}` }} />
+                    <span key={i} style={{ width: 11, height: 11, borderRadius: 11, background: i <= t ? TIER_DARK[t] : 'transparent', boxShadow: `inset 0 0 0 1.5px ${i <= t ? TIER_DARK[t] : '#44414D'}` }} />
                   ))}
                 </span>
                 {tierName(t)}
               </span>
               <div style={{ position: 'relative', height: 22 }}>
-                <div style={{ position: 'absolute', left: 0, right: 0, top: 10, height: 2, background: '#232C28' }} />
+                <div style={{ position: 'absolute', left: 0, right: 0, top: 10, height: 2, background: '#2A2833' }} />
                 <motion.div style={{ position: 'absolute', top: 2, width: 18, height: 18, borderRadius: 18, background: TIER_DARK[t] }} animate={{ left: ['0%', 'calc(100% - 18px)'] }} transition={{ duration: loop[t], ease: t === 3 ? EASE : 'linear', repeat: Infinity, repeatDelay: 0.6 }} />
               </div>
               <div style={{ textAlign: 'right' }}>
                 <span className="display" style={{ fontSize: 44, color: white }}>{duration(P.holdSecs[t]!)}</span>
-                <span className="mono" style={{ fontSize: 14, color: '#86918B' }}> hold</span>
+                <span className="mono" style={{ fontSize: 14, color: '#9A97A3' }}> hold</span>
               </div>
             </div>
           </Rise>
@@ -279,7 +279,7 @@ export const PITCH: Slide[] = [
           <span className="mono" style={{ fontSize: 22, color: mint }}>2.0 · Encode Club Solana Hackathon 2026 · Best Use of x402 on Solana</span>
         </Rise>
         <Rise delay={1.4} style={{ marginTop: 18 }}>
-          <span className="mono" style={{ fontSize: 22, color: '#86918B' }}>Edison Liu · Computer Engineering, ZJU-UIUC Institute</span>
+          <span className="mono" style={{ fontSize: 22, color: '#9A97A3' }}>Edison Liu · Computer Engineering, ZJU-UIUC Institute</span>
         </Rise>
       </Frame>
     ),
@@ -341,7 +341,7 @@ export const PITCH: Slide[] = [
             ['Reputation farming', 'Trade with yourself until you look trusted, then cash in on strangers.'],
           ].map(([t, b], k) => (
             <Rise key={t} delay={0.3 + k * 0.2}>
-              <div style={{ padding: '30px 30px 34px', borderRadius: 22, background: '#101513', border: `1px solid ${k === 2 ? 'rgba(245,190,85,.45)' : '#232C28'}`, height: '100%' }}>
+              <div style={{ padding: '30px 30px 34px', borderRadius: 22, background: '#131218', border: `1px solid ${k === 2 ? 'rgba(245,190,85,.45)' : '#2A2833'}`, height: '100%' }}>
                 <div className="display" style={{ fontSize: 46, color: white, lineHeight: 1.05 }}>{t}</div>
                 <div style={{ fontSize: 26, marginTop: 16, lineHeight: 1.4 }}>{b}</div>
               </div>
@@ -369,13 +369,13 @@ export const PITCH: Slide[] = [
         <Kicker>Nothing new to adopt</Kicker>
         <Big size={88} max="18ch" color={white}>One field changes: <em>where payTo points.</em></Big>
         <Rise delay={0.6} style={{ marginTop: 36 }}>
-          <pre className="mono" style={{ fontSize: 27, lineHeight: 1.7, margin: 0, padding: '34px 40px', borderRadius: 22, background: '#101513', border: '1px solid #232C28', color: '#C9D2CC' }}>
+          <pre className="mono" style={{ fontSize: 27, lineHeight: 1.7, margin: 0, padding: '34px 40px', borderRadius: 22, background: '#131218', border: '1px solid #2A2833', color: '#D9D6E0' }}>
 {`HTTP/1.1 402 Payment Required
 {
   "scheme":  "exact",
   "network": "solana:EtWTRABZ…",     // devnet
   "amount":  "200000",
-  "payTo":   `}<span style={{ color: mint }}>"JE6F5J7i…WdUW"</span>{`     `}<span style={{ color: '#6B7771' }}>{'// an escrow account, not the merchant'}</span>{`
+  "payTo":   `}<span style={{ color: mint }}>"JE6F5J7i…WdUW"</span>{`     `}<span style={{ color: '#77747F' }}>{'// an escrow account, not the merchant'}</span>{`
 }`}
           </pre>
         </Rise>
@@ -426,14 +426,14 @@ export const PITCH: Slide[] = [
     say: "Why me? Every x402 payment already leaves a public record on the chain. My idea is to use that data to lower the risk of being scammed in agentic commerce. Without it, a payment is just a payment, and the data goes to waste. Micropayments were the easy part. Every payment matters. This is Tessera.",
     render: () => (
       <Frame center>
-        <Big size={70} max="20ch" color="#86918B">Micropayments were the easy part.</Big>
+        <Big size={70} max="20ch" color="#9A97A3">Micropayments were the easy part.</Big>
         <Big size={150} delay={0.8} max="12ch" color={white}>Every payment <em style={{ color: mint }}>matters.</em></Big>
         <Rise delay={1.6} style={{ marginTop: 56, display: 'flex', alignItems: 'center', gap: 16 }}>
           <Mark size={40} />
           <span className="mono" style={{ fontSize: 22 }}>agentic-commerce-two-theta.vercel.app</span>
         </Rise>
         <Rise delay={1.9} style={{ marginTop: 22 }}>
-          <span className="mono" style={{ fontSize: 18, color: '#86918B' }}>Live on Solana devnet · github.com/edison9733/x402_bnpl</span>
+          <span className="mono" style={{ fontSize: 18, color: '#9A97A3' }}>Live on Solana devnet · github.com/edison9733/x402_bnpl</span>
         </Rise>
       </Frame>
     ),

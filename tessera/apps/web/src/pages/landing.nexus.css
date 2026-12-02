@@ -1,0 +1,833 @@
+/*
+ * The home page in the Nexus format (nexushk.tech/university, read with rea on 3 Dec 2026).
+ * Same words, same order, same controls: only the look changes. Every rule is scoped under
+ * .nx-landing (the page root), so nothing leaks to the other pages.
+ *
+ * This file is @imported at the top of landing.css, so it loads before that file's rules: every
+ * selector here carries the extra .nx-landing class to win over the rule it restyles, and the
+ * keyframes it adds are named nx-* so they never clash with landing.css's t-* ones.
+ *
+ * The format: Anton headings in capitals, slanted from the baseline and set on a 2px white rule
+ * with a lavender bar; DM Mono labels with wide tracking; Press Start 2P for small indices; slanted
+ * square buttons with a hard offset shadow; square cards on hairline borders; the highlighted card
+ * in solid lavender; a lavender dot grid on the alternate sections.
+ */
+
+/* ---------- type ---------- */
+
+/* The section index ("01 · Why trust"): a small pixel tag in lavender, as Nexus's "/ 01". */
+.nx-landing .t-kicker {
+  gap: 12px;
+  font-family: var(--font-pixel);
+  font-size: 11px;
+  font-weight: 400;
+  line-height: 1.6;
+  letter-spacing: 0.04em;
+  color: var(--nx-acc);
+}
+
+.nx-landing .t-kicker::before {
+  width: 10px;
+  height: 10px;
+  border-radius: 0;
+  transform: skewX(-14deg);
+}
+
+/* The hero's meta line: DM Mono capitals, white, as Nexus's hero-meta. */
+.nx-landing .t-kicker.nx-meta {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  font-weight: 500;
+  letter-spacing: 0.18em;
+  color: var(--nx-white);
+}
+
+.nx-landing .t-kicker.nx-meta::before {
+  background: var(--nx-acc);
+}
+
+.nx-landing .t-display {
+  font-family: var(--font-display);
+  font-weight: 400;
+  letter-spacing: 0.005em;
+  text-transform: uppercase;
+  color: var(--nx-white);
+}
+
+.nx-landing h2.t-display,
+.nx-landing h3.t-display {
+  transform: skewX(-8deg);
+  transform-origin: 0 100%;
+}
+
+/* A section title: huge, slanted, standing on a 2px white rule with a lavender bar under its start.
+   The right padding keeps the slant's lean (the top line moves right) inside the page. */
+.nx-landing .t-h2 {
+  position: relative;
+  margin: 22px 0 0;
+  padding: 0 0.45em 18px 0;
+  border-bottom: 2px solid var(--nx-white);
+  font-size: clamp(40px, 6.4vw, 92px);
+  line-height: 0.88;
+  letter-spacing: 0.005em;
+}
+
+.nx-landing .t-h2::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  bottom: -5px;
+  width: 140px;
+  height: 8px;
+  background: var(--nx-acc);
+  transform: skewX(-30deg);
+}
+
+.nx-landing .t-h3 {
+  font-size: clamp(28px, 3.2vw, 44px);
+  line-height: 0.92;
+  letter-spacing: 0.005em;
+}
+
+.nx-landing .t-lead {
+  margin-top: 28px;
+}
+
+.nx-landing .t-eyeb {
+  font-family: var(--font-mono);
+  font-weight: 500;
+  letter-spacing: 0.18em;
+}
+
+/* Small labels ("Why it is different", "People", "Live on devnet"): pixel tags. */
+.nx-landing .t-lab {
+  font-family: var(--font-pixel);
+  font-size: 9px;
+  font-weight: 400;
+  line-height: 1.7;
+  letter-spacing: 0.04em;
+}
+
+.nx-landing .t-mono {
+  font-family: var(--font-mono);
+}
+
+/* ---------- header and footer links: Nexus's nav ---------- */
+
+.nx-landing .t-nav {
+  gap: 0 2px;
+}
+
+.nx-landing .t-nav a.nx-nav-link {
+  min-height: 44px;
+  padding: 0 0.7rem;
+  font-family: var(--font-mono);
+  font-size: 12px;
+  font-weight: 500;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--nx-white);
+}
+
+.nx-landing .t-nav a.nx-nav-link::before {
+  inset: 8px -2px;
+}
+
+.nx-landing .t-nav a.nx-nav-link:hover {
+  color: var(--nx-ink);
+}
+
+/* ---------- buttons: slanted, square, weight 900, hard offset shadow ---------- */
+
+.nx-landing .t-btn {
+  min-height: 48px;
+  padding: 0 24px;
+  border: 0;
+  font-family: var(--font-sans);
+  font-size: 16px;
+  font-weight: 900;
+  letter-spacing: 0.02em;
+  transform: skewX(-12deg);
+  transition: transform 0.18s var(--nx-pop), box-shadow 0.18s var(--nx-pop), background-color 0.15s, color 0.15s;
+}
+
+.nx-landing .t-btn-primary {
+  background: var(--nx-acc);
+  color: var(--nx-ink);
+  box-shadow: 5px 5px 0 var(--nx-white);
+}
+
+.nx-landing .t-btn-primary:hover {
+  background: var(--nx-acc);
+  color: var(--nx-ink);
+  transform: skewX(-12deg) translate(-3px, -3px);
+  box-shadow: 8px 8px 0 var(--nx-white);
+}
+
+.nx-landing .t-btn-primary:active {
+  transform: skewX(-12deg) translate(4px, 4px);
+  box-shadow: 0 0 0 var(--nx-white);
+}
+
+.nx-landing .t-btn-ghost {
+  background: transparent;
+  color: var(--nx-white);
+  box-shadow: inset 0 0 0 2px var(--nx-white);
+}
+
+.nx-landing .t-btn-ghost:hover {
+  background: var(--nx-white);
+  color: var(--nx-ink);
+  transform: skewX(-12deg) translate(-3px, -3px);
+  box-shadow: inset 0 0 0 2px var(--nx-white), 6px 6px 0 var(--nx-acc);
+}
+
+.nx-landing .t-btn-ghost:active {
+  transform: skewX(-12deg) translate(3px, 3px);
+  box-shadow: inset 0 0 0 2px var(--nx-white);
+}
+
+/* ---------- pills: square tags ---------- */
+
+.nx-landing .t-pill {
+  min-height: 28px;
+  padding: 0 10px;
+  font-family: var(--font-mono);
+  font-size: 12px;
+  letter-spacing: 0.06em;
+}
+
+/* lavender stays the "settled / Tessera" colour, now as a solid tag with ink text */
+.nx-landing .t-pill-mint {
+  background: var(--nx-acc);
+  border-color: var(--nx-acc);
+  color: var(--nx-ink);
+}
+
+.nx-landing .t-pill-amber {
+  border-color: #f5be55;
+}
+
+.nx-landing .t-pill-grey {
+  background: transparent;
+  border-color: var(--nx-line);
+}
+
+/* ---------- surfaces ---------- */
+
+.nx-landing .t-sec {
+  border-top: 1px solid var(--nx-line);
+}
+
+/* the alternate sections take Nexus's lavender dot grid */
+.nx-landing .t-alt {
+  background: var(--nx-ink) radial-gradient(rgba(168, 139, 255, 0.22) 1px, transparent 1.3px) 0 0 / 12px 12px;
+}
+
+.nx-landing .t-card {
+  border: 1px solid var(--nx-line);
+  background: var(--nx-ink2);
+}
+
+/* ---------- hero ---------- */
+
+.nx-landing .nx-hero {
+  overflow: clip;
+}
+
+/* the dot grid, fading out at the top and bottom, as behind Nexus's hero */
+.nx-landing .nx-hero > .t-gridbg {
+  background-image: radial-gradient(rgba(168, 139, 255, 0.38) 1px, transparent 1.3px);
+  background-size: 12px 12px;
+  -webkit-mask-image: linear-gradient(180deg, transparent, #000 40%, transparent);
+  mask-image: linear-gradient(180deg, transparent, #000 40%, transparent);
+}
+
+/* Nexus's slowly turning lavender burst, behind the example tab; decoration only */
+.nx-landing .nx-hero::before {
+  content: "";
+  position: absolute;
+  right: -12vw;
+  top: 30%;
+  width: min(58vw, 760px);
+  aspect-ratio: 1;
+  background: var(--nx-acc);
+  clip-path: polygon(50% 0, 62.2% 20.4%, 85.4% 14.6%, 79.6% 37.8%, 100% 50%, 79.6% 62.2%, 85.4% 85.4%, 62.2% 79.6%, 50% 100%, 37.8% 79.6%, 14.6% 85.4%, 20.4% 62.2%, 0 50%, 20.4% 37.8%, 14.6% 14.6%, 37.8% 20.4%);
+  -webkit-mask-image: radial-gradient(circle closest-side, transparent 0 46%, #000 47%);
+  mask-image: radial-gradient(circle closest-side, transparent 0 46%, #000 47%);
+  opacity: 0.5;
+  pointer-events: none;
+  animation: nx-spin 60s linear infinite;
+}
+
+@keyframes nx-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/*
+ * The hero as one grid: the meta line, the headline across the full width, a white rule, then the
+ * subtitle and buttons beside the example tab. The text column's box steps aside (display: contents)
+ * so its children sit in the grid; the DOM order is unchanged.
+ */
+.nx-landing .nx-hero-in {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-areas: "meta" "title" "rule" "sub" "cta" "card";
+  align-items: start;
+}
+
+.nx-landing .nx-hero-text {
+  display: contents;
+}
+
+.nx-landing .nx-hero-text > .t-kicker {
+  grid-area: meta;
+  justify-self: start;
+}
+
+.nx-landing .nx-hero-title {
+  grid-area: title;
+}
+
+.nx-landing .nx-hero-sub {
+  grid-area: sub;
+}
+
+.nx-landing .nx-hero-cta {
+  grid-area: cta;
+}
+
+.nx-landing .nx-hero-in > .t-mcard {
+  grid-area: card;
+  width: 100%;
+  max-width: 520px;
+  margin: clamp(48px, 7vw, 64px) 0 0;
+}
+
+/* the rule under the headline: 2px white, with the lavender bar at its start */
+.nx-landing .nx-hero-in::before,
+.nx-landing .nx-hero-in::after {
+  content: "";
+  grid-area: rule;
+  height: 8px;
+  margin: clamp(28px, 4vw, 44px) 0 clamp(26px, 3.4vw, 40px);
+}
+
+.nx-landing .nx-hero-in::before {
+  background: linear-gradient(var(--nx-white), var(--nx-white)) 0 50% / 100% 2px no-repeat;
+}
+
+.nx-landing .nx-hero-in::after {
+  justify-self: start;
+  width: 140px;
+  margin-left: 4px;
+  background: var(--nx-acc);
+  transform: skewX(-30deg);
+}
+
+/* The headline: Anton, capitals, slanted; the first line with Nexus's lavender drop, the accented
+   words as a tilted lavender tag with a white offset edge. Sized so its longest line fits a phone. */
+.nx-landing .nx-hero-title {
+  margin: clamp(18px, 2.4vw, 28px) 0 0;
+  font-family: var(--font-display);
+  font-size: clamp(30px, 9.6vw, 120px);
+  font-weight: 400;
+  line-height: 0.86;
+  letter-spacing: 0.005em;
+  text-transform: uppercase;
+  color: var(--nx-white);
+  transform: skewX(-8deg);
+  transform-origin: 0 100%;
+}
+
+.nx-landing .nx-l1 {
+  display: block;
+  text-shadow: 0.04em 0.04em 0 var(--nx-acc);
+}
+
+.nx-landing .nx-tag {
+  display: inline-block;
+  margin-top: 0.16em;
+  padding: 0.06em 0.2em 0;
+  font-size: 0.78em;
+  color: var(--nx-ink);
+  background: var(--nx-acc);
+  transform: rotate(-3deg);
+  transform-origin: 0 100%;
+  box-shadow: 0.07em 0.07em 0 var(--nx-white);
+}
+
+@media (min-width: 900px) {
+  .nx-landing .nx-hero-in {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 460px);
+    grid-template-areas: "meta meta" "title title" "rule rule" "sub card" "cta card";
+    column-gap: clamp(40px, 5vw, 72px);
+  }
+
+  .nx-landing .nx-hero-in > .t-mcard {
+    max-width: none;
+    margin-top: 0;
+  }
+}
+
+@media (max-width: 899px) {
+  .nx-landing .nx-hero::before {
+    top: auto;
+    bottom: -14%;
+    right: -40vw;
+    width: 100vw;
+    opacity: 0.35;
+  }
+}
+
+/* the example tab: a white-framed panel on a lavender offset, lifting as its tab settles */
+.nx-landing .t-mcard {
+  border: 2px solid var(--nx-white);
+  background: var(--nx-ink2);
+  box-shadow: 8px 8px 0 var(--nx-acc);
+  animation-name: nx-flash;
+}
+
+@keyframes nx-flash {
+  0%,
+  43% {
+    border-color: var(--nx-white);
+    transform: none;
+    box-shadow: 8px 8px 0 var(--nx-acc);
+  }
+  46% {
+    border-color: var(--nx-acc);
+    transform: translate(-3px, -3px);
+    box-shadow: 12px 12px 0 var(--nx-acc);
+  }
+  62%,
+  100% {
+    border-color: var(--nx-white);
+    transform: none;
+    box-shadow: 8px 8px 0 var(--nx-acc);
+  }
+}
+
+/* square cells */
+.nx-landing .t-mosaic {
+  gap: 6px;
+}
+
+.nx-landing .t-tile {
+  background: var(--nx-ink3);
+  border-color: rgba(255, 255, 255, 0.08);
+}
+
+/* ---------- demo ---------- */
+
+/* the play button: a slanted lavender square on a white offset, with a square pulse */
+.nx-landing .t-play {
+  transform: skewX(-12deg);
+  box-shadow: 6px 6px 0 var(--nx-white);
+  transition: transform 0.18s var(--nx-pop), box-shadow 0.18s var(--nx-pop);
+}
+
+.nx-landing .t-play:hover {
+  transform: skewX(-12deg) translate(-3px, -3px);
+  box-shadow: 9px 9px 0 var(--nx-white);
+}
+
+.nx-landing .t-play::after {
+  border: 2px solid rgba(196, 181, 253, 0.6);
+}
+
+.nx-landing .t-vlab {
+  border-color: var(--nx-line);
+  letter-spacing: 0.18em;
+}
+
+/* ---------- 01 · why trust ---------- */
+
+.nx-landing .t-end {
+  border: 2px solid var(--nx-white);
+  background: var(--nx-ink);
+  letter-spacing: 0.08em;
+}
+
+/* the packet on the lane: a small lavender diamond, like Nexus's cursor */
+.nx-landing .t-dot {
+  transform: rotate(45deg);
+  box-shadow: none;
+}
+
+.nx-landing .t-step {
+  border: 2px solid var(--nx-line);
+  animation-name: nx-step;
+}
+
+.nx-landing .t-step-pay {
+  animation-name: nx-steppay;
+}
+
+@keyframes nx-step {
+  0% {
+    border-color: rgba(255, 255, 255, 0.14);
+    background-color: rgba(196, 181, 253, 0);
+    transform: none;
+    box-shadow: 0 0 0 rgba(196, 181, 253, 0);
+  }
+  2%,
+  23% {
+    border-color: #c4b5fd;
+    background-color: rgba(196, 181, 253, 0.06);
+    transform: translate(-2px, -2px);
+    box-shadow: 5px 5px 0 #c4b5fd;
+  }
+  25%,
+  100% {
+    border-color: rgba(255, 255, 255, 0.14);
+    background-color: rgba(196, 181, 253, 0);
+    transform: none;
+    box-shadow: 0 0 0 rgba(196, 181, 253, 0);
+  }
+}
+
+@keyframes nx-steppay {
+  0% {
+    border-color: rgba(255, 255, 255, 0.14);
+    background-color: rgba(245, 190, 85, 0);
+    transform: none;
+    box-shadow: 0 0 0 rgba(245, 190, 85, 0);
+  }
+  2%,
+  23% {
+    border-color: #f5be55;
+    background-color: rgba(245, 190, 85, 0.07);
+    transform: translate(-2px, -2px);
+    box-shadow: 5px 5px 0 #f5be55;
+  }
+  25%,
+  100% {
+    border-color: rgba(255, 255, 255, 0.14);
+    background-color: rgba(245, 190, 85, 0);
+    transform: none;
+    box-shadow: 0 0 0 rgba(245, 190, 85, 0);
+  }
+}
+
+/* the score meter: a square bar, a square white thumb on a lavender offset */
+.nx-landing .t-meter {
+  background: var(--nx-ink3);
+  border-color: var(--nx-line);
+}
+
+.nx-landing .t-fill::after {
+  border-color: var(--nx-ink);
+  box-shadow: 3px 3px 0 var(--nx-acc);
+}
+
+/* the hold rows: pixel tier names over plain values, as Nexus's definition rows */
+.nx-landing .t-hold {
+  border-top-color: var(--nx-line);
+}
+
+.nx-landing .t-hn {
+  font-family: var(--font-pixel);
+  font-size: 10px;
+  font-weight: 400;
+  line-height: 1.6;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.nx-landing .t-hg {
+  margin-top: 6px;
+  font-family: var(--font-sans);
+  letter-spacing: 0;
+  text-transform: none;
+}
+
+.nx-landing .t-ht {
+  background: var(--nx-ink3);
+}
+
+.nx-landing .t-hz {
+  transform: rotate(45deg);
+}
+
+/* "A score anyone can recompute": a lavender-framed panel on a white offset */
+.nx-landing .t-feat {
+  border: 2px solid var(--nx-acc);
+  background: var(--nx-ink2);
+  box-shadow: 6px 6px 0 var(--nx-white);
+}
+
+/* the formula's boxes light up as solid lavender tags */
+.nx-landing .t-eqb {
+  border-color: var(--nx-line);
+  background: var(--nx-ink);
+  animation-name: nx-eqb;
+}
+
+.nx-landing .t-e7 {
+  animation-name: nx-eqs;
+}
+
+@keyframes nx-eqb {
+  0% {
+    border-color: rgba(255, 255, 255, 0.14);
+    background-color: #0a0a0c;
+    color: #ffffff;
+    box-shadow: 0 0 0 rgba(255, 255, 255, 0);
+  }
+  2%,
+  10% {
+    border-color: #c4b5fd;
+    background-color: #c4b5fd;
+    color: #0a0a0c;
+    box-shadow: 3px 3px 0 #ffffff;
+  }
+  12%,
+  100% {
+    border-color: rgba(255, 255, 255, 0.14);
+    background-color: #0a0a0c;
+    color: #ffffff;
+    box-shadow: 0 0 0 rgba(255, 255, 255, 0);
+  }
+}
+
+@keyframes nx-eqs {
+  0% {
+    border-color: rgba(255, 255, 255, 0.14);
+    background-color: #0a0a0c;
+    color: #ffffff;
+    box-shadow: 0 0 0 rgba(255, 255, 255, 0);
+  }
+  2%,
+  44% {
+    border-color: #c4b5fd;
+    background-color: #c4b5fd;
+    color: #0a0a0c;
+    box-shadow: 3px 3px 0 #ffffff;
+  }
+  46%,
+  100% {
+    border-color: rgba(255, 255, 255, 0.14);
+    background-color: #0a0a0c;
+    color: #ffffff;
+    box-shadow: 0 0 0 rgba(255, 255, 255, 0);
+  }
+}
+
+/* the four facts as Nexus's rows: a rule, a pixel label, the plain text */
+.nx-landing .t-facts {
+  gap: 28px 24px;
+}
+
+.nx-landing .t-fact {
+  padding: 14px 0 0;
+  border: 0;
+  border-top: 2px solid var(--nx-white);
+}
+
+.nx-landing .t-fact-t {
+  font-family: var(--font-pixel);
+  font-size: 9px;
+  font-weight: 400;
+  line-height: 1.8;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--nx-lav);
+}
+
+.nx-landing .t-fact-p {
+  margin-top: 12px;
+}
+
+/* ---------- terminals ---------- */
+
+.nx-landing .t-term {
+  border-color: var(--nx-line);
+}
+
+/* a terminal that stands on its own gets the white frame and lavender offset */
+.nx-landing figure.t-term {
+  border: 2px solid var(--nx-white);
+  box-shadow: 8px 8px 0 var(--nx-acc);
+}
+
+.nx-landing .t-term-bar {
+  background: var(--nx-ink2);
+  border-bottom-color: var(--nx-line);
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+.nx-landing .t-term-dots span:first-child {
+  background: var(--nx-acc);
+}
+
+/* ---------- 03 · pay later ---------- */
+
+.nx-landing .t-node {
+  border: 2px solid var(--nx-line);
+  background: var(--nx-ink2);
+  animation-name: nx-node;
+}
+
+@keyframes nx-node {
+  0% {
+    border-color: rgba(255, 255, 255, 0.14);
+    background-color: #131218;
+    transform: none;
+    box-shadow: 0 0 0 rgba(196, 181, 253, 0);
+  }
+  1.5%,
+  32% {
+    border-color: #c4b5fd;
+    background-color: #1d1b24;
+    transform: translate(-2px, -2px);
+    box-shadow: 5px 5px 0 #c4b5fd;
+  }
+  34%,
+  100% {
+    border-color: rgba(255, 255, 255, 0.14);
+    background-color: #131218;
+    transform: none;
+    box-shadow: 0 0 0 rgba(196, 181, 253, 0);
+  }
+}
+
+.nx-landing .t-cmp-row {
+  border-top-color: var(--nx-line);
+}
+
+.nx-landing .t-pri {
+  border: 1px solid var(--nx-line);
+  background: var(--nx-ink3);
+}
+
+.nx-landing .t-cmp-a,
+.nx-landing .t-cmp-b {
+  font-weight: 900;
+}
+
+.nx-landing .t-cmp-ok {
+  background: var(--nx-acc);
+  color: var(--nx-ink);
+}
+
+/* ---------- 04 · settle once ---------- */
+
+/* the orders switch: Nexus's slanted tabs */
+.nx-landing .t-seg {
+  gap: 12px;
+  padding: 0 6px 6px 0;
+  border: 0;
+  background: transparent;
+}
+
+.nx-landing .t-seg button {
+  padding: 0 22px;
+  font-family: var(--font-sans);
+  font-size: 15px;
+  font-weight: 900;
+  color: var(--nx-white);
+  transform: skewX(-12deg);
+  box-shadow: inset 0 0 0 2px var(--nx-white);
+  transition: transform 0.2s var(--nx-pop), background-color 0.12s, color 0.12s, box-shadow 0.12s;
+}
+
+.nx-landing .t-seg button:hover {
+  color: var(--nx-white);
+  transform: skewX(-12deg) translateY(-3px);
+}
+
+.nx-landing .t-seg button[aria-pressed="true"] {
+  background: var(--nx-acc);
+  color: var(--nx-ink);
+  box-shadow: 5px 5px 0 var(--nx-white);
+}
+
+.nx-landing .t-mq-row {
+  border-color: var(--nx-line);
+  background: var(--nx-ink);
+}
+
+/* The highlighted card (Tessera Pay Later): solid lavender, ink text, white offset, as Nexus's
+   highlighted tier. Its tag and its terminal turn to ink so they stay readable on lavender. */
+.nx-landing .nx-hl .t-pill-mint {
+  background: var(--nx-ink);
+  border-color: var(--nx-ink);
+  color: var(--nx-acc);
+}
+
+.nx-landing .nx-hl .t-term {
+  border: 2px solid var(--nx-ink);
+}
+
+/* ---------- new · fact-checked ---------- */
+
+/* square cards with a lavender band on top */
+.nx-landing .t-fc-cols > .t-card {
+  border: 2px solid var(--nx-line);
+  border-top: 6px solid var(--nx-acc);
+}
+
+.nx-landing .nx-fc-h {
+  font-family: var(--font-display);
+  font-size: clamp(28px, 3vw, 40px);
+  font-weight: 400;
+  line-height: 0.95;
+  letter-spacing: 0.005em;
+  transform: skewX(-8deg);
+  transform-origin: 0 100%;
+}
+
+/* each check: a pixel index, a bold title; the whole line turns solid lavender on hover */
+.nx-landing .t-fc-line {
+  grid-template-columns: 28px minmax(0, 1fr) 16px;
+  margin: 0 -14px;
+  padding: 16px 14px;
+  border-top-color: var(--nx-line);
+  transition: background-color 0.12s, color 0.12s;
+}
+
+.nx-landing .t-fc-n {
+  padding-top: 5px;
+  font-family: var(--font-pixel);
+  font-size: 10px;
+  color: var(--nx-acc);
+}
+
+.nx-landing .t-fc-t {
+  font-size: 18px;
+  font-weight: 900;
+}
+
+.nx-landing .t-fc-arrow {
+  color: var(--nx-acc);
+}
+
+.nx-landing .t-fc-line:hover,
+.nx-landing .t-fc-line:focus-visible {
+  background: var(--nx-acc);
+}
+
+.nx-landing .t-fc-line:hover .t-fc-t,
+.nx-landing .t-fc-line:hover .t-fc-b,
+.nx-landing .t-fc-line:hover .t-fc-n,
+.nx-landing .t-fc-line:hover .t-fc-arrow,
+.nx-landing .t-fc-line:focus-visible .t-fc-t,
+.nx-landing .t-fc-line:focus-visible .t-fc-b,
+.nx-landing .t-fc-line:focus-visible .t-fc-n,
+.nx-landing .t-fc-line:focus-visible .t-fc-arrow {
+  color: var(--nx-ink);
+}
+
+/* ---------- close ---------- */
+
+.nx-landing .nx-close {
+  background: var(--nx-ink) radial-gradient(rgba(168, 139, 255, 0.22) 1px, transparent 1.3px) 0 0 / 12px 12px;
+}
+
+.nx-landing .t-tw {
+  background: var(--nx-ink3);
+}

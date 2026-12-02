@@ -33,6 +33,7 @@ import { DEMO_VIDEO } from '../lib/media';
 import { duration, explorerAddress, explorerTx, short, tierName, usd } from '../lib/format';
 import { usePayLater } from '../lib/paylater';
 import { refresh, useChain, useProfiles } from '../lib/store';
+import './commerce.nexus.css';
 
 /** The merchants on this machine (npm run agents), or none configured: nothing to wait for. */
 const LOCAL_AGENTS = /^https?:\/\/(127\.0\.0\.1|localhost|\[::1\])(:|\/|$)/.test(AGENTS_URL);
@@ -127,8 +128,8 @@ export function useBalances(owner?: Address, mint: Address = USDC_DEVNET) {
 function Deliverable({ value }: { value: unknown }) {
   const svg = typeof value === 'object' && value !== null && typeof (value as { svg?: unknown }).svg === 'string' ? (value as { svg: string }).svg : null;
   return (
-    <div className="rounded-2xl p-4" style={{ background: '#101513', color: '#E8EDE9', border: '1px solid #232C28' }}>
-      {svg && <img alt="Generated identicon" width={96} height={96} style={{ borderRadius: 12, background: '#0B0E0D', marginBottom: 12 }} src={`data:image/svg+xml;utf8,${encodeURIComponent(svg)}`} />}
+    <div className="cm-pre p-4" style={{ background: '#131218', color: '#FFFFFF', border: '1px solid rgba(255,255,255,0.14)' }}>
+      {svg && <img alt="Generated identicon" width={96} height={96} style={{ borderRadius: 12, background: '#0A0A0C', marginBottom: 12 }} src={`data:image/svg+xml;utf8,${encodeURIComponent(svg)}`} />}
       <pre className="mono overflow-x-auto text-[0.76rem] leading-relaxed" style={{ margin: 0, whiteSpace: 'pre-wrap', wordBreak: 'break-word' }}>
         {JSON.stringify(svg ? { ...(value as object), svg: '<svg …>' } : value, null, 2)}
       </pre>
@@ -306,7 +307,7 @@ function Checkout({ item, payer, onClose, onBalance }: { item: Item; payer: NonN
   const icon = { todo: '○', doing: '◌', done: '✓', failed: '✕' };
 
   return (
-    <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} style={{ position: 'fixed', inset: 0, zIndex: 80, background: 'rgba(0,0,0,0.5)', backdropFilter: 'blur(6px)', display: 'grid', placeItems: 'center', padding: 16 }} onClick={onClose}>
+    <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} className="cm-backdrop" style={{ position: 'fixed', inset: 0, zIndex: 80, backgroundColor: 'rgba(10,10,12,0.72)', backdropFilter: 'blur(6px)', display: 'grid', placeItems: 'center', padding: 16 }} onClick={onClose}>
       <motion.div
         role="dialog"
         aria-label={`Buy ${item.name}`}
@@ -315,23 +316,23 @@ function Checkout({ item, payer, onClose, onBalance }: { item: Item; payer: NonN
         exit={{ y: 20, opacity: 0 }}
         transition={{ duration: 0.5, ease: EASE }}
         onClick={(e) => e.stopPropagation()}
-        className="w-full overflow-auto p-7"
-        style={{ maxWidth: 640, maxHeight: '92dvh', borderRadius: 26, background: '#0B0E0D', border: '1px solid #232C28', boxShadow: '0 50px 120px -40px rgba(0,0,0,0.5)' }}
+        className="cm-dialog w-full overflow-auto p-7"
+        style={{ maxWidth: 640, maxHeight: '92dvh', borderRadius: 0, background: '#0A0A0C', border: '2px solid #FFFFFF', boxShadow: '10px 10px 0 #C4B5FD' }}
       >
-        <div className="flex items-start justify-between gap-4">
+        <div className="cm-panelhead flex items-start justify-between gap-4">
           <div>
-            <div className="eyebrow" style={{ color: '#86918B' }}>{item.merchant} · {usd(BigInt(item.price))} USDC</div>
-            <h2 className="display mt-1 text-[2.3rem]">{item.name}</h2>
+            <div className="cm-kicker eyebrow" style={{ color: '#C4B5FD' }}>{item.merchant} · {usd(BigInt(item.price))} USDC</div>
+            <h2 className="display mt-2 text-[clamp(2.3rem,6vw,3.1rem)]">{item.name}</h2>
           </div>
           <button onClick={onClose} className="btn btn-ghost" aria-label="Close">Close</button>
         </div>
 
         {steps.length === 0 && (
           <div className="mt-5 grid gap-4">
-            <p className="text-[0.98rem] leading-relaxed" style={{ color: '#A3ADA7' }}>{item.description}</p>
+            <p className="text-[0.98rem] leading-relaxed" style={{ color: '#B3B0BC' }}>{item.description}</p>
             {Object.keys(input).map((k) => (
               <label key={k} className="block">
-                <span className="eyebrow" style={{ color: '#86918B' }}>{k}</span>
+                <span className="eyebrow" style={{ color: '#9A97A3' }}>{k}</span>
                 {k === 'text' ? (
                   <textarea className="field mt-1.5" rows={4} value={input[k]} onChange={(e) => setInput({ ...input, [k]: e.target.value })} />
                 ) : (
@@ -340,28 +341,28 @@ function Checkout({ item, payer, onClose, onBalance }: { item: Item; payer: NonN
               </label>
             ))}
             <label className="flex items-center gap-3 text-[0.92rem]">
-              <input type="checkbox" checked={extraHold} onChange={(e) => setExtraHold(e.target.checked)} style={{ accentColor: '#5EE6AB', width: 16, height: 16 }} />
+              <input type="checkbox" checked={extraHold} onChange={(e) => setExtraHold(e.target.checked)} style={{ accentColor: '#C4B5FD', width: 16, height: 16 }} />
               Ask for at least a 60-second hold, whatever the tiers say
             </label>
             <button className="btn btn-ink justify-center py-3.5" onClick={buy} disabled={busy}>
               Pay {usd(BigInt(item.price))} into escrow
             </button>
-            <p className="mono text-[0.7rem]" style={{ color: '#86918B' }}>
+            <p className="mono text-[0.7rem]" style={{ color: '#9A97A3' }}>
               Paying as the built-in devnet test wallet <Addr a={payer.address} />. Devnet test funds only.
             </p>
           </div>
         )}
 
         {steps.length > 0 && (
-          <ol className="mt-6 grid gap-3" style={{ listStyle: 'none', padding: 0, margin: 0 }}>
+          <ol className="cm-steps mt-6 grid gap-5" style={{ listStyle: 'none', padding: 0, margin: 0 }}>
             {steps.map((s, i) => (
-              <motion.li key={s.label} initial={{ opacity: 0, x: -10 }} animate={{ opacity: s.state === 'todo' ? 0.4 : 1, x: 0 }} transition={{ duration: 0.4, ease: EASE, delay: i * 0.05 }} className="grid gap-3" style={{ gridTemplateColumns: '1.6rem 1fr' }}>
-                <span className="mono grid h-6 w-6 place-items-center rounded-full text-[0.74rem]" style={{ background: s.state === 'done' ? '#5EE6AB' : s.state === 'failed' ? '#d03b3b' : '#1A211E', color: s.state === 'done' ? '#03140C' : s.state === 'failed' ? '#fff' : '#A3ADA7' }}>
+              <motion.li key={s.label} initial={{ opacity: 0, x: -10 }} animate={{ opacity: s.state === 'todo' ? 0.4 : 1, x: 0 }} transition={{ duration: 0.4, ease: EASE, delay: i * 0.05 }} className={`cm-step is-${s.state} grid gap-3`} style={{ gridTemplateColumns: '1.75rem 1fr' }}>
+                <span className="cm-step-icon mono grid h-7 w-7 place-items-center text-[0.74rem]">
                   {s.state === 'doing' ? <motion.span animate={{ rotate: 360 }} transition={{ duration: 1.2, repeat: Infinity, ease: 'linear' }} style={{ display: 'inline-block' }}>{icon.doing}</motion.span> : icon[s.state]}
                 </span>
-                <span>
-                  <span className="text-[0.98rem] font-medium">{s.label}</span>
-                  {s.detail && <span className="mt-0.5 block text-[0.84rem] leading-relaxed" style={{ color: '#A3ADA7' }}>{s.detail}</span>}
+                <span className="pt-0.5">
+                  <span className="cm-step-label text-[0.98rem]">{s.label}</span>
+                  {s.detail && <span className="cm-step-detail mt-0.5 block text-[0.84rem] leading-relaxed">{s.detail}</span>}
                 </span>
               </motion.li>
             ))}
@@ -382,32 +383,32 @@ function Checkout({ item, payer, onClose, onBalance }: { item: Item; payer: NonN
         )}
 
         {order && order.state === OrderState.Delivered && (
-          <div className="mt-5 rounded-2xl p-5" style={{ background: '#101513' }}>
+          <div className="cm-escrow mt-5 p-5" style={{ background: '#131218' }}>
             <div className="flex flex-wrap items-center justify-between gap-4">
               <div>
-                <div className="eyebrow" style={{ color: '#86918B' }}>In escrow</div>
-                <div className="display text-[2.4rem] leading-none">{left > 0 ? `${Math.ceil(left)} s` : 'hold over'}</div>
-                <div className="mt-1 text-[0.84rem]" style={{ color: '#A3ADA7' }}>{left > 0 ? 'The merchant cannot take the money yet. You can dispute until the hold ends.' : 'Anyone can release it now, and the merchant server will within a few seconds.'}</div>
+                <div className="eyebrow" style={{ color: '#9A97A3' }}>In escrow</div>
+                <div className="cm-stat display mt-2 text-[clamp(2.6rem,7vw,3.6rem)] leading-none">{left > 0 ? `${Math.ceil(left)} s` : 'hold over'}</div>
+                <div className="mt-1 text-[0.84rem]" style={{ color: '#B3B0BC' }}>{left > 0 ? 'The merchant cannot take the money yet. You can dispute until the hold ends.' : 'Anyone can release it now, and the merchant server will within a few seconds.'}</div>
               </div>
               <div className="flex gap-2">
                 <button className="btn btn-ink" disabled={busy} onClick={() => act('release')}>Release now</button>
                 <button className="btn btn-ghost" disabled={busy || left <= 0} onClick={() => act('dispute')}>Dispute</button>
               </div>
             </div>
-            <div className="mt-4" style={{ height: 4, borderRadius: 4, background: '#232C28', overflow: 'hidden' }}>
-              <div style={{ height: '100%', background: '#5EE6AB', width: `${order.releaseAt > order.deliveredAt ? (1 - left / Number(order.releaseAt - order.deliveredAt)) * 100 : 100}%`, transition: 'width 0.5s linear' }} />
+            <div className="mt-4" style={{ height: 8, borderRadius: 0, background: '#1D1B24', overflow: 'hidden' }}>
+              <div style={{ height: '100%', background: '#C4B5FD', width: `${order.releaseAt > order.deliveredAt ? (1 - left / Number(order.releaseAt - order.deliveredAt)) * 100 : 100}%`, transition: 'width 0.5s linear' }} />
             </div>
           </div>
         )}
         {order && order.state === OrderState.Disputed && (
-          <div className="mt-5 rounded-2xl p-5 text-[0.95rem]" style={{ background: '#2A1512', border: '1px solid #5A2A24', color: '#F0A08F' }}>
+          <div className="cm-notice mt-5 p-5 text-[0.95rem]" style={{ background: '#2A1512', border: '2px solid #5A2A24', color: '#F0A08F' }}>
             Disputed. The money stays in escrow until the arbiter rules. The demo arbiter checks the delivery against the hash on-chain and usually answers within a minute.
           </div>
         )}
 
         {settled && order && (
-          <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} className="mt-5 rounded-2xl p-5" style={{ background: '#12241C', border: '1px solid #2A4A3A' }}>
-            <div className="text-[1rem] font-medium">
+          <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} className="cm-settled mt-5 p-5" style={{ background: '#131218' }}>
+            <div className="cm-tag text-[1rem]">
               {order.state === OrderState.Released
                 ? order.instant
                   ? 'Settled instantly.'
@@ -418,14 +419,14 @@ function Checkout({ item, payer, onClose, onBalance }: { item: Item; payer: NonN
                   ? 'Refunded to you in full.'
                   : 'Dispute resolved.'}
             </div>
-            <div className="mono mt-1 text-[0.78rem]" style={{ color: '#A3ADA7' }}>
+            <div className="mono mt-3 text-[0.78rem]" style={{ color: '#B3B0BC' }}>
               merchant received {usd(order.paidMerchant, 4)} · protocol fee {usd(order.paidFee, 4)} · returned to you {usd(order.refunded, 4)}
             </div>
             {!reviewed && !order.buyerReviewed ? (
               <div className="mt-4 grid gap-3">
                 <div className="flex items-center gap-1" role="radiogroup" aria-label="Rating">
                   {[1, 2, 3, 4, 5].map((n) => (
-                    <button key={n} role="radio" aria-checked={rating === n} onClick={() => setRating(n)} style={{ fontSize: 26, lineHeight: 1, cursor: 'pointer', color: n <= rating ? '#E8EDE9' : '#3A4741' }} aria-label={`${n} stars`}>★</button>
+                    <button key={n} role="radio" aria-checked={rating === n} onClick={() => setRating(n)} style={{ fontSize: 26, lineHeight: 1, cursor: 'pointer', color: n <= rating ? '#C4B5FD' : '#44414D' }} aria-label={`${n} stars`}>★</button>
                   ))}
                 </div>
                 <textarea className="field" rows={2} maxLength={200} placeholder="Say what happened (stored on-chain, up to 200 bytes)" value={text} onChange={(e) => setText(clip200(e.target.value))} />
@@ -435,14 +436,14 @@ function Checkout({ item, payer, onClose, onBalance }: { item: Item; payer: NonN
               <div className="mt-3 text-[0.9rem]">Your review is on-chain. <a className="link" href={`#/agents/${order.merchant}`}>See it on the merchant's credit file →</a></div>
             )}
             {terms && (
-              <div className="mt-2 text-[0.84rem]" style={{ color: '#A3ADA7' }}>
+              <div className="mt-2 text-[0.84rem]" style={{ color: '#B3B0BC' }}>
                 <a className="link" href={`#/review/${terms.order}`}>Merchant? Review the buyer with the on-chain receipt →</a>
               </div>
             )}
           </motion.div>
         )}
 
-        {error && <div className="mono mt-4 rounded-xl p-3 text-[0.78rem]" style={{ background: '#2A1512', color: '#F0A08F', wordBreak: 'break-word' }}>{error}</div>}
+        {error && <div className="cm-error mono mt-4 p-3 text-[0.78rem]" style={{ background: '#2A1512', color: '#F0A08F', wordBreak: 'break-word' }}>{error}</div>}
         {error && paid && deliverable === undefined && !busy && (!order || order.state === OrderState.Funded) && (
           <button type="button" className="btn btn-ghost mt-3" onClick={() => void retry()}>Retry delivery</button>
         )}
@@ -520,33 +521,33 @@ export function Market() {
   };
 
   return (
-    <div>
+    <div className="nx-commerce nx-market">
       <Nav />
       <main className="wrap pb-24 pt-12">
         <Reveal>
-          <div className="eyebrow" style={{ color: '#86918B' }}>Market · devnet</div>
-          <h1 className="display mt-3 text-[clamp(2.6rem,6vw,5rem)]">
+          <div className="cm-kicker eyebrow" style={{ color: '#C4B5FD' }}>Market · devnet</div>
+          <h1 className="cm-title display text-[clamp(2.9rem,7.4vw,6.4rem)]">
             Buy from an agent. <em>Watch the escrow work.</em>
           </h1>
-          <p className="mt-5 max-w-[44rem] text-[1.05rem] leading-relaxed" style={{ color: '#A3ADA7' }}>
+          <p className="mt-7 max-w-[44rem] text-[1.05rem] leading-relaxed" style={{ color: '#B3B0BC' }}>
             These are the same merchant agents the buyer agents trade with over A2A and x402. Here you pay from a wallet instead: your browser checks the escrow on-chain, pays into it, checks what comes back against the hash the merchant committed, and then you rate the merchant.
           </p>
         </Reveal>
 
         <Reveal delay={0.1}>
-          <div className="card mt-8 flex flex-wrap items-center justify-between gap-4 p-5">
+          <div className="cm-frame card mt-10 flex flex-wrap items-center justify-between gap-4 p-5">
             <div>
-              <div className="eyebrow" style={{ color: '#86918B' }}>Paying with the built-in devnet test wallet</div>
+              <div className="eyebrow" style={{ color: '#9A97A3' }}>Paying with the built-in devnet test wallet</div>
               <div className="mt-1.5 flex flex-wrap items-center gap-x-4 gap-y-1">
                 {payer ? <Addr a={payer.address} n={6} className="text-[0.95rem]" /> : <span className="mono">…</span>}
                 <span className="mono text-[0.84rem]">{balances ? `${usd(balances.usdc)} USDC · ${(Number(balances.sol) / 1e9).toFixed(3)} SOL` : 'reading balances…'}</span>
                 {me && <TierBadge tier={me.eval.tier} />}
-                {me && <span className="mono text-[0.78rem]" style={{ color: '#86918B' }}>score {me.eval.score}</span>}
+                {me && <span className="mono text-[0.78rem]" style={{ color: '#9A97A3' }}>score {me.eval.score}</span>}
               </div>
-              <div className="mt-1.5 text-[0.8rem]" style={{ color: '#86918B' }}>A throwaway key kept in this browser, for trying the flow. Agents sign with their own keys through the API, CLI or SDK.</div>
+              <div className="mt-1.5 text-[0.8rem]" style={{ color: '#9A97A3' }}>A throwaway key kept in this browser, for trying the flow. Agents sign with their own keys through the API, CLI or SDK.</div>
             </div>
             <div className="flex flex-wrap items-center gap-3">
-              {faucet && <span className="mono text-[0.76rem]" style={{ color: '#A3ADA7' }}>{faucet}</span>}
+              {faucet && <span className="mono text-[0.76rem]" style={{ color: '#B3B0BC' }}>{faucet}</span>}
               <button className="btn btn-ghost" onClick={drip} disabled={!payer || !catalog}>Get test funds</button>
             </div>
           </div>
@@ -554,8 +555,8 @@ export function Market() {
 
         {waking && !catalog && (
           <div className="card mt-6 p-7" role="status" aria-live="polite">
-            <div className="text-[1.05rem] font-medium">Waking the demo merchants…</div>
-            <p className="mt-2 text-[0.95rem]" style={{ color: '#A3ADA7' }}>
+            <div className="text-[1.05rem] font-black">Waking the demo merchants…</div>
+            <p className="mt-2 text-[0.95rem]" style={{ color: '#B3B0BC' }}>
               They run on a free server that sleeps when nobody has used it for a while, so the first visit can take up to a minute. The rest of the site reads the chain directly and works already.
             </p>
           </div>
@@ -563,8 +564,8 @@ export function Market() {
 
         {down && (
           <div className="card mt-6 p-7">
-            <div className="text-[1.05rem] font-medium">The demo merchants are not answering right now.</div>
-            <p className="mt-2 text-[0.95rem]" style={{ color: '#A3ADA7' }}>
+            <div className="text-[1.05rem] font-black">The demo merchants are not answering right now.</div>
+            <p className="mt-2 text-[0.95rem]" style={{ color: '#B3B0BC' }}>
               The rest of the site reads the chain directly and works without them.{' '}
               {LOCAL_AGENTS
                 ? 'The merchant agents hold keys, so they run from the repository: start them with the command below.'
@@ -578,7 +579,7 @@ export function Market() {
               .
             </p>
             {LOCAL_AGENTS ? (
-              <pre className="mono mt-3 rounded-xl p-4 text-[0.84rem]" style={{ background: '#101513', color: '#E8EDE9', border: '1px solid #232C28' }}>npm run agents</pre>
+              <pre className="cm-pre mono mt-3 p-4 text-[0.84rem]" style={{ background: '#0A0A0C', color: '#FFFFFF', border: '1px solid rgba(255,255,255,0.14)' }}>npm run agents</pre>
             ) : (
               !NO_AGENTS && (
                 <button type="button" className="btn btn-ghost mt-4" onClick={() => setAttempt((a) => a + 1)}>
@@ -589,36 +590,36 @@ export function Market() {
           </div>
         )}
 
-        <div className="mt-6 grid gap-4 md:grid-cols-2">
+        <div className="mt-8 grid gap-6 md:grid-cols-2">
           {(catalog ?? []).map((it, i) => {
             const m = byWallet.get(it.merchantWallet);
             const hold = holdWith(it.merchantWallet);
             const onCredit = pl.status === 'live' && pl.pool !== null && m !== undefined && m.eval.tier >= pl.pool.params.minMerchantTier && BigInt(it.price) >= pl.pool.params.minLoan;
             return (
               <Reveal key={`${it.merchant}/${it.sku}`} delay={i * 0.06}>
-                <motion.div whileHover={{ y: -5 }} transition={{ duration: 0.35, ease: EASE }} className="card flex h-full flex-col p-6">
-                  <div className="flex items-center justify-between gap-3">
-                    <a href={`#/agents/${it.merchantWallet}`} className="link text-[0.9rem] font-medium">{it.title.split(':')[0]}</a>
-                    {m && <span className="flex items-center gap-3"><TierBadge tier={m.eval.tier} /><span className="mono text-[0.78rem]" style={{ color: '#86918B' }}>{m.eval.score}</span></span>}
+                <motion.div whileHover={{ y: -5 }} transition={{ duration: 0.35, ease: EASE }} className="cm-item card flex h-full flex-col p-6">
+                  <div className="cm-itemtop flex items-center justify-between gap-3">
+                    <a href={`#/agents/${it.merchantWallet}`} className="cm-merchant link">{it.title.split(':')[0]}</a>
+                    {m && <span className="flex items-center gap-3"><TierBadge tier={m.eval.tier} /><span className="mono text-[0.78rem]" style={{ color: '#9A97A3' }}>{m.eval.score}</span></span>}
                   </div>
-                  <div className="display mt-4 text-[2rem] leading-tight">{it.name}</div>
-                  <p className="mt-2 text-[0.95rem] leading-relaxed" style={{ color: '#A3ADA7' }}>{it.description}</p>
-                  <a href={`#${factCheckPath({ as: 'buyer', check: 'party', wallet: it.merchantWallet })}`} className="link mt-1 inline-flex min-h-11 items-center self-start text-[0.86rem]" style={{ color: '#A3ADA7' }}>
+                  <div className="cm-name display mt-5 text-[clamp(2.1rem,3.6vw,2.75rem)]">{it.name}</div>
+                  <p className="mt-3 text-[0.95rem] leading-relaxed" style={{ color: '#B3B0BC' }}>{it.description}</p>
+                  <a href={`#${factCheckPath({ as: 'buyer', check: 'party', wallet: it.merchantWallet })}`} className="cm-seller link mt-1 inline-flex min-h-11 items-center self-start" style={{ color: '#B3B0BC' }}>
                     Check this seller
                   </a>
-                  <div className="mt-auto flex items-end justify-between gap-4 pt-6">
+                  <div className="cm-buyrow mt-auto flex items-end justify-between gap-4 pt-6">
                     <div>
-                      <div className="display text-[2rem] leading-none">{usd(BigInt(it.price))}</div>
-                      <div className="mono mt-1.5 text-[0.72rem]" style={{ color: '#86918B' }}>
+                      <div className="cm-price display leading-none">{usd(BigInt(it.price))}</div>
+                      <div className="cm-pricelabel mono mt-2.5 text-[0.72rem]" style={{ color: '#9A97A3' }}>
                         {hold === null ? 'USDC' : hold === 0 ? 'USDC · settles instantly for you' : `USDC · held ${duration(hold)} for you`}
                         {onCredit && (
-                          <span title={`This merchant's 402 also offers the price on credit (scheme tessera-paylater): the pool pays the escrow and a buyer with a Tessera tier repays it plus ${pl.pool!.params.feeBps / 100}% within ${duration(pl.pool!.params.termSecs)}. Agents use it with tessera buy-later. This test wallet has no credit.`} style={{ color: '#5EE6AB' }}>
+                          <span title={`This merchant's 402 also offers the price on credit (scheme tessera-paylater): the pool pays the escrow and a buyer with a Tessera tier repays it plus ${pl.pool!.params.feeBps / 100}% within ${duration(pl.pool!.params.termSecs)}. Agents use it with tessera buy-later. This test wallet has no credit.`} style={{ color: '#C4B5FD' }}>
                             {' '}· pay later
                           </span>
                         )}
                       </div>
                     </div>
-                    <button className="btn btn-ink" onClick={() => setOpen(it)} disabled={!payer}>Buy</button>
+                    <button className="btn btn-ink cm-buy" onClick={() => setOpen(it)} disabled={!payer}>Buy</button>
                   </div>
                 </motion.div>
               </Reveal>
@@ -626,7 +627,7 @@ export function Market() {
           })}
         </div>
         {params && (
-          <p className="mono mt-6 text-[0.72rem] leading-relaxed" style={{ color: '#86918B' }}>
+          <p className="cm-fine mono mt-8 text-[0.72rem] leading-relaxed" style={{ color: '#9A97A3' }}>
             Your hold is the longer of the merchant's tier and yours ({tierName(me?.eval.tier ?? 0)}: {duration(params.holdSecs[me?.eval.tier ?? 0]!)}). Only the merchant's tier counts once you have reviewed {params.pairHistoryMin} completed purchases from that merchant, the first at least {duration(params.pairAgeSecs)} ago. There must be no dispute between you, and no penalty on your credit file.
           </p>
         )}

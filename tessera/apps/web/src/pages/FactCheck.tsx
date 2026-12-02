@@ -51,6 +51,7 @@ import {
 import { short } from '../lib/format';
 import { go, Link, usePath } from '../lib/router';
 import { useChain, useProfiles } from '../lib/store';
+import './factcheck.nexus.css';
 
 // ---------------------------------------------------------------- the two modes and three steps
 
@@ -239,20 +240,20 @@ const solscanToken = (mint: string) => `https://solscan.io/token/${mint}`;
 
 type Tone = 'good' | 'warn' | 'bad' | 'none';
 const TONE: Record<Tone, { bg: string; border: string; ink: string }> = {
-  good: { bg: '#12241C', border: '#2A4A3A', ink: '#5EE6AB' },
+  good: { bg: '#1C1830', border: '#3A3060', ink: '#C4B5FD' },
   warn: { bg: '#2A2210', border: '#5A4A1F', ink: '#F5BE55' },
   bad: { bg: '#2A1512', border: '#5A2A24', ink: '#F0A08F' },
-  none: { bg: '#101513', border: '#232C28', ink: '#E8EDE9' },
+  none: { bg: '#131218', border: '#2A2833', ink: '#FFFFFF' },
 };
 
 /** The big line: what to do, in the asker's words, then the engine's advice. */
 function Verdict({ tone, eyebrow, word, advice, extra }: { tone: Tone; eyebrow: string; word: string; advice: string; extra?: ReactNode }) {
   const t = TONE[tone];
   return (
-    <div role="status" className="rounded-2xl p-5" style={{ background: t.bg, border: `1px solid ${t.border}` }}>
-      <div className="eyebrow fc-break" style={{ color: '#A3ADA7' }}>{eyebrow}</div>
-      <div className="display mt-2 text-[clamp(1.9rem,6vw,2.8rem)] leading-none" style={{ color: t.ink }}>{word}</div>
-      <p className="mt-3 text-[1rem] leading-relaxed" style={{ color: '#E8EDE9' }}>
+    <div role="status" className={`fcn-verdict fcn-tone-${tone}`} style={{ ['--fc-tone' as string]: t.ink }}>
+      <div className="eyebrow fcn-verdict-eyebrow fc-break">{eyebrow}</div>
+      <div className="display fcn-verdict-word">{word}</div>
+      <p className="fcn-verdict-advice">
         {advice}
         {extra ? <> {extra}</> : null}
       </p>
@@ -261,14 +262,14 @@ function Verdict({ tone, eyebrow, word, advice, extra }: { tone: Tone; eyebrow: 
 }
 
 const CLAIM: Record<GoodsClaimStatus, { icon: string; label: string; color: string }> = {
-  confirmed: { icon: '✓', label: 'confirmed', color: '#5EE6AB' },
+  confirmed: { icon: '✓', label: 'confirmed', color: '#C4B5FD' },
   differs: { icon: '≠', label: 'differs', color: '#F5BE55' },
   false: { icon: '✕', label: 'false', color: '#f06a6a' },
   'not-found': { icon: '?', label: 'not found', color: '#ec835a' },
-  'not-checked': { icon: '–', label: 'not checked', color: '#86918B' },
+  'not-checked': { icon: '–', label: 'not checked', color: '#9A97A3' },
 };
 const LEVEL: Record<PayLevel, { icon: string; label: string; color: string }> = {
-  ok: { icon: '✓', label: 'ok', color: '#5EE6AB' },
+  ok: { icon: '✓', label: 'ok', color: '#C4B5FD' },
   warn: { icon: '!', label: 'warn', color: '#F5BE55' },
   block: { icon: '✕', label: 'block', color: '#f06a6a' },
 };
@@ -276,7 +277,7 @@ const LEVEL: Record<PayLevel, { icon: string; label: string; color: string }> = 
 /** A status as a symbol and a word, never colour alone. */
 function Chip({ icon, label, color }: { icon: string; label: string; color: string }) {
   return (
-    <span className="mono inline-flex items-center gap-1.5 whitespace-nowrap text-[0.74rem]" style={{ color }}>
+    <span className="fcn-chip inline-flex items-center whitespace-nowrap" style={{ color }}>
       <span aria-hidden className="inline-block w-3 text-center">{icon}</span>
       {label}
     </span>
@@ -300,9 +301,9 @@ function CallIds({ ids, calls }: { ids: string[]; calls: Sourced['calls'] }) {
 function SourceLine({ r }: { r: Sourced }) {
   const live = r.dataMode === 'live';
   return (
-    <div className="grid gap-1">
-      <p className="mono text-[0.74rem] leading-relaxed" style={{ color: '#86918B' }}>
-        <span style={{ color: live ? '#5EE6AB' : '#F5BE55' }} title={live ? 'Read from Coingecko and Solana for this answer.' : 'This server has no Coingecko key, so it replays responses recorded on that date and makes no Solana calls.'}>
+    <div className="fcn-source grid gap-1">
+      <p className="mono text-[0.74rem] leading-relaxed" style={{ color: '#9A97A3' }}>
+        <span style={{ color: live ? '#C4B5FD' : '#F5BE55' }} title={live ? 'Read from Coingecko and Solana for this answer.' : 'This server has no Coingecko key, so it replays responses recorded on that date and makes no Solana calls.'}>
           {live ? 'Live data' : `Recorded data${r.recordedAt ? `, ${day(r.recordedAt)}` : ''}`}
         </span>
         {' · '}checked {clock(r.checkedAt)}
@@ -313,13 +314,13 @@ function SourceLine({ r }: { r: Sourced }) {
       </p>
       {r.calls.length > 0 && (
         <details className="fc-details">
-          <summary className="mono text-[0.74rem]" style={{ color: '#86918B' }}>
+          <summary className="mono text-[0.74rem]" style={{ color: '#9A97A3' }}>
             {r.calls.length} {r.calls.length === 1 ? 'call' : 'calls'} behind this answer
           </summary>
-          <ul className="mono mt-1 grid gap-1 text-[0.7rem]" style={{ listStyle: 'none', padding: 0, margin: 0, color: '#A3ADA7' }}>
+          <ul className="mono mt-1 grid gap-1 text-[0.7rem]" style={{ listStyle: 'none', padding: 0, margin: 0, color: '#B3B0BC' }}>
             {r.calls.map((c) => (
               <li key={c.id} className="fc-break">
-                <span style={{ color: '#E8EDE9' }}>{c.id}</span> {c.service} {c.path} · {c.status} · {c.source}
+                <span style={{ color: '#FFFFFF' }}>{c.id}</span> {c.service} {c.path} · {c.status} · {c.source}
               </li>
             ))}
           </ul>
@@ -331,7 +332,7 @@ function SourceLine({ r }: { r: Sourced }) {
 
 function Busy({ children }: { children: ReactNode }) {
   return (
-    <p role="status" className="mono mt-6 text-[0.84rem]" style={{ color: '#A3ADA7' }}>
+    <p role="status" className="mono mt-6 text-[0.84rem]" style={{ color: '#B3B0BC' }}>
       <span className="fc-pulse" aria-hidden>◌</span> {children}
     </p>
   );
@@ -339,7 +340,7 @@ function Busy({ children }: { children: ReactNode }) {
 
 function Failed({ message }: { message: string }) {
   return (
-    <div role="alert" className="mono mt-6 rounded-xl p-3 text-[0.8rem] fc-break" style={{ background: '#2A1512', color: '#F0A08F' }}>
+    <div role="alert" className="fcn-failed mono mt-6 p-3 text-[0.8rem] fc-break" style={{ background: '#2A1512', color: '#F0A08F' }}>
       {message}
     </div>
   );
@@ -349,11 +350,11 @@ function Facts({ rows }: { rows: Array<[string, ReactNode] | null | false> }) {
   const shown = rows.filter((r): r is [string, ReactNode] => Array.isArray(r));
   if (!shown.length) return null;
   return (
-    <dl className="mono grid grid-cols-[minmax(0,auto)_minmax(0,1fr)] content-start gap-x-4 gap-y-2 text-[0.82rem]">
+    <dl className="fcn-facts mono content-start text-[0.82rem]">
       {shown.map(([k, v]) => (
-        <div key={k} className="contents">
-          <dt style={{ color: '#86918B' }}>{k}</dt>
-          <dd className="fc-break m-0 text-right">{v}</dd>
+        <div key={k} className="fcn-fact">
+          <dt>{k}</dt>
+          <dd className="fc-break">{v}</dd>
         </div>
       ))}
     </dl>
@@ -369,23 +370,23 @@ function tally(claims: GoodsClaim[]): string {
 }
 
 function ClaimList({ claims, calls }: { claims: GoodsClaim[]; calls: Sourced['calls'] }) {
-  if (!claims.length) return <p className="text-[0.9rem]" style={{ color: '#A3ADA7' }}>Nothing in this delivery could be checked.</p>;
+  if (!claims.length) return <p className="text-[0.9rem]" style={{ color: '#B3B0BC' }}>Nothing in this delivery could be checked.</p>;
   return (
-    <ul className="grid" style={{ listStyle: 'none', padding: 0, margin: 0 }}>
+    <ul className="fcn-rows grid" style={{ listStyle: 'none', padding: 0, margin: 0 }}>
       {claims.map((c) => (
-        <li key={c.id} className="grid gap-x-4 gap-y-1 py-3.5 sm:grid-cols-[7.5rem_minmax(0,1fr)]" style={{ borderTop: '1px solid #1A211E' }}>
+        <li key={c.id} className="fcn-row grid gap-x-5 gap-y-2 py-4 sm:grid-cols-[9.5rem_minmax(0,1fr)]">
           <Chip {...CLAIM[c.status]} />
           <div className="min-w-0">
-            <div className="fc-break text-[0.95rem] font-medium">
+            <div className="fcn-claim fc-break">
               {c.claim}
               {c.found && c.status !== 'confirmed' && (
-                <span className="mono text-[0.78rem] font-normal" style={{ color: '#86918B' }}>
+                <span className="mono text-[0.78rem] font-normal" style={{ color: '#9A97A3' }}>
                   {' '}· found: {c.found}
                 </span>
               )}
             </div>
-            <p className="fc-break mt-0.5 text-[0.88rem] leading-relaxed" style={{ color: '#A3ADA7' }}>{c.text}</p>
-            <div className="mono mt-1 flex flex-wrap gap-x-4 gap-y-1 text-[0.7rem]" style={{ color: '#86918B' }}>
+            <p className="fc-break mt-0.5 text-[0.88rem] leading-relaxed" style={{ color: '#B3B0BC' }}>{c.text}</p>
+            <div className="fcn-meta mono mt-2 flex flex-wrap items-center gap-x-4 gap-y-1 text-[0.7rem]" style={{ color: '#9A97A3' }}>
               <span>{c.kind}</span>
               {c.link && (
                 <a className="link" href={c.link} target="_blank" rel="noreferrer">
@@ -406,7 +407,7 @@ function GoodsResult({ r, mode, extra, compact = false }: { r: GoodsCheck; mode:
     <div className="grid gap-4">
       <Verdict tone={GOODS_TONE[r.verdict]} eyebrow={`The goods · ${GOODS_VERDICT[r.verdict]}`} word={GOODS_WORD[mode][r.verdict]} advice={r.advice} extra={extra} />
       {r.token && (
-        <p className="mono fc-break text-[0.78rem]" style={{ color: '#A3ADA7' }}>
+        <p className="mono fc-break text-[0.78rem]" style={{ color: '#B3B0BC' }}>
           token {r.token.symbol ?? ''}
           {r.token.name ? ` (${r.token.name})` : ''} ·{' '}
           <a className="link" href={solscanToken(r.token.mint)} target="_blank" rel="noreferrer">
@@ -421,7 +422,7 @@ function GoodsResult({ r, mode, extra, compact = false }: { r: GoodsCheck; mode:
         </details>
       ) : (
         <div>
-          <div className="eyebrow" style={{ color: '#86918B' }}>{tally(r.claims)}</div>
+          <div className="eyebrow" style={{ color: '#9A97A3' }}>{tally(r.claims)}</div>
           <div className="mt-2">
             <ClaimList claims={r.claims} calls={r.calls} />
           </div>
@@ -450,11 +451,11 @@ export function DeliveryCheck({ deliverable, sku, input, escrow }: { deliverable
   const [state, run] = useCheck<GoodsCheck>();
   const busy = state.status === 'busy';
   return (
-    <section aria-label="Fact check of this delivery" className="rounded-2xl p-4" style={{ background: '#101513', border: '1px solid #232C28' }}>
+    <section aria-label="Fact check of this delivery" className="nx-fc-delivery p-4" style={{ background: '#131218', border: '1px solid rgba(255,255,255,.14)' }}>
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="min-w-0 flex-[1_1_16rem]">
-          <div className="eyebrow" style={{ color: '#86918B' }}>Fact check · Coingecko and Solana</div>
-          <p className="mt-1 text-[0.86rem] leading-relaxed" style={{ color: '#A3ADA7' }}>
+          <div className="eyebrow" style={{ color: '#9A97A3' }}>Fact check · Coingecko and Solana</div>
+          <p className="mt-1 text-[0.86rem] leading-relaxed" style={{ color: '#B3B0BC' }}>
             Check what this delivery claims before you release the money. The check reads and does not touch the escrow.
           </p>
         </div>
@@ -526,7 +527,7 @@ function GoodsStep({ mode, examples, text, setText, pick, setPick, state, run }:
         }}
       >
         <label className="block">
-          <span className="eyebrow" style={{ color: '#86918B' }}>{mode === 'buyer' ? 'What the seller delivered (JSON or text)' : 'Your delivery (JSON or text)'}</span>
+          <span className="eyebrow" style={{ color: '#9A97A3' }}>{mode === 'buyer' ? 'What the seller delivered (JSON or text)' : 'Your delivery (JSON or text)'}</span>
           <textarea
             className="field mono mt-1.5 text-[0.78rem] leading-relaxed"
             rows={9}
@@ -542,7 +543,7 @@ function GoodsStep({ mode, examples, text, setText, pick, setPick, state, run }:
           />
         </label>
         {pick?.note && (
-          <p className="text-[0.88rem]" style={{ color: '#F5BE55' }}>
+          <p className="fcn-note text-[0.88rem]" style={{ color: '#F5BE55' }}>
             {pick.note}
           </p>
         )}
@@ -560,7 +561,7 @@ function GoodsStep({ mode, examples, text, setText, pick, setPick, state, run }:
 
       {examples.length > 0 && (
         <div className="mt-5">
-          <div className="eyebrow" style={{ color: '#86918B' }}>Or check an example</div>
+          <div className="eyebrow" style={{ color: '#9A97A3' }}>Or check an example</div>
           <div className="mt-2 flex flex-wrap gap-2">
             {examples.map((e) => (
               <button key={e.id} type="button" className="fc-chip" aria-pressed={pick?.id === e.id} disabled={busy} onClick={() => pickExample(e)}>
@@ -598,9 +599,9 @@ function TesseraRecord({ wallet, mode }: { wallet: string; mode: Mode }) {
 
   if (!p || !params) {
     return (
-      <section className="card p-6" aria-label="Tessera record">
-        <div className="eyebrow" style={{ color: '#86918B' }}>{heading}</div>
-        <p className="mt-3 text-[0.95rem] leading-relaxed" style={{ color: '#E8EDE9' }} role="status">
+      <section className="fcn-record card p-6" aria-label="Tessera record">
+        <div className="eyebrow" style={{ color: '#9A97A3' }}>{heading}</div>
+        <p className="mt-3 text-[0.95rem] leading-relaxed" style={{ color: '#FFFFFF' }} role="status">
           {status === 'loading'
             ? `Reading Tessera's credit files from ${NETWORK_LABEL}…`
             : status === 'error' && !params
@@ -614,17 +615,17 @@ function TesseraRecord({ wallet, mode }: { wallet: string; mode: Mode }) {
   const a = p.agent;
   const side = party === 'seller' ? a.asMerchant : a.asBuyer;
   return (
-    <section aria-label="Tessera record">
-      <div className="eyebrow" style={{ color: '#86918B' }}>{heading}</div>
+    <section className="fcn-record" aria-label="Tessera record">
+      <div className="eyebrow" style={{ color: '#9A97A3' }}>{heading}</div>
       <div className="mt-4 grid gap-4 md:grid-cols-2">
         <div className="card p-6">
-          <div className="display text-[2.2rem] leading-none fc-break">{p.name}</div>
-          <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-2">
+          <div className="display fcn-agent-name fc-break">{p.name}</div>
+          <div className="mt-4 flex flex-wrap items-center gap-x-4 gap-y-2">
             <TierBadge tier={p.eval.tier} />
-            <span className="mono text-[0.84rem]">score {p.eval.score}</span>
+            <span className="fcn-score">score {p.eval.score}</span>
             {party === 'seller' && <Stars value={p.stars} />}
           </div>
-          <p className="mt-4 text-[0.9rem] leading-relaxed" style={{ color: '#A3ADA7' }}>
+          <p className="mt-4 text-[0.9rem] leading-relaxed" style={{ color: '#B3B0BC' }}>
             {side.orders === 0
               ? party === 'seller'
                 ? 'It has not sold anything on Tessera yet.'
@@ -638,7 +639,7 @@ function TesseraRecord({ wallet, mode }: { wallet: string; mode: Mode }) {
               ! Standing penalty: {(a.penaltyBps / 100).toFixed(0)}% off the score from a lost dispute or missed delivery.
             </p>
           )}
-          <div className="mono mt-4 flex flex-wrap gap-x-5 gap-y-1 text-[0.76rem]" style={{ color: '#A3ADA7' }}>
+          <div className="mono mt-4 flex flex-wrap gap-x-5 gap-y-1 text-[0.76rem]" style={{ color: '#B3B0BC' }}>
             <span>wallet <Addr a={wallet} n={6} /></span>
             <Link to={`/agents/${wallet}`} className="link inline-flex min-h-11 items-center">its whole credit file</Link>
           </div>
@@ -680,7 +681,7 @@ function MainnetFacts({ wallet, party, cache }: { wallet: string; party: TraderP
   return (
     <section className="card p-6" aria-label="Solana mainnet facts">
       <div className="flex flex-wrap items-baseline justify-between gap-2">
-        <div className="eyebrow" style={{ color: '#86918B' }}>On Solana mainnet · Coingecko and Solana</div>
+        <div className="eyebrow" style={{ color: '#9A97A3' }}>On Solana mainnet · Coingecko and Solana</div>
         {(s.status === 'done' || s.status === 'error') && (
           <button type="button" className="link inline-flex min-h-11 items-center text-[0.8rem]" onClick={again}>
             Check again
@@ -700,7 +701,7 @@ function TraderResult({ r }: { r: TraderCheck }) {
       <div className="mt-4 grid gap-4">
         <div className="grid gap-2" role="status">
           {r.notes.map((n) => (
-            <p key={n} className="text-[0.98rem] leading-relaxed" style={{ color: '#E8EDE9' }}>{n}</p>
+            <p key={n} className="text-[0.98rem] leading-relaxed" style={{ color: '#FFFFFF' }}>{n}</p>
           ))}
         </div>
         <p className="mono text-[0.76rem]">
@@ -714,11 +715,11 @@ function TraderResult({ r }: { r: TraderCheck }) {
     <div className="mt-4 grid gap-6">
       {r.points.length > 0 && (
         <div role="status">
-          <div className="text-[1rem] font-medium">{r.party === 'seller' ? 'What matters when you buy from it' : 'What matters when you sell to it'}</div>
+          <div className="fcn-points-title">{r.party === 'seller' ? 'What matters when you buy from it' : 'What matters when you sell to it'}</div>
           <ul className="mt-2 grid gap-2" style={{ listStyle: 'none', padding: 0, margin: 0 }}>
             {r.points.map((p) => (
-              <li key={p} className="grid grid-cols-[1rem_minmax(0,1fr)] gap-2 text-[0.98rem] leading-relaxed" style={{ color: '#E8EDE9' }}>
-                <span aria-hidden style={{ color: '#5EE6AB' }}>›</span>
+              <li key={p} className="grid grid-cols-[1rem_minmax(0,1fr)] gap-2 text-[0.98rem] leading-relaxed" style={{ color: '#FFFFFF' }}>
+                <span aria-hidden style={{ color: '#C4B5FD' }}>›</span>
                 <span className="fc-break">{p}</span>
               </li>
             ))}
@@ -762,7 +763,7 @@ function TraderResult({ r }: { r: TraderCheck }) {
         />
         {r.topHoldings.length > 0 && (
           <div>
-            <div className="eyebrow" style={{ color: '#86918B' }}>Largest holdings</div>
+            <div className="eyebrow" style={{ color: '#9A97A3' }}>Largest holdings</div>
             <div className="mt-2">
               <Facts
                 rows={r.topHoldings.map((h): [string, ReactNode] => [
@@ -778,13 +779,13 @@ function TraderResult({ r }: { r: TraderCheck }) {
       </div>
       {r.longTail.length > 0 && (
         <div>
-          <div className="eyebrow" style={{ color: '#86918B' }}>Who really trades what it holds · Undertow's quick check</div>
-          <ul className="mt-2 grid" style={{ listStyle: 'none', padding: 0, margin: 0 }}>
+          <div className="eyebrow" style={{ color: '#9A97A3' }}>Who really trades what it holds · Undertow's quick check</div>
+          <ul className="fcn-rows mt-3 grid" style={{ listStyle: 'none', padding: 0, margin: 0 }}>
             {r.longTail.map((h) => (
-              <li key={h.mint} className="py-2.5 text-[0.88rem]" style={{ borderTop: '1px solid #1A211E' }}>
-                <span className="font-medium">{h.symbol}</span>{' '}
-                <span className="mono text-[0.78rem]" style={{ color: '#86918B' }}>{money(h.valueUsd)}</span>
-                <span className="fc-break block" style={{ color: '#A3ADA7' }}>
+              <li key={h.mint} className="fcn-row py-3 text-[0.88rem]">
+                <span className="fcn-symbol">{h.symbol}</span>{' '}
+                <span className="fcn-money mono text-[0.78rem]">{money(h.valueUsd)}</span>
+                <span className="fc-break block" style={{ color: '#B3B0BC' }}>
                   {h.error
                     ? h.error
                     : `${h.verdictLabel ?? 'no verdict'}${h.realShare !== null ? ` · ${pct(h.realShare)} of its volume is real` : ''}${h.topFinding ? ` · ${h.topFinding}` : ''}`}
@@ -796,8 +797,8 @@ function TraderResult({ r }: { r: TraderCheck }) {
       )}
       {r.recentTx.length > 0 && (
         <div>
-          <div className="eyebrow" style={{ color: '#86918B' }}>Its latest transactions</div>
-          <ul className="mono mt-2 flex flex-wrap gap-x-5 gap-y-1 text-[0.78rem]" style={{ listStyle: 'none', padding: 0, margin: 0 }}>
+          <div className="eyebrow" style={{ color: '#9A97A3' }}>Its latest transactions</div>
+          <ul className="fcn-txs mono mt-3 flex flex-wrap text-[0.78rem]" style={{ listStyle: 'none', padding: 0, margin: 0 }}>
             {r.recentTx.map((t) => (
               <li key={t.signature}>
                 <a className="link inline-flex min-h-11 items-center" href={t.url} target="_blank" rel="noreferrer">
@@ -810,7 +811,7 @@ function TraderResult({ r }: { r: TraderCheck }) {
         </div>
       )}
       {r.notes.length > 0 && (
-        <ul className="grid gap-1 text-[0.82rem]" style={{ listStyle: 'none', padding: 0, margin: 0, color: '#86918B' }}>
+        <ul className="grid gap-1 text-[0.82rem]" style={{ listStyle: 'none', padding: 0, margin: 0, color: '#9A97A3' }}>
           {r.notes.map((n) => (
             <li key={n} className="fc-break">{n}</li>
           ))}
@@ -860,7 +861,7 @@ function PartyStep({ mode, wallet, draft, setDraft, submit, examples, cache }: {
         }}
       >
         <label className="block min-w-0">
-          <span className="eyebrow" style={{ color: '#86918B' }}>{party === 'seller' ? "The seller's wallet" : "The buyer's wallet"}</span>
+          <span className="eyebrow" style={{ color: '#9A97A3' }}>{party === 'seller' ? "The seller's wallet" : "The buyer's wallet"}</span>
           <input
             className="field mono mt-1.5 text-[0.86rem]"
             value={draft}
@@ -881,7 +882,7 @@ function PartyStep({ mode, wallet, draft, setDraft, submit, examples, cache }: {
       )}
       {(picks.length > 0 || mainnet) && (
         <div className="mt-4">
-          <div className="eyebrow" style={{ color: '#86918B' }}>{party === 'seller' ? 'Or pick a seller' : 'Or pick a buyer'}</div>
+          <div className="eyebrow" style={{ color: '#9A97A3' }}>{party === 'seller' ? 'Or pick a seller' : 'Or pick a buyer'}</div>
           <div className="mt-2 flex flex-wrap gap-2">
             {picks.map((p) => (
               <button key={p.wallet} type="button" className="fc-chip" aria-pressed={wallet === p.wallet} onClick={() => checkWallet(p.wallet)}>
@@ -900,8 +901,8 @@ function PartyStep({ mode, wallet, draft, setDraft, submit, examples, cache }: {
       {wallet !== '' && !valid && <Failed message="The wallet in this link is not a Solana address." />}
       {valid && (
         <div className="mt-8 grid gap-6">
-          <h2 className="display fc-break text-[clamp(1.7rem,4vw,2.4rem)]" title={wallet}>
-            {party === 'seller' ? 'The seller' : 'The buyer'} <span className="mono text-[0.5em] font-normal" style={{ color: '#A3ADA7' }}>{short(wallet, 6)}</span>
+          <h2 className="display fcn-party-title fc-break" title={wallet}>
+            {party === 'seller' ? 'The seller' : 'The buyer'} <span className="fcn-wallet mono font-normal" style={{ color: '#B3B0BC' }}>{short(wallet, 6)}</span>
           </h2>
           <TesseraRecord wallet={wallet} mode={mode} />
           <MainnetFacts wallet={wallet} party={party} cache={cache} />
@@ -968,12 +969,12 @@ function PaymentResult({ r }: { r: PaymentCheck }) {
     <div className="grid gap-5">
       <Verdict tone={PAY_TONE[r.decision]} eyebrow={eyebrow} word={PAY_WORD[r.role][r.decision]} advice={why} />
       {r.options !== undefined && r.options > 1 && (
-        <p className="text-[0.86rem]" style={{ color: '#A3ADA7' }}>
+        <p className="text-[0.86rem]" style={{ color: '#B3B0BC' }}>
           This 402 offers {r.options} Solana payment options. This is option {(r.index ?? 0) + 1}.
         </p>
       )}
       {r.x402Notes && r.x402Notes.length > 0 && (
-        <ul className="grid gap-1 text-[0.84rem]" style={{ listStyle: 'none', padding: 0, margin: 0, color: '#A3ADA7' }}>
+        <ul className="grid gap-1 text-[0.84rem]" style={{ listStyle: 'none', padding: 0, margin: 0, color: '#B3B0BC' }}>
           {r.x402Notes.map((n) => (
             <li key={n}>{n}</li>
           ))}
@@ -999,7 +1000,7 @@ function PaymentResult({ r }: { r: PaymentCheck }) {
         />
         {payer && r.recipient && (
           <div>
-            <div className="eyebrow" style={{ color: '#86918B' }}>Who gets the money</div>
+            <div className="eyebrow" style={{ color: '#9A97A3' }}>Who gets the money</div>
             <div className="mt-2">
               <Facts
                 rows={[
@@ -1015,24 +1016,24 @@ function PaymentResult({ r }: { r: PaymentCheck }) {
                   r.recipient.realizedPnlUsd !== null && ['realized PnL', signedMoney(r.recipient.realizedPnlUsd)],
                 ]}
               />
-              {r.recipient.note && <p className="fc-break mt-2 text-[0.82rem]" style={{ color: '#86918B' }}>{r.recipient.note}</p>}
+              {r.recipient.note && <p className="fc-break mt-2 text-[0.82rem]" style={{ color: '#9A97A3' }}>{r.recipient.note}</p>}
             </div>
           </div>
         )}
       </div>
       <div>
-        <div className="eyebrow" style={{ color: '#86918B' }}>The rules behind it</div>
-        <ul className="mt-2 grid" style={{ listStyle: 'none', padding: 0, margin: 0 }}>
+        <div className="eyebrow" style={{ color: '#9A97A3' }}>The rules behind it</div>
+        <ul className="fcn-rows mt-3 grid" style={{ listStyle: 'none', padding: 0, margin: 0 }}>
           {r.reasons.map((x, i) => (
-            <li key={`${x.rule}-${i}`} className="grid gap-x-4 gap-y-1 py-3 sm:grid-cols-[7.5rem_minmax(0,1fr)]" style={{ borderTop: '1px solid #1A211E' }}>
-              <span className="flex items-center gap-3">
-                <span className="mono text-[0.72rem]" style={{ color: '#86918B' }}>{x.rule}</span>
+            <li key={`${x.rule}-${i}`} className="fcn-row grid gap-x-5 gap-y-2 py-3.5 sm:grid-cols-[10rem_minmax(0,1fr)]">
+              <span className="flex flex-wrap items-center gap-x-3 gap-y-2 self-start">
+                <span className="fcn-rule">{x.rule}</span>
                 <Chip {...LEVEL[x.level]} />
               </span>
               <div className="min-w-0">
-                <p className="fc-break text-[0.9rem] leading-relaxed" style={{ color: '#E8EDE9' }}>{x.text}</p>
+                <p className="fc-break text-[0.9rem] leading-relaxed" style={{ color: '#FFFFFF' }}>{x.text}</p>
                 {x.callIds.length > 0 && (
-                  <div className="mono mt-0.5 text-[0.7rem]" style={{ color: '#86918B' }}>
+                  <div className="mono mt-0.5 text-[0.7rem]" style={{ color: '#9A97A3' }}>
                     <CallIds ids={x.callIds} calls={r.calls} />
                   </div>
                 )}
@@ -1041,7 +1042,7 @@ function PaymentResult({ r }: { r: PaymentCheck }) {
           ))}
         </ul>
       </div>
-      <p className="text-[0.82rem]" style={{ color: '#86918B' }}>{r.note}</p>
+      <p className="text-[0.82rem]" style={{ color: '#9A97A3' }}>{r.note}</p>
       <SourceLine r={r} />
     </div>
   );
@@ -1109,28 +1110,28 @@ function PaymentStep({ mode, examples, form, setForm, partyWallet, state, run }:
       >
         {form.how === 'paste' ? (
           <label className="block">
-            <span className="eyebrow" style={{ color: '#86918B' }}>The 402 response body, or one of its payment requirements</span>
+            <span className="eyebrow" style={{ color: '#9A97A3' }}>The 402 response body, or one of its payment requirements</span>
             <textarea className="field mono mt-1.5 text-[0.78rem] leading-relaxed" rows={8} spellCheck={false} value={form.x402} placeholder={'{ "x402Version": 1, "accepts": [ { "scheme": "exact", "network": "solana", … } ] }'} onChange={(e) => set({ x402: e.target.value })} />
           </label>
         ) : (
           <div className="grid gap-3 sm:grid-cols-2">
             <label className="block min-w-0">
-              <span className="eyebrow" style={{ color: '#86918B' }}>Token</span>
+              <span className="eyebrow" style={{ color: '#9A97A3' }}>Token</span>
               <input className="field mono mt-1.5 text-[0.86rem]" value={form.asset} spellCheck={false} autoComplete="off" placeholder="USDC, or a mint address" onChange={(e) => set({ asset: e.target.value })} />
             </label>
             <label className="block min-w-0">
-              <span className="eyebrow" style={{ color: '#86918B' }}>Amount, in tokens</span>
+              <span className="eyebrow" style={{ color: '#9A97A3' }}>Amount, in tokens</span>
               <input className="field mono mt-1.5 text-[0.86rem]" value={form.amount} inputMode="decimal" autoComplete="off" placeholder="0.40" onChange={(e) => set({ amount: e.target.value })} />
             </label>
             {!known && (
               <label className="block min-w-0">
-                <span className="eyebrow" style={{ color: '#86918B' }}>Decimals of this token</span>
+                <span className="eyebrow" style={{ color: '#9A97A3' }}>Decimals of this token</span>
                 <input className="field mono mt-1.5 text-[0.86rem]" value={form.decimals} inputMode="numeric" autoComplete="off" onChange={(e) => set({ decimals: e.target.value })} />
               </label>
             )}
             {payer && (
               <label className="block min-w-0">
-                <span className="eyebrow" style={{ color: '#86918B' }}>Pay to (optional)</span>
+                <span className="eyebrow" style={{ color: '#9A97A3' }}>Pay to (optional)</span>
                 <input className="field mono mt-1.5 text-[0.86rem]" value={form.payTo} spellCheck={false} autoComplete="off" placeholder="The seller's wallet" onChange={(e) => set({ payTo: e.target.value })} />
               </label>
             )}
@@ -1138,12 +1139,12 @@ function PaymentStep({ mode, examples, form, setForm, partyWallet, state, run }:
         )}
         {payer && (
           <label className="block max-w-[22rem]">
-            <span className="eyebrow" style={{ color: '#86918B' }}>Your limit for this payment, in USD (optional)</span>
+            <span className="eyebrow" style={{ color: '#9A97A3' }}>Your limit for this payment, in USD (optional)</span>
             <input className="field mono mt-1.5 text-[0.86rem]" value={form.maxUsd} inputMode="decimal" autoComplete="off" placeholder="1.00" onChange={(e) => set({ maxUsd: e.target.value })} />
           </label>
         )}
         {payer && form.how === 'form' && partyWallet && isAddress(partyWallet) && form.payTo.trim() !== partyWallet && (
-          <button type="button" className="link inline-flex min-h-11 items-center justify-self-start text-left text-[0.84rem]" style={{ color: '#A3ADA7' }} onClick={() => set({ payTo: partyWallet })}>
+          <button type="button" className="link inline-flex min-h-11 items-center justify-self-start text-left text-[0.84rem]" style={{ color: '#B3B0BC' }} onClick={() => set({ payTo: partyWallet })}>
             Pay to the seller you checked, {short(partyWallet, 4)}
           </button>
         )}
@@ -1161,7 +1162,7 @@ function PaymentStep({ mode, examples, form, setForm, partyWallet, state, run }:
 
       {mine.length > 0 && (
         <div className="mt-5">
-          <div className="eyebrow" style={{ color: '#86918B' }}>Or check an example</div>
+          <div className="eyebrow" style={{ color: '#9A97A3' }}>Or check an example</div>
           <div className="mt-2 flex flex-wrap gap-2">
             {mine.map((e) => (
               <button key={e.id} type="button" className="fc-chip" aria-pressed={picked === e.id} disabled={busy} onClick={() => pickExample(e)}>
@@ -1276,26 +1277,26 @@ export function FactCheck() {
   const off = FACTCHECK_OFF || (ex.status === 'error' && ex.code === 503);
 
   return (
-    <div>
+    <div className="nx-factcheck">
       <Nav />
-      <main className="wrap pb-24 pt-12">
+      <main className="wrap pb-24 pt-14">
         <Reveal>
-          <div className="eyebrow" style={{ color: '#86918B' }}>Fact check · new in December 2026 · Coingecko API and Solana</div>
-          <h1 className="display mt-3 text-[clamp(2.6rem,6vw,5rem)]">
+          <div className="eyebrow fcn-kicker" style={{ color: '#9A97A3' }}>Fact check · new in December 2026 · Coingecko API and Solana</div>
+          <h1 className="display fcn-title">
             Check the deal <em>before the money moves.</em>
           </h1>
-          <p className="mt-5 max-w-[44rem] text-[1.05rem] leading-relaxed" style={{ color: '#A3ADA7' }}>
+          <p className="fcn-lede max-w-[46rem]" style={{ color: '#B3B0BC' }}>
             Agents buy goods from agents they have never met. Before the money is released, check what was delivered, who you are dealing with and the payment itself, against Coingecko's data and Solana.
           </p>
         </Reveal>
 
-        <div className="mt-10">
+        <div className="mt-12">
           <ModeSwitch mode={mode} onChange={setMode} />
-          <p className="mt-4 max-w-[44rem] text-[1rem] leading-relaxed" style={{ color: '#E8EDE9' }}>{PURPOSE[mode]}</p>
+          <p className="fcn-purpose max-w-[46rem]" style={{ color: '#FFFFFF' }}>{PURPOSE[mode]}</p>
         </div>
 
         {(off || ex.status === 'waking') && (
-          <div className="card mt-6 p-5 text-[0.95rem]" role="status" style={{ color: '#A3ADA7' }}>
+          <div className="card fcn-notice mt-6 p-5 text-[0.95rem]" role="status" style={{ color: '#B3B0BC' }}>
             {ex.status === 'waking'
               ? 'Waking the agents server that runs the checks. It sleeps when nobody has used it for a while, so a visit after a quiet spell can take up to a minute.'
               : FACTCHECK_OFF
@@ -1304,14 +1305,14 @@ export function FactCheck() {
           </div>
         )}
 
-        <div className="mt-6">
+        <div className="mt-8">
           <StepTabs mode={mode} active={q.check} onChange={(s) => setQuery({ check: s })} />
         </div>
 
-        <div role="tabpanel" id="fc-panel" aria-labelledby={`fc-tab-${q.check}`} className="card mt-4 p-5 md:p-8">
-          <p className="max-w-[48rem] text-[1rem] leading-relaxed" style={{ color: '#A3ADA7' }}>{STEP_INTRO[mode][q.check]}</p>
+        <div role="tabpanel" id="fc-panel" aria-labelledby={`fc-tab-${q.check}`} className="card fcn-panel p-5 md:p-8">
+          <p className="fcn-intro max-w-[48rem] leading-relaxed" style={{ color: '#B3B0BC' }}>{STEP_INTRO[mode][q.check]}</p>
           {ex.status === 'error' && !off && (
-            <p className="mono mt-2 text-[0.74rem]" style={{ color: '#86918B' }}>
+            <p className="mono mt-2 text-[0.74rem]" style={{ color: '#9A97A3' }}>
               The examples could not be loaded: {ex.message}
             </p>
           )}
@@ -1328,7 +1329,7 @@ export function FactCheck() {
           </div>
         </div>
 
-        <p className="mono mt-6 text-[0.72rem] leading-relaxed" style={{ color: '#86918B' }}>
+        <p className="fcn-fine mono text-[0.72rem] leading-relaxed" style={{ color: '#9A97A3' }}>
           The checks read and never sign or move money. Mainnet facts come from the{' '}
           <a className="link" href={COINGECKO_API_URL} target="_blank" rel="noreferrer">
             Coingecko API

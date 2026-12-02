@@ -12,7 +12,7 @@ import type { FeedEvent, Profile } from '../lib/store';
 type Node = { x: number; y: number; vx: number; vy: number; r: number; p: Profile; pulse: number };
 type Flight = { from: string; to: string; t0: number; ms: number; from_t: number; to_t: number; color: string; trail: boolean };
 
-const COIN = { quoted: '#86918B', escrow: '#fab219', paid: '#b9f8da', back: '#ec835a', dispute: '#d03b3b' };
+const COIN = { quoted: '#9A97A3', escrow: '#fab219', paid: '#ECE6FF', back: '#ec835a', dispute: '#d03b3b' };
 
 export function Graph({
   profiles,
@@ -189,7 +189,7 @@ export function Graph({
         ctx.beginPath();
         ctx.moveTo(a.x, a.y);
         ctx.quadraticCurveTo(2 * mx - (a.x + b.x) / 2, 2 * my - (a.y + b.y) / 2, b.x, b.y);
-        ctx.strokeStyle = pr.disputes > 0 ? `rgba(208,59,59,${alpha})` : `rgba(163,173,167,${alpha})`;
+        ctx.strokeStyle = pr.disputes > 0 ? `rgba(208,59,59,${alpha})` : `rgba(179,176,188,${alpha})`;
         ctx.lineWidth = hot ? 1.4 : 1;
         ctx.stroke();
       }
@@ -234,7 +234,7 @@ export function Graph({
             const [tx, ty] = along(a, b, Math.max(0, t - i * 0.035));
             ctx.beginPath();
             ctx.arc(tx, ty, 2.6 - i * 0.28, 0, Math.PI * 2);
-            ctx.fillStyle = `rgba(185,248,218,${0.5 - i * 0.06})`;
+            ctx.fillStyle = `rgba(236,230,255,${0.5 - i * 0.06})`;
             ctx.fill();
           }
         }
@@ -251,7 +251,7 @@ export function Graph({
         if (n.pulse > 0.03) {
           ctx.beginPath();
           ctx.arc(n.x, n.y, n.r + 18 * (1 - n.pulse) + 4, 0, Math.PI * 2);
-          ctx.strokeStyle = `rgba(185,248,218,${n.pulse * 0.7})`;
+          ctx.strokeStyle = `rgba(236,230,255,${n.pulse * 0.7})`;
           ctx.lineWidth = 1.5;
           ctx.stroke();
         }
@@ -260,7 +260,7 @@ export function Graph({
         if (isMerchant) {
           // merchants are squares, buyers circles: role never depends on colour
           const s = n.r * 1.7;
-          ctx.roundRect(n.x - s / 2, n.y - s / 2, s, s, 4);
+          ctx.roundRect(n.x - s / 2, n.y - s / 2, s, s, 0);
         } else ctx.arc(n.x, n.y, n.r, 0, Math.PI * 2);
         ctx.fillStyle = color;
         ctx.shadowColor = color;
@@ -268,7 +268,7 @@ export function Graph({
         ctx.fill();
         ctx.shadowBlur = 0;
         ctx.lineWidth = 2;
-        ctx.strokeStyle = '#0B0E0D';
+        ctx.strokeStyle = '#0A0A0C';
         ctx.stroke();
         if (n.p.agent.penaltyBps > 0) {
           ctx.beginPath();
@@ -279,9 +279,9 @@ export function Graph({
         if (showLabels) {
           ctx.font = '500 11.5px "Geist Mono", ui-monospace, monospace';
           ctx.textAlign = 'center';
-          ctx.fillStyle = '#E8EDE9';
+          ctx.fillStyle = '#FFFFFF';
           ctx.fillText(n.p.name, n.x, n.y + n.r + 16);
-          ctx.fillStyle = '#86918B';
+          ctx.fillStyle = '#9A97A3';
           ctx.font = '10.5px "Geist Mono", ui-monospace, monospace';
           ctx.fillText(String(n.p.eval.score), n.x, n.y + n.r + 29);
         }
@@ -346,20 +346,21 @@ export function Graph({
             left: hover.x,
             top: hover.y,
             transform: 'translate(-50%, -100%)',
-            background: '#1A211E',
-            border: '1px solid #232C28',
-            borderRadius: 10,
+            background: '#131218',
+            border: '1px solid rgba(255,255,255,0.14)',
+            borderRadius: 0,
+            boxShadow: '4px 4px 0 #C4B5FD',
             padding: '8px 10px',
             fontSize: 11.5,
             lineHeight: 1.55,
-            color: '#E8EDE9',
+            color: '#FFFFFF',
             pointerEvents: 'none',
             whiteSpace: 'nowrap',
             zIndex: 5,
           }}
         >
-          <div style={{ fontWeight: 500 }}>{hover.p.name}</div>
-          <div style={{ color: '#86918B' }}>
+          <div style={{ fontWeight: 500, color: '#C4B5FD', textTransform: 'uppercase', letterSpacing: '0.08em' }}>{hover.p.name}</div>
+          <div style={{ color: '#9A97A3' }}>
             score {hover.p.eval.score} · {tierName(hover.p.eval.tier)} · {hover.p.orders} orders
           </div>
         </div>
@@ -375,11 +376,11 @@ export function GraphLegend() {
       {label}
     </span>
   );
-  const dot = (c: string, square = false) => <span style={{ width: 9, height: 9, borderRadius: square ? 2 : 9, background: c, display: 'inline-block' }} />;
+  const dot = (c: string, square = false) => <span style={{ width: 9, height: 9, borderRadius: square ? 0 : 9, background: c, display: 'inline-block' }} />;
   return (
-    <div className="mono flex flex-wrap gap-x-5 gap-y-2 text-[0.7rem]" style={{ color: '#86918B' }}>
-      {item(dot('#A3ADA7', true), 'merchant')}
-      {item(dot('#A3ADA7'), 'buyer')}
+    <div className="mono flex flex-wrap gap-x-5 gap-y-2 text-[0.7rem]" style={{ color: '#9A97A3' }}>
+      {item(dot('#B3B0BC', true), 'merchant')}
+      {item(dot('#B3B0BC'), 'buyer')}
       {TIER_DARK.map((c, i) => (
         <span key={c} className="inline-flex items-center gap-2">
           {dot(c)}

@@ -1,0 +1,501 @@
+/*
+ * The fact check page (#/factcheck) in the Nexus format: only how it looks, never what it says.
+ *
+ * Every rule sits under the page's root (.nx-factcheck). The result parts that the Market checkout
+ * also shows (the verdict, the claim rows, the source line) sit under the checkout's delivery check
+ * root (.nx-fc-delivery) as well, so they look the same in both places and nowhere else.
+ *
+ * This file loads before styles.css and nexus.css (main.tsx imports the pages first), so a rule
+ * that restyles one of their classes carries at least one more class than the rule it replaces.
+ */
+
+/* ---------- the page ---------- */
+
+.nx-factcheck {
+  position: relative;
+  isolation: isolate;
+}
+
+/* the lavender dot grid behind the page head, fading out as the page goes down */
+.nx-factcheck::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto;
+  height: 820px;
+  z-index: -1;
+  pointer-events: none;
+  background: radial-gradient(rgba(168, 139, 255, 0.22) 1px, transparent 1.3px) 0 0 / 12px 12px;
+  -webkit-mask-image: linear-gradient(180deg, #000 35%, transparent);
+  mask-image: linear-gradient(180deg, #000 35%, transparent);
+}
+
+/* ---------- the head: label, huge slanted title on a rule, lede ---------- */
+
+.nx-factcheck .fcn-kicker {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  font-size: 12px;
+  line-height: 1.6;
+}
+
+/* a small slanted lavender block before the label, level with its first line */
+.nx-factcheck .fcn-kicker::before {
+  content: "";
+  flex: none;
+  width: 12px;
+  height: 12px;
+  margin-top: 0.3em;
+  background: var(--nx-acc);
+  transform: skewX(-14deg);
+}
+
+.nx-factcheck .fcn-title {
+  position: relative;
+  margin-top: 22px;
+  padding-bottom: 22px;
+  border-bottom: 2px solid var(--nx-white);
+  font-size: clamp(3rem, 9vw, 8.25rem);
+  /* 1, not tighter: the next line's lavender band then starts below this line's baseline */
+  line-height: 1;
+  text-shadow: 0.04em 0.04em 0 var(--nx-acc);
+}
+
+/* the lavender bar on the rule, as under every Nexus section title */
+.nx-factcheck .fcn-title::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  bottom: -5px;
+  width: 140px;
+  height: 8px;
+  background: var(--nx-acc);
+  transform: skewX(-22deg);
+}
+
+/*
+ * The accented words on a lavender block, line by line. A plain inline background fills the font's
+ * whole content area (1.51em for Anton: ascent 1.18, descent 0.33), which would reach up over the
+ * line above. So the block is a band over that content area: Anton's capitals run from 20.7% to
+ * 78.1% of it (measured in the browser), and the band runs 14% to 84%, a little above and below.
+ */
+.nx-factcheck .fcn-title em {
+  padding: 0 0.12em;
+  background: linear-gradient(180deg, transparent 14%, var(--nx-acc) 14%, var(--nx-acc) 84%, transparent 84%);
+  text-shadow: none;
+}
+
+.nx-factcheck .fcn-lede {
+  margin-top: 30px;
+  font-size: 1.1rem;
+  line-height: 1.65;
+}
+
+/* what the chosen mode is for: bold, on a lavender bar */
+.nx-factcheck .fcn-purpose {
+  margin-top: 22px;
+  padding-left: 16px;
+  border-left: 4px solid var(--nx-acc);
+  font-size: 1.12rem;
+  font-weight: 700;
+  line-height: 1.55;
+}
+
+.nx-factcheck .card.fcn-notice {
+  border-left: 6px solid var(--nx-acc);
+}
+
+/* ---------- the three steps: Nexus's schedule tabs, joined by arrows ---------- */
+
+.nx-factcheck .fc-tabs .fc-tab {
+  position: relative;
+  padding: 16px 18px 18px;
+  transition: transform 0.2s var(--nx-pop), box-shadow 0.2s var(--nx-pop), border-color 0.15s, background-color 0.15s, color 0.15s;
+}
+
+.nx-factcheck .fc-tabs .fc-tab:hover {
+  transform: translate(-2px, -2px);
+}
+
+.nx-factcheck .fc-tabs .fc-tab[aria-selected="true"]:hover {
+  box-shadow: 7px 7px 0 var(--nx-white);
+}
+
+.nx-factcheck .fc-tabs .fc-name {
+  font-size: 1.08rem;
+  line-height: 1.25;
+}
+
+@media (min-width: 768px) {
+  .nx-factcheck .fc-tabs {
+    gap: 28px;
+  }
+
+  .nx-factcheck .fc-tabs .fc-tab:not(:last-child)::after {
+    content: "\25B6";
+    content: "\25B6" / "";
+    position: absolute;
+    top: 50%;
+    right: -21px;
+    transform: translateY(-50%);
+    color: var(--nx-acc);
+    font-size: 11px;
+    line-height: 1;
+    pointer-events: none;
+  }
+}
+
+/* the open step: a box with a white edge, as Nexus's day box under its tabs */
+.nx-factcheck .card.fcn-panel {
+  margin-top: 24px;
+  border: 2px solid var(--nx-white);
+  background: var(--nx-ink2);
+}
+
+.nx-factcheck .fcn-intro {
+  font-size: 1.05rem;
+}
+
+.nx-factcheck .fcn-note {
+  padding-left: 12px;
+  border-left: 4px solid #f5be55;
+}
+
+.nx-factcheck .fcn-fine {
+  margin-top: 40px;
+  padding-top: 16px;
+  border-top: 1px solid var(--nx-line);
+}
+
+/* ---------- the verdict: a solid block, the word huge and slanted ---------- */
+
+:is(.nx-factcheck, .nx-fc-delivery) .fcn-verdict {
+  position: relative;
+  isolation: isolate;
+  padding: 22px 24px 26px;
+  background: var(--fc-tone, var(--nx-acc));
+  color: var(--nx-ink);
+  box-shadow: 6px 6px 0 var(--nx-white);
+  transition: transform 0.2s var(--nx-pop), box-shadow 0.2s var(--nx-pop);
+}
+
+:is(.nx-factcheck, .nx-fc-delivery) .fcn-verdict:hover {
+  transform: translate(-2px, -2px);
+  box-shadow: 8px 8px 0 var(--nx-white);
+}
+
+/* a faint Nexus burst in the corner, behind the words */
+:is(.nx-factcheck, .nx-fc-delivery) .fcn-verdict::after {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  top: 12px;
+  right: 12px;
+  width: 104px;
+  aspect-ratio: 1;
+  background: var(--nx-ink);
+  opacity: 0.1;
+  clip-path: polygon(50% 0, 62.2% 20.4%, 85.4% 14.6%, 79.6% 37.8%, 100% 50%, 79.6% 62.2%, 85.4% 85.4%, 62.2% 79.6%, 50% 100%, 37.8% 79.6%, 14.6% 85.4%, 20.4% 62.2%, 0 50%, 20.4% 37.8%, 14.6% 14.6%, 37.8% 20.4%);
+  pointer-events: none;
+}
+
+:is(.nx-factcheck, .nx-fc-delivery) .fcn-verdict .fcn-verdict-eyebrow {
+  color: rgba(10, 10, 12, 0.72);
+}
+
+:is(.nx-factcheck, .nx-fc-delivery) .fcn-verdict .fcn-verdict-word {
+  margin-top: 12px;
+  font-size: clamp(2.6rem, 8vw, 6rem);
+  line-height: 0.86;
+  color: inherit;
+  transform: skewX(-8deg);
+  transform-origin: 0 100%;
+}
+
+:is(.nx-factcheck, .nx-fc-delivery) .fcn-verdict .fcn-verdict-advice {
+  max-width: 54rem;
+  margin-top: 16px;
+  font-size: 1.02rem;
+  font-weight: 700;
+  line-height: 1.55;
+  color: inherit;
+}
+
+/* nothing to check: no tone to show, so a dark box with a white edge and a lavender shadow */
+:is(.nx-factcheck, .nx-fc-delivery) .fcn-verdict.fcn-tone-none {
+  background: var(--nx-ink2);
+  color: var(--nx-white);
+  box-shadow: inset 0 0 0 2px var(--nx-white), 6px 6px 0 var(--nx-acc);
+}
+
+:is(.nx-factcheck, .nx-fc-delivery) .fcn-verdict.fcn-tone-none:hover {
+  box-shadow: inset 0 0 0 2px var(--nx-white), 8px 8px 0 var(--nx-acc);
+}
+
+:is(.nx-factcheck, .nx-fc-delivery) .fcn-verdict.fcn-tone-none::after {
+  background: var(--nx-acc);
+}
+
+:is(.nx-factcheck, .nx-fc-delivery) .fcn-verdict.fcn-tone-none .fcn-verdict-eyebrow {
+  color: var(--nx-grey);
+}
+
+/* ---------- status tags: a symbol and a word, in pixels, on a tinted box ---------- */
+
+:is(.nx-factcheck, .nx-fc-delivery) .fcn-chip {
+  gap: 7px;
+  padding: 6px 9px 5px;
+  font-family: var(--font-pixel);
+  font-size: 8px;
+  line-height: 1.4;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+  background: color-mix(in oklab, currentColor 13%, transparent);
+  box-shadow: inset 0 0 0 1px currentColor;
+}
+
+/* in a claim row the tag sits at the top of its column, at its own width */
+:is(.nx-factcheck, .nx-fc-delivery) .fcn-row > .fcn-chip {
+  align-self: start;
+  justify-self: start;
+}
+
+:is(.nx-factcheck, .nx-fc-delivery) .fcn-chip > span {
+  width: auto;
+  font-family: var(--font-mono);
+  font-size: 12px;
+  line-height: 1;
+}
+
+/* ---------- rows: claims, rules, holdings ---------- */
+
+:is(.nx-factcheck, .nx-fc-delivery) .fcn-rows {
+  border-top: 2px solid var(--nx-white);
+  border-bottom: 1px solid var(--nx-line);
+}
+
+:is(.nx-factcheck, .nx-fc-delivery) .fcn-row {
+  padding-inline: 12px 8px;
+  border-top: 1px solid var(--nx-line);
+  transition: background-color 0.15s, box-shadow 0.15s;
+}
+
+:is(.nx-factcheck, .nx-fc-delivery) .fcn-rows > .fcn-row:first-child {
+  border-top: 0;
+}
+
+:is(.nx-factcheck, .nx-fc-delivery) .fcn-row:hover {
+  background: rgba(196, 181, 253, 0.05);
+  box-shadow: inset 4px 0 0 var(--nx-acc);
+}
+
+:is(.nx-factcheck, .nx-fc-delivery) .fcn-claim {
+  font-size: 1.02rem;
+  font-weight: 700;
+}
+
+/* the kind of claim, as a small pixel index */
+:is(.nx-factcheck, .nx-fc-delivery) .fcn-meta > span:first-child {
+  font-family: var(--font-pixel);
+  font-size: 8px;
+  line-height: 1.9;
+  color: var(--nx-lav);
+}
+
+/* a payment rule's id (PAY-1 and so on), as Nexus's pixel times */
+.nx-factcheck .fcn-rule {
+  font-family: var(--font-pixel);
+  font-size: 10px;
+  line-height: 1.5;
+  color: var(--nx-acc);
+}
+
+.nx-factcheck .fcn-symbol {
+  font-weight: 900;
+}
+
+.nx-factcheck .fcn-money {
+  color: var(--nx-acc);
+}
+
+/* ---------- facts: pixel labels over big slanted lavender values ---------- */
+
+.nx-factcheck .fcn-facts {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 10.5rem), 1fr));
+  column-gap: 22px;
+  margin: 0;
+}
+
+.nx-factcheck .fcn-fact {
+  min-width: 0;
+  padding: 12px 0 16px;
+  border-top: 1px solid var(--nx-line);
+}
+
+.nx-factcheck .fcn-fact > dt {
+  font-family: var(--font-pixel);
+  font-size: 9px;
+  line-height: 1.7;
+  letter-spacing: 0.02em;
+  color: var(--nx-lav);
+}
+
+.nx-factcheck .fcn-fact > dd {
+  margin: 10px 0 0;
+  font-family: var(--font-display);
+  font-size: clamp(1.35rem, 2.2vw, 1.8rem);
+  font-weight: 400;
+  line-height: 1.05;
+  letter-spacing: 0.01em;
+  color: var(--nx-acc);
+  text-align: left;
+  transform: skewX(-8deg);
+  transform-origin: 0 100%;
+}
+
+.nx-factcheck .fcn-fact > dd .link {
+  text-decoration-thickness: 2px;
+  text-underline-offset: 4px;
+}
+
+/* ---------- the other side ---------- */
+
+.nx-factcheck .fcn-party-title {
+  position: relative;
+  padding-bottom: 18px;
+  border-bottom: 2px solid var(--nx-white);
+  font-size: clamp(2.6rem, 7vw, 5.25rem);
+  line-height: 0.88;
+}
+
+.nx-factcheck .fcn-party-title::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  bottom: -5px;
+  width: 110px;
+  height: 8px;
+  background: var(--nx-acc);
+  transform: skewX(-22deg);
+}
+
+/* an address keeps its own letters: Solana addresses are case-sensitive */
+.nx-factcheck .fcn-party-title .fcn-wallet {
+  font-size: 0.3em;
+  letter-spacing: 0.04em;
+  text-transform: none;
+  vertical-align: 0.35em;
+}
+
+.nx-factcheck .fcn-record .card {
+  transition: border-color 0.15s;
+}
+
+.nx-factcheck .fcn-record .card:hover {
+  border-color: var(--nx-acc);
+}
+
+.nx-factcheck .fcn-agent-name {
+  font-size: clamp(2.4rem, 5vw, 3.6rem);
+  line-height: 0.88;
+  transform: skewX(-8deg);
+  transform-origin: 0 100%;
+}
+
+/* the score, as a lavender pixel tag */
+.nx-factcheck .fcn-score {
+  padding: 6px 9px 5px;
+  font-family: var(--font-pixel);
+  font-size: 9px;
+  line-height: 1.4;
+  background: var(--nx-acc);
+  color: var(--nx-ink);
+}
+
+.nx-factcheck .fcn-points-title {
+  font-size: 1.3rem;
+  font-weight: 900;
+  line-height: 1.25;
+}
+
+/* its latest transactions, as square tags */
+.nx-factcheck .fcn-txs {
+  gap: 10px;
+}
+
+.nx-factcheck .fcn-txs .link {
+  padding: 0 12px;
+  text-decoration: none;
+  box-shadow: inset 0 0 0 1px var(--nx-line);
+  transition: box-shadow 0.15s, color 0.15s, transform 0.2s var(--nx-pop);
+}
+
+.nx-factcheck .fcn-txs .link:hover {
+  color: var(--nx-acc);
+  box-shadow: inset 0 0 0 2px var(--nx-acc);
+  transform: translate(-2px, -2px);
+}
+
+/* ---------- source line, busy and failed ---------- */
+
+:is(.nx-factcheck, .nx-fc-delivery) .fcn-source {
+  padding-top: 14px;
+  border-top: 1px solid var(--nx-line);
+}
+
+:is(.nx-factcheck, .nx-fc-delivery) .fc-details > summary {
+  display: flex;
+  align-items: center;
+  gap: 0.75em;
+  list-style: none;
+  transition: color 0.12s;
+}
+
+:is(.nx-factcheck, .nx-fc-delivery) .fc-details > summary::-webkit-details-marker {
+  display: none;
+}
+
+/* Nexus's question marker: a pixel plus that turns into a cross when open */
+:is(.nx-factcheck, .nx-fc-delivery) .fc-details > summary::before {
+  content: "+";
+  content: "+" / "";
+  flex: none;
+  font-family: var(--font-pixel);
+  font-size: 11px;
+  line-height: 1;
+  color: var(--nx-acc);
+  transition: transform 0.25s var(--nx-pop);
+}
+
+:is(.nx-factcheck, .nx-fc-delivery) .fc-details[open] > summary::before {
+  transform: rotate(45deg);
+}
+
+:is(.nx-factcheck, .nx-fc-delivery) .fc-details > summary:hover {
+  color: var(--nx-acc) !important;
+}
+
+:is(.nx-factcheck, .nx-fc-delivery) .fc-pulse {
+  color: var(--nx-acc);
+}
+
+:is(.nx-factcheck, .nx-fc-delivery) .fcn-failed {
+  padding-left: 14px;
+  border-left: 6px solid #f0a08f;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .nx-factcheck .fc-tabs .fc-tab,
+  .nx-factcheck .fcn-txs .link,
+  :is(.nx-factcheck, .nx-fc-delivery) .fcn-verdict,
+  :is(.nx-factcheck, .nx-fc-delivery) .fc-details > summary::before {
+    transition: none;
+  }
+
+  .nx-factcheck .fc-tabs .fc-tab:hover,
+  .nx-factcheck .fcn-txs .link:hover,
+  :is(.nx-factcheck, .nx-fc-delivery) .fcn-verdict:hover {
+    transform: none;
+  }
+}

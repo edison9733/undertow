@@ -6,8 +6,8 @@ import snapshot from '../../../../deployments/snapshot-v1.json';
 import { Big, Body, Deck, Frame, Kicker, Rise, Source, type Slide } from './Deck';
 import { DevnetSlide } from './pitch';
 
-const mint = '#5EE6AB';
-const white = '#E8EDE9';
+const mint = '#C4B5FD';
+const white = '#FFFFFF';
 
 /**
  * What changed since version 1, for the Encode Club judges: what existed
@@ -32,9 +32,9 @@ const Cards = ({ items, cols, delay = 0.4 }: { items: [string, string][]; cols: 
   <div style={{ display: 'grid', gridTemplateColumns: `repeat(${cols}, 1fr)`, gap: 20, marginTop: 40 }}>
     {items.map(([h, b], k) => (
       <Rise key={h} delay={delay + k * 0.12}>
-        <div style={{ padding: '22px 26px', borderRadius: 20, border: '1px solid #232C28', background: '#101513', height: '100%' }}>
+        <div style={{ padding: '22px 26px', borderRadius: 20, border: '1px solid #2A2833', background: '#131218', height: '100%' }}>
           <div className="display" style={{ fontSize: 34 }}>{h}</div>
-          <div style={{ fontSize: 20, marginTop: 8, lineHeight: 1.4, color: '#A3ADA7' }}>{b}</div>
+          <div style={{ fontSize: 20, marginTop: 8, lineHeight: 1.4, color: '#B3B0BC' }}>{b}</div>
         </div>
       </Rise>
     ))}
@@ -61,7 +61,7 @@ export const UPDATE: Slide[] = [
     surface: 'paper',
     render: () => (
       <Frame pad={88}>
-        <Kicker color="#86918B">Prior work · what existed up to 12 October 2026</Kicker>
+        <Kicker color="#9A97A3">Prior work · what existed up to 12 October 2026</Kicker>
         <Big size={66} max="26ch">Every commit dated 12 October 2026 or earlier <em>is version 1.</em></Big>
         <Cards
           cols={2}
@@ -95,7 +95,7 @@ export const UPDATE: Slide[] = [
             </Rise>
           </div>
           <Rise delay={0.6}>
-            <div className="mono" style={{ fontSize: 16, color: '#86918B', marginBottom: 20, letterSpacing: '0.08em' }}>SCORE OUT OF 1000 · TRUSTED STARTS AT 750</div>
+            <div className="mono" style={{ fontSize: 16, color: '#9A97A3', marginBottom: 20, letterSpacing: '0.08em' }}>SCORE OUT OF 1000 · TRUSTED STARTS AT 750</div>
             <div style={{ zoom: 1.5 }}>
               <Bars max={1000} format={(v) => String(v)} rows={board} />
             </div>
@@ -112,7 +112,7 @@ export const UPDATE: Slide[] = [
     surface: 'paper',
     render: () => (
       <Frame pad={88}>
-        <Kicker color="#86918B">New in the window · commits from 22 October on</Kicker>
+        <Kicker color="#9A97A3">New in the window · commits from 22 October on</Kicker>
         <Big size={66} max="26ch">Pay later, over x402, <em>into the escrow.</em></Big>
         <Cards
           cols={3}
@@ -136,7 +136,7 @@ export const UPDATE: Slide[] = [
     surface: 'paper',
     render: () => (
       <Frame pad={88}>
-        <Kicker color="#86918B">Also new in the window · 31 October and 1 November</Kicker>
+        <Kicker color="#9A97A3">Also new in the window · 31 October and 1 November</Kicker>
         <Big size={66} max="26ch">An owner can pay, <em>and the score shows its working.</em></Big>
         <Cards
           cols={3}
@@ -168,7 +168,7 @@ export const UPDATE: Slide[] = [
           <span className="mono" style={{ fontSize: 28, color: mint }}>the fix: pay the vault → confirm_funded, in one instruction</span>
         </Rise>
         <Rise delay={1.3} style={{ marginTop: 18 }}>
-          <span className="mono" style={{ fontSize: 22, color: '#A3ADA7' }}>two more on devnet's older escrow, an order opened in a merchant's name and one repriced after the buyer signed: the merchant signs buy_now, and buy_now carries the price</span>
+          <span className="mono" style={{ fontSize: 22, color: '#B3B0BC' }}>two more on devnet's older escrow, an order opened in a merchant's name and one repriced after the buyer signed: the merchant signs buy_now, and buy_now carries the price</span>
         </Rise>
         <Source>Found by internal reviews on 27 and 28 Oct 2026. programs/tessera-paylater/src/lib.rs, buy_now.</Source>
       </Frame>
@@ -187,9 +187,9 @@ export const UPDATE: Slide[] = [
     surface: 'paper',
     render: () => (
       <Frame>
-        <Kicker color="#86918B">Next</Kicker>
+        <Kicker color="#9A97A3">Next</Kicker>
         <Big size={92} max="17ch">Real x402 sellers, <em>using it.</em></Big>
-        <Body delay={0.6} size={30} max="48ch" color="#A3ADA7">
+        <Body delay={0.6} size={30} max="48ch" color="#B3B0BC">
           Already done in version 1: its {Object.keys(registry.agents).length} merchants are registered in the Solana Agent Registry on devnet, pointing at the retired escrow, with {Object.keys(registry.feedback).length} reviews mirrored. The 2.0 agents are not yet.
         </Body>
         <Source dark={false}>github.com/edison9733/x402_bnpl · devnet only, no outside users yet.</Source>
