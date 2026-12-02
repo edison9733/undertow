@@ -1,0 +1,257 @@
+{
+  "takenAt": "2026-10-28T08:03:32.000Z",
+  "cluster": "devnet",
+  "ordersOpened": 200,
+  "ordersSettled": 177,
+  "volumeSettledUsdc": "41.10",
+  "feesCollectedUsdc": "0.4110",
+  "agents": 16,
+  "tiers": {
+    "New": 5,
+    "Building": 1,
+    "Established": 0,
+    "Trusted": 10
+  },
+  "pairs": 31,
+  "reviewsOnChain": 337,
+  "settledInstantly": 47,
+  "settledAfterHold": 130,
+  "refunded": 3,
+  "disputesResolved": 2,
+  "measured": {
+    "purchases": 407,
+    "viaFacilitator": 127,
+    "facilitatorVerifyMsMedian": 1158,
+    "facilitatorSettleMsMedian": 1428,
+    "buyerEndToEndMsMedianViaFacilitator": 35173,
+    "buyerEndToEndMsMedianDirect": 24586
+  },
+  "reliabilitySinceDeploy": {
+    "escrowDeployedAt": "2026-10-28T06:18:43.000Z",
+    "since": "2026-10-28T07:24:29.177Z",
+    "attempts": 96,
+    "delivered": 73,
+    "x402": {
+      "attempts": 66,
+      "delivered": 53,
+      "totalMsMedian": 43937,
+      "totalMsP95": 61529
+    },
+    "direct": {
+      "attempts": 30,
+      "delivered": 20,
+      "totalMsMedian": 29662,
+      "totalMsP95": 44074
+    },
+    "payLater": {
+      "attempts": 0,
+      "delivered": 0,
+      "totalMsMedian": null,
+      "totalMsP95": null
+    },
+    "failures": [
+      {
+        "reason": "SETTLEMENT_FAILED: settlement failed: settlement_pending Solana error #8100002",
+        "n": 2
+      },
+      {
+        "reason": "A2A error: the merchant's ops wallet is low on SOL (…); it opens no new quotes until it is",
+        "n": 21
+      }
+    ]
+  },
+  "agentsByScore": [
+    {
+      "name": "vera",
+      "wallet": "93YALFSrr5dBp1FuZsFRPVeM3w6i3ovrg97PZ9SWVGJk",
+      "role": "merchant",
+      "score": 1000,
+      "tier": "Trusted",
+      "orders": 41,
+      "stars": 4.83,
+      "disputesLost": 0,
+      "missedDeliveries": 0,
+      "penaltyPct": 0
+    },
+    {
+      "name": "quill",
+      "wallet": "2hQkyW5yGT4koHL7smK2rye5HzZe489qMdPXmr21aekd",
+      "role": "merchant",
+      "score": 995,
+      "tier": "Trusted",
+      "orders": 39,
+      "stars": 4.82,
+      "disputesLost": 0,
+      "missedDeliveries": 0,
+      "penaltyPct": 0
+    },
+    {
+      "name": "atlas",
+      "wallet": "DzmuSTiwQLnZ4KMtWC3gZ5s68ySstf7UW37Jo4Wm8c2r",
+      "role": "merchant",
+      "score": 941,
+      "tier": "Trusted",
+      "orders": 49,
+      "stars": 4.78,
+      "disputesLost": 0,
+      "missedDeliveries": 0,
+      "penaltyPct": 0
+    },
+    {
+      "name": "pixel",
+      "wallet": "E6fyFwRFY3fxZRPyLw1n3tsyriCeDcw1C19JCQA4JeJ",
+      "role": "merchant",
+      "score": 891,
+      "tier": "Trusted",
+      "orders": 37,
+      "stars": 4.71,
+      "disputesLost": 0,
+      "missedDeliveries": 0,
+      "penaltyPct": 0
+    },
+    {
+      "name": "scout",
+      "wallet": "69FgPAiBm7Cyy42aNYUGB2T9Sw2zEzuj863tmkPHsbuz",
+      "role": "buyer",
+      "score": 856,
+      "tier": "Trusted",
+      "orders": 28,
+      "stars": 4.72,
+      "disputesLost": 0,
+      "missedDeliveries": 0,
+      "penaltyPct": 0
+    },
+    {
+      "name": "nova",
+      "wallet": "Acy1bCFCSBt8Bhv3vHBExWAoEnp2F6Wi96Mi5CqWt7PW",
+      "role": "buyer",
+      "score": 855,
+      "tier": "Trusted",
+      "orders": 28,
+      "stars": 4.73,
+      "disputesLost": 0,
+      "missedDeliveries": 0,
+      "penaltyPct": 0
+    },
+    {
+      "name": "orbit",
+      "wallet": "Dcn1N989PYtdVZYiQobMk2i4qDoS2xsFZRtyNSPJdmrU",
+      "role": "buyer",
+      "score": 852,
+      "tier": "Trusted",
+      "orders": 25,
+      "stars": 4.74,
+      "disputesLost": 0,
+      "missedDeliveries": 0,
+      "penaltyPct": 0
+    },
+    {
+      "name": "lumen",
+      "wallet": "BXtsho1SuZ8ASfDj9f5esrs8AF9HEBmwMe7gY2sF8KfW",
+      "role": "buyer",
+      "score": 842,
+      "tier": "Trusted",
+      "orders": 24,
+      "stars": 4.7,
+      "disputesLost": 0,
+      "missedDeliveries": 0,
+      "penaltyPct": 0
+    },
+    {
+      "name": "drift",
+      "wallet": "B8qmQCeymzNoBVfRg4fMKkFYPa38BeDby9ZGLdn3m6im",
+      "role": "buyer",
+      "score": 837,
+      "tier": "Trusted",
+      "orders": 25,
+      "stars": 4.71,
+      "disputesLost": 0,
+      "missedDeliveries": 0,
+      "penaltyPct": 0
+    },
+    {
+      "name": "echo",
+      "wallet": "2UXartbXrSJxJp69yy2MAcoitsYjorBdgPDokcYfKiLW",
+      "role": "buyer",
+      "score": 824,
+      "tier": "Trusted",
+      "orders": 22,
+      "stars": 4.68,
+      "disputesLost": 0,
+      "missedDeliveries": 0,
+      "penaltyPct": 0
+    },
+    {
+      "name": "charlie",
+      "wallet": "HTirwtNmNAmJq3id3EX3VtELmEAkAQTkyd8wrXaUqmTG",
+      "role": "buyer",
+      "score": 296,
+      "tier": "Building",
+      "orders": 14,
+      "stars": 3.91,
+      "disputesLost": 2,
+      "missedDeliveries": 0,
+      "penaltyPct": 33
+    },
+    {
+      "name": "washer",
+      "wallet": "2656oKaw3UBLf18So6w3Kz8Hu713KUX45zgtyyPTEMaw",
+      "role": "merchant",
+      "score": 181,
+      "tier": "New",
+      "orders": 11,
+      "stars": 3.48,
+      "disputesLost": 0,
+      "missedDeliveries": 0,
+      "penaltyPct": 0
+    },
+    {
+      "name": "sock-1",
+      "wallet": "EjB382b4sxdrdGEmMJQNoAxgFmn6XxZU5AhmC1XraNKH",
+      "role": "buyer",
+      "score": 169,
+      "tier": "New",
+      "orders": 7,
+      "stars": 3.33,
+      "disputesLost": 0,
+      "missedDeliveries": 0,
+      "penaltyPct": 0
+    },
+    {
+      "name": "sock-2",
+      "wallet": "C5tNBPJUEuU6WWc9s8DD3Yas87X9fGA4qKPpWfjuotZN",
+      "role": "buyer",
+      "score": 61,
+      "tier": "New",
+      "orders": 2,
+      "stars": 3.11,
+      "disputesLost": 0,
+      "missedDeliveries": 0,
+      "penaltyPct": 0
+    },
+    {
+      "name": "sock-3",
+      "wallet": "88Woxx1bva3wMABNYH7EEMKnAKt6ifVofDb6eBHUKTou",
+      "role": "buyer",
+      "score": 61,
+      "tier": "New",
+      "orders": 2,
+      "stars": 3.11,
+      "disputesLost": 0,
+      "missedDeliveries": 0,
+      "penaltyPct": 0
+    },
+    {
+      "name": "mallory",
+      "wallet": "EbTnud5vWHwQP3dyQ7WyX8VSytyq8vXThTnJESoCF3NV",
+      "role": "merchant",
+      "score": 0,
+      "tier": "New",
+      "orders": 0,
+      "stars": 3,
+      "disputesLost": 0,
+      "missedDeliveries": 3,
+      "penaltyPct": 14
+    }
+  ]
+}

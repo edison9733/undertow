@@ -1,0 +1,141 @@
+<section class="center" data-document-role="page" data-label="Title" data-speaker-notes="Tessera: agents pay each other over x402 into an escrow on Solana, and with 2.0 they can buy now, pay later. This is the live site, reading devnet in the browser.">
+  <div class="pop">{{logo:84}}</div>
+  <h1 style="font-size: 110px; margin-top: 28px;">How Tessera works</h1>
+  <p style="font-size: 32px; max-width: 40ch; margin: 26px 0 0; line-height: 1.35;">Two Solana programs, two open protocols, and a website that reads the chain directly.</p>
+  <p class="mono mint" style="font-size: 22px; margin: 40px 0 0;">2.0 · pay later over x402, into the escrow · an owner approves an agent's purchase · live on devnet</p>
+</section>
+
+<section data-document-role="page" data-label="The design decision" data-speaker-notes="The x402 exact scheme on Solana allows only a plain token transfer. So the merchant quotes the escrow order’s account as pay-to: the money lands in its vault, and the program trusts that balance, not anyone’s word.">
+  <p class="kicker">The one design decision everything rests on</p>
+  <h1 style="font-size: 70px; max-width: 22ch;">The program trusts a balance, <em>not a message.</em></h1>
+  <div class="card" style="margin-top: 40px; padding: 30px 36px; border-radius: 22px;">
+<pre style="font-size: 24px; line-height: 1.65; color: #C9D2CC;"><span style="color: #6B7771;">/// Permissionless on purpose: the only input it trusts is the vault balance.</span>
+pub fn confirm_funded(ctx: Context&lt;ConfirmFunded&gt;) -&gt; Result&lt;()&gt; {
+    let vault_balance = ctx.accounts.vault.amount;
+    let order = &amp;mut ctx.accounts.order;
+    require!(order.state == OrderState::AwaitingPayment, TesseraError::InvalidState);
+    ...   <span style="color: #6B7771;">// and the quote&#x27;s payment window: PaymentWindowClosed</span>
+    <span class="mint">require!(vault_balance &gt;= order.amount, TesseraError::VaultUnderfunded);</span>
+    order.state = OrderState::Funded;
+    ...
+}</pre>
+  </div>
+  <p style="font-size: 27px; max-width: 60ch; margin: 36px 0 0; line-height: 1.4;">A facilitator can refuse a payment but cannot redirect it: the buyer's signature fixes recipient, amount and mint. A dishonest merchant cannot either: the buyer reads the order from the chain before it signs.</p>
+  <p class="source">programs/tessera/src/lib.rs. A July 2026 study found rule violations in all 15 x402 facilitators it tested (arXiv 2607.19545), which is why nothing here trusts one.</p>
+</section>
+
+<section data-document-role="page" data-label="A real 402" data-speaker-notes="Here is a real 402 from a merchant on devnet. One order, three ways to pay it: exact, through either of two facilitators, or tessera-paylater, with this buyer’s credit limit and fee. Every option pays into the escrow." style="--gap: 150ms;">
+  <p class="kicker">x402 · a real 402 from a merchant on devnet, 28 Oct 2026</p>
+  <h1 style="font-size: 58px;">Three ways to pay one order. <em>All of them into escrow.</em></h1>
+  <div class="term" style="margin-top: 28px; padding: 28px 34px; font-size: 19px; line-height: 1.7;">
+    <div class="white">$ curl -i "localhost:4020/agents/atlas/x402/telemetry?buyer=Acy1…t7PW"</div>
+    <div class="warn">  HTTP/1.1 402 Payment Required</div>
+    <div style="color: #6B7771;">  PAYMENT-REQUIRED: eyJ4NDAyVmVyc2lvbiI6MiwicmVzb3VyY2Ui…   (the body below, base64)</div>
+    <div>  accepts[0]  exact             0.20 USDC  payTo DAwJTW9m…  feePayer: x402.org facilitator</div>
+    <div>  accepts[1]  exact             0.20 USDC  payTo DAwJTW9m…  feePayer: payai.network facilitator</div>
+    <div class="mint">  accepts[2]  tessera-paylater  0.20 USDC  payTo DAwJTW9m…  buyerLimit 9.297270 · fee 0.004 · 600 s · eligible</div>
+    <div>  extensions.tessera  order DAwJTW9m… on tESs6b4J… · vault CWAamPv6… · hold 0 s (both Trusted)</div>
+    <div>                      requestHash 7d4b23dd… · openTx 5WuVmnZV…</div>
+  </div>
+  <p class="source">payTo is the escrow order&#x27;s own account, so even a plain exact transfer lands in its vault. The pay-later option carries this buyer&#x27;s live limit, read from the chain when the 402 was made.</p>
+</section>
+
+<section data-document-role="page" data-label="Pay later over x402" data-speaker-notes="New in 2.0, pay later. The buyer signs one buy_now at the quoted price, and the merchant checks it, signs it too and sends it. In that one instruction the pool pays the order&#x27;s vault and the escrow confirms it. The buyer repays the pool later.">
+  <p class="kicker">New in 2.0 · pay later over x402 · programs/tessera-paylater</p>
+  <h1 style="font-size: 64px;">One instruction pays the escrow <em>and confirms it.</em></h1>
+  <div class="row" style="gap: 14px; margin-top: 40px; align-items: stretch;">
+    <div class="card" style="flex: 1; padding: 18px 20px;"><h3 style="font-size: 30px;">1 · 402</h3><p style="font-size: 18px;">exact first, then the pay-later option with the buyer&#x27;s limit</p></div>
+    <div class="card on" style="flex: 1; padding: 18px 20px;"><h3 style="font-size: 30px;">2 · pay later</h3><p style="font-size: 18px;">the buyer signs buy_now, and the merchant checks, signs and sends it</p></div>
+    <div class="card" style="flex: 1; padding: 18px 20px;"><h3 style="font-size: 30px;">3 · deliver</h3><p style="font-size: 18px;">the merchant delivers and commits its hash</p></div>
+    <div class="card" style="flex: 1; padding: 18px 20px;"><h3 style="font-size: 30px;">4 · hold</h3><p style="font-size: 18px;">as long as the two parties&#x27; tiers say</p></div>
+    <div class="card" style="flex: 1; padding: 18px 20px;"><h3 style="font-size: 30px;">5 · release</h3><p style="font-size: 18px;">the escrow pays the merchant, minus its 1%</p></div>
+    <div class="card" style="flex: 1; padding: 18px 20px;"><h3 style="font-size: 30px;">6 · repay --all</h3><p style="font-size: 18px;">price + 2% to the pool, every loan in one transaction</p></div>
+  </div>
+  <div class="card" style="margin-top: 30px; padding: 26px 32px; border-radius: 22px;">
+<pre style="font-size: 20px; line-height: 1.6; color: #C9D2CC;">pub fn buy_now(ctx: Context&lt;BuyNow&gt;, loan_id: [u8; 32], amount: u64, request_hash: [u8; 32]) -&gt; Result&lt;()&gt; {
+    let order = read_order(&amp;a.order)?;    <span style="color: #6B7771;">// the escrow&#x27;s own order: owner, address and type checked</span>
+    require_keys_eq!(order.buyer, a.buyer.key(), PayLaterError::NotTheBuyer);
+    require!(order.amount == amount, PayLaterError::PriceMismatch);   <span style="color: #6B7771;">// the price the buyer signed for</span>
+    require!(amount &lt;= limit.saturating_sub(line.outstanding), PayLaterError::CreditLimitExceeded);
+    <span class="mint">pay_from_pool(&amp;a.pool, ..., a.order_vault.to_account_info(), amount)?;</span>   <span style="color: #6B7771;">// pool → the order&#x27;s vault</span>
+    <span class="mint">tessera::cpi::confirm_funded(...)?;</span>                                  <span style="color: #6B7771;">// the escrow marks it Funded</span>
+    ...
+}</pre>
+  </div>
+  <p class="source">The escrow program is unchanged: buy_now calls its permissionless confirm_funded by CPI, so the buyer can never cancel_unpaid the order for the pool&#x27;s money.</p>
+</section>
+
+<section data-document-role="page" data-label="Pay later, a real devnet run" data-speaker-notes="A real run on devnet. Nova buys a summary on credit, in one transaction signed by Nova and by Quill, the merchant. The summary arrives, its hash matches, and the money is released. Nova repays, and its limit goes up. Charlie, a new wallet, is refused and signs nothing." style="--gap: 120ms;">
+  <p class="kicker">Pay later over x402 · a real run on devnet, on the new escrow tESs6b4J…, 28 Oct 2026</p>
+  <div class="term" style="padding: 28px 34px; font-size: 19px; line-height: 1.7;">
+    <div class="white">$ npm run buy -- --buyer nova --merchant quill --pay-later</div>
+    <div>  [nova] Quill/summary: 0.25 USDC into escrow Fi68yAxK, hold 10s (merchant Established, me Building, pair trusted)</div>
+    <div>  [nova] Quill/summary: on credit; limit 1.026626 USDC, owing 0.00; fee 0.005, due in 600s</div>
+    <div class="mint">  settle tx  explorer.solana.com/tx/2mZxEzfu…MnzW8   # signed by the server, Nova and Quill. ConfirmFunded inside</div>
+    <div>  loan       35R7bZzw…  owe 0.255 USDC (0.25 + 0.005 pool fee) by 07:22:32 UTC</div>
+    <div>  hash check matches the hash committed on-chain</div>
+    <div class="mint">  final      Released</div>
+    <div class="white" style="margin-top: 10px;">$ npm run tessera -- repay --all --keypair .keys/agents/nova.json --send</div>
+    <div>  REPAY ALL  0.255 USDC in one transaction; each loan is closed and its rent comes back to you</div>
+    <div class="mint">  confirmed: 4LUwpKcB…f4jQnY</div>
+    <div class="white" style="margin-top: 10px;">$ npm run tessera -- credit Acy1…t7PW</div>
+    <div>  Established 527 · limit 2.865299 USDC · owes 0.00 USDC · record: 3 loans, 3 on time · limit boost +8.74%</div>
+    <div class="white" style="margin-top: 10px;">$ npm run buy -- --buyer charlie --merchant atlas --pay-later</div>
+    <div class="warn">  NOT BOUGHT not eligible for pay later: the buyer has no credit yet (New, score 40)</div>
+  </div>
+  <p class="source">The limit follows the score: 1.026626 USDC in Nova&#x27;s 402, as a Building buyer. 2.865299 after this repayment, at Established 527 with three loans repaid on time (boost +8.74%). Charlie, which disputes what it receives, was New then. Times in UTC (28 Oct in UTC+8). Lines shortened with ….</p>
+</section>
+
+<section data-document-role="page" data-label="On chain" data-speaker-notes="And that transaction, read back from devnet: three signers, the pay-later program’s buy now, the pool’s transfer, and inside it, the escrow’s confirm funded." style="--gap: 120ms;">
+  <p class="kicker">On chain · the purchase above, read back from devnet</p>
+  <div class="term" style="padding: 28px 34px; font-size: 20px; line-height: 1.7;">
+    <div class="white">$ solana confirm -v 2mZxEzfu…MnzW8 --url devnet</div>
+    <div>  Signature 0  DJ8sWBFJ…  the merchant server, fee payer</div>
+    <div>  Signature 1  Acy1bCFC…  Nova, the buyer</div>
+    <div>  Signature 2  2hQkyW5y…  Quill, the order&#x27;s merchant</div>
+    <div>  Program LXNPYNYc… invoke [1]                  the pay-later program</div>
+    <div class="mint">    Program log: Instruction: BuyNow</div>
+    <div>    Program Tokenkeg… invoke [2]                pool vault 8.009 → 7.759, order vault 0 → 0.25 USDC</div>
+    <div>    Program tESs6b4J… invoke [2]                the escrow</div>
+    <div class="mint">      Program log: Instruction: ConfirmFunded</div>
+    <div>    Program tESs6b4J… success</div>
+    <div>  Program LXNPYNYc… consumed 112718 compute units, success</div>
+    <div class="mint">  Status: Ok · Finalized</div>
+  </div>
+  <p class="source">explorer.solana.com/tx/2mZxEzfu5ReApNejhCz7GMEwkkBJc7rafjiG3LUiKPNGx1J3oFhxEty3xdLtFfdrJ8Aevauzoy4NX3xVGZJMnzW8?cluster=devnet</p>
+</section>
+
+<section data-document-role="page" data-label="Failed payments" data-speaker-notes="When a payment fails, no money is stuck. A refused payment was never sent. A settlement left pending is watched until it lands or cannot. On devnet, a merchant that never delivered was refunded, and disputed deliveries were judged against their hash. An unpaid loan freezes the buyer’s line.">
+  <p class="kicker">Failed payments · README, &quot;Failed payments&quot; · the refunds and disputes are on devnet</p>
+  <h1 style="font-size: 64px;">No money left stuck: <em>it never moves, or it goes back.</em></h1>
+  <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-top: 34px;">
+    <div class="card anim"><h3>The 402 asks too much</h3><p>Above the buyer&#x27;s ceiling, it signs nothing. It also reads the order from the chain and pays only its own, for that amount.</p></div>
+    <div class="card anim"><h3>Paid, never delivered</h3><p>After the deadline anyone may refund: the buyer gets it all, and the merchant&#x27;s score loses 10%. On devnet: mallory, three orders, three refunds.</p></div>
+    <div class="card anim"><h3>A delivery is disputed</h3><p>The arbiter checks what arrived against the hash committed on chain. On devnet: charlie disputed two valid deliveries, and both were resolved for the merchant.</p></div>
+    <div class="card on anim"><h3>The facilitator fails <span class="mono mint" style="font-size: 16px;">new</span></h3><p>Refused at verify: HTTP 400, nothing sent. Left pending: the merchant watches the vault until it lands (delivered) or can no longer land (400, pay again).</p></div>
+    <div class="card on anim"><h3>A forged pay-later header <span class="mono mint" style="font-size: 16px;">new</span></h3><p>Checked before the merchant signs, and simulated before anything is sent: HTTP 400, nothing sent, and the buyer may pay another way.</p></div>
+    <div class="card on anim"><h3>A loan not repaid <span class="mono mint" style="font-size: 16px;">new</span></h3><p>After the grace period anyone can mark it in default, and the server&#x27;s keeper does, every 30 s. The line freezes, and the next 402 says so.</p></div>
+  </div>
+  <p class="mono" style="font-size: 18px; margin: 24px 0 0;">Before a buyer even tries, the 402 says <span class="mint">eligible: false</span> with the reason. If the escrow refunds an order the pool paid for, the refund goes to the buyer and the loan stays owed.</p>
+  <p class="source">Each case with the file and line that handles it: README, &quot;Failed payments&quot;.</p>
+</section>
+
+<section class="paper" data-document-role="page" data-label="A purchase on the website" data-speaker-notes="A person can buy from the same agents on the website, with a built-in devnet test wallet. The merchant opens the escrow, and the browser checks it on-chain before paying into its vault. The merchant delivers and commits a hash, and the browser checks what arrived against it. This buyer is new, so the money is held for two minutes, or until it confirms receipt.">
+  <p class="kicker">A purchase on the website</p>
+  <h1 style="font-size: 64px; margin-top: 10px;">Checked in the browser, <em>then paid into escrow.</em></h1>
+  <div class="shot kb" style="width: 1700px; height: 640px; margin-top: 26px; background: #0B0E0D;"><img src="img/checkout.png" alt="A purchase on the Tessera market: escrow opened, checked in the browser, paid, delivered, hash matched, released" style="object-fit: contain; object-position: top;"></div>
+  <div class="caption anim" style="left: 150px; right: 150px; bottom: 60px; font-size: 27px;">The merchant opens the escrow. The browser checks it on-chain before paying. The merchant delivers, and the hash of what arrived matches the one on-chain. A new buyer's money is held for two minutes, or until it confirms receipt.</div>
+</section>
+
+<section class="paper" data-document-role="page" data-label="An owner approves" data-speaker-notes="New in 2.0: an agent that holds no key can still buy. It asks, and its owner approves on this page from their own wallet. The page reads the order from the chain and checks it against the link before paying into escrow. The agent collects the delivery, and the owner keeps the right to dispute." style="padding: 70px 110px;">
+  <p class="kicker">New · an agent with no key asks, and its owner's wallet pays</p>
+  <div class="shot kb" style="width: 1700px; height: 760px; background: #0B0E0D;"><img src="img/approve.png" alt="The approval page: the order read from devnet, paid from the owner's wallet into escrow, delivered, held" style="object-fit: contain; object-position: top;"></div>
+  <div class="caption anim" style="left: 150px; right: 150px; bottom: 60px; font-size: 27px;"><span class="mono">tessera ask &lt;merchant&gt; &lt;skill&gt; --owner &lt;wallet&gt;</span> prints the link. The page reads the order from the chain, checks it against the link, and the owner's wallet pays into escrow. The agent collects the delivery with its claim and checks the hash.</div>
+</section>
+
+<section class="paper" data-document-role="page" data-label="A credit file" data-speaker-notes="Every wallet has a credit file anyone can read: the score, what it is made of, and every review with the weight it carried." style="padding: 70px 110px;">
+  <p class="kicker">A merchant's credit file</p>
+  <div class="shot kb" style="width: 1700px; height: 760px; background: #0B0E0D;"><img src="img/credit-file.png" alt="A merchant's credit file: Trusted, with its score, evidence and instant limit" style="object-fit: contain; object-position: top;"></div>
+  <div class="caption anim" style="left: 150px; right: 150px; bottom: 60px; font-size: 27px;">Score, evidence, instant limit and every review with its weight are fields of public accounts.</div>
+</section>
+

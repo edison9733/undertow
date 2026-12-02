@@ -1,0 +1,154 @@
+{
+  "cluster": "devnet",
+  "program": "tESs6b4JFTWoNnELMa4KSxPuJDSRaLAtCSUr8BGY6ry",
+  "deployedAt": "2026-10-28T06:18:43.000Z",
+  "lastDeploy": {
+    "slot": "515961506",
+    "time": "2026-10-28T06:18:43.000Z",
+    "build": "eca65b0",
+    "tx": "34QUoV5GAC7yNY9k1Wz7UFeD7fjygddE5q7M9eJdkPwwDtZb745aiWEQd8zuSQSTWmvaPes4p73NdWs5VZBMxwQW",
+    "upgradeAuthority": "EoNCoL8tDGKpiyyycESkheuMPcQNpLJrAXqjQUCQCCY6",
+    "maxLen": 500000
+  },
+  "config": "CvyxNt9ktt4uUMq83jZHbbqzJdNR9Tvd6YBq1ER7FPmS",
+  "mint": "4zMMC9srt5Ri5X14GAgXhaHii3GnPAEERYPJgZJDncDU",
+  "feeBps": 100,
+  "authority": "EoNCoL8tDGKpiyyycESkheuMPcQNpLJrAXqjQUCQCCY6",
+  "arbiter": "72noGuXbToPzDMC29LRFTit8WxMFiiSPFRygoG597f7a",
+  "treasury": "3st9cGR4duuiUR1TjCmFmyWWFQp4KMpBAfXkKTnLRAxd",
+  "server": "DJ8sWBFJT5oFW2MTyX1Zok5JWt6QPS3Uang3hHXwcM4R",
+  "agents": {
+    "atlas": {
+      "address": "DzmuSTiwQLnZ4KMtWC3gZ5s68ySstf7UW37Jo4Wm8c2r",
+      "role": "merchant",
+      "title": "Atlas: Solana network telemetry",
+      "behaviour": "honest"
+    },
+    "quill": {
+      "address": "2hQkyW5yGT4koHL7smK2rye5HzZe489qMdPXmr21aekd",
+      "role": "merchant",
+      "title": "Quill: text summaries",
+      "behaviour": "honest"
+    },
+    "vera": {
+      "address": "93YALFSrr5dBp1FuZsFRPVeM3w6i3ovrg97PZ9SWVGJk",
+      "role": "merchant",
+      "title": "Vera: Tessera credit reports",
+      "behaviour": "honest"
+    },
+    "pixel": {
+      "address": "E6fyFwRFY3fxZRPyLw1n3tsyriCeDcw1C19JCQA4JeJ",
+      "role": "merchant",
+      "title": "Pixel: generated identicons",
+      "behaviour": "honest"
+    },
+    "scout": {
+      "address": "69FgPAiBm7Cyy42aNYUGB2T9Sw2zEzuj863tmkPHsbuz",
+      "role": "buyer",
+      "title": "Scout: research agent",
+      "behaviour": "honest"
+    },
+    "nova": {
+      "address": "Acy1bCFCSBt8Bhv3vHBExWAoEnp2F6Wi96Mi5CqWt7PW",
+      "role": "buyer",
+      "title": "Nova: trading agent",
+      "behaviour": "honest"
+    },
+    "orbit": {
+      "address": "Dcn1N989PYtdVZYiQobMk2i4qDoS2xsFZRtyNSPJdmrU",
+      "role": "buyer",
+      "title": "Orbit: monitoring agent",
+      "behaviour": "honest"
+    },
+    "lumen": {
+      "address": "BXtsho1SuZ8ASfDj9f5esrs8AF9HEBmwMe7gY2sF8KfW",
+      "role": "buyer",
+      "title": "Lumen: content agent",
+      "behaviour": "honest"
+    },
+    "drift": {
+      "address": "B8qmQCeymzNoBVfRg4fMKkFYPa38BeDby9ZGLdn3m6im",
+      "role": "buyer",
+      "title": "Drift: data agent",
+      "behaviour": "honest"
+    },
+    "echo": {
+      "address": "2UXartbXrSJxJp69yy2MAcoitsYjorBdgPDokcYfKiLW",
+      "role": "buyer",
+      "title": "Echo: support agent",
+      "behaviour": "honest"
+    },
+    "mallory": {
+      "address": "EbTnud5vWHwQP3dyQ7WyX8VSytyq8vXThTnJESoCF3NV",
+      "role": "merchant",
+      "title": "Mallory: takes orders, never delivers",
+      "behaviour": "no-show"
+    },
+    "charlie": {
+      "address": "HTirwtNmNAmJq3id3EX3VtELmEAkAQTkyd8wrXaUqmTG",
+      "role": "buyer",
+      "title": "Charlie: disputes what it received",
+      "behaviour": "friendly-fraud"
+    },
+    "washer": {
+      "address": "2656oKaw3UBLf18So6w3Kz8Hu713KUX45zgtyyPTEMaw",
+      "role": "merchant",
+      "title": "Washer: wash-trades with its own wallets",
+      "behaviour": "ring-merchant"
+    },
+    "sock-1": {
+      "address": "EjB382b4sxdrdGEmMJQNoAxgFmn6XxZU5AhmC1XraNKH",
+      "role": "buyer",
+      "title": "Sock puppet 1",
+      "behaviour": "ring-buyer"
+    },
+    "sock-2": {
+      "address": "C5tNBPJUEuU6WWc9s8DD3Yas87X9fGA4qKPpWfjuotZN",
+      "role": "buyer",
+      "title": "Sock puppet 2",
+      "behaviour": "ring-buyer"
+    },
+    "sock-3": {
+      "address": "88Woxx1bva3wMABNYH7EEMKnAKt6ifVofDb6eBHUKTou",
+      "role": "buyer",
+      "title": "Sock puppet 3",
+      "behaviour": "ring-buyer"
+    }
+  },
+  "payLater": {
+    "program": "LXNPYNYcjv1G3HEJzurFrnj11NGnriy5xxqKSeTQU7D",
+    "authority": "EoNCoL8tDGKpiyyycESkheuMPcQNpLJrAXqjQUCQCCY6",
+    "pool": "GNf8LpVeJ6ayrVMqABpU1nAHW9ZX7upC2aGqcumWF5Qq",
+    "vault": "DK9angk2VJ43sUaUgJB9wpvDmjh4zroVj8zC2UYTXsgV",
+    "deployedAt": "2026-10-27",
+    "lastDeploy": {
+      "slot": "515961295",
+      "time": "2026-10-28T06:17:53.000Z",
+      "build": "eca65b0",
+      "tx": "3YJDEfVq961AwaqKYFwoDRxEfDwJDmLUvXFNHVBjWyGzL9J1U5UrFomjNTLUoxmSG1QN1X1vXunTJBdSwwmp1XgG"
+    },
+    "params": {
+      "tierLimit": [
+        "0",
+        "2000000",
+        "5000000",
+        "10000000"
+      ],
+      "stepBps": 2500,
+      "maxBoostBps": 10000,
+      "termSecs": 600,
+      "graceSecs": 60,
+      "feeBps": 200,
+      "minMerchantTier": 1,
+      "minLoan": "1000"
+    }
+  },
+  "retired": {
+    "note": "The version 1 escrow. Its upgrade key, config authority and arbiter are lost, so it runs the 4 October build of c6dbcd7 for good (B13 and B16 open, disputes unresolvable). Replaced on 28 October 2026; its accounts stay readable as history.",
+    "program": "TessSeP5QV5Bxpvm73iEefdsTjgtTEokKSx7jqFn1CQ",
+    "config": "DgwhgcXkhNwpouzppHdF7KNACA14U1JWPccFH5ZGeNE2",
+    "authority": "5i7zzV9hQUCbpg8MXSNJB3QQkL6zscDd8VQKow46vg7E",
+    "arbiter": "3GydKy3acrVxvwyF26oDMwvbxVjrQ5yBDEc1GzUoVKz2",
+    "treasury": "2n9iDG52o2oqqdUEbaGEbjYEtyA4Lk4SZb4bsyJ4XPoi"
+  }
+}

@@ -1,0 +1,37 @@
+# Rust / Anchor
+target/
+**/*.rs.bk
+.anchor/
+test-ledger/
+.surfpool/
+
+# Node
+node_modules/
+dist/
+*.tsbuildinfo
+
+# Secrets. Keypairs are never committed; regenerate or restore them out of band.
+.env
+.env.*
+!.env.example
+.keys/
+*-keypair.json
+id.json
+wallet*.json
+deployer.json
+*.pem
+.vercel/
+
+# Local state
+*.db
+*.log
+.DS_Store
+.idea/
+.vscode/
+
+# The merchant server's delivery records (the arbiter's evidence)
+.data/
+
+# Local assistant configuration
+.claude/
+skills-lock.json

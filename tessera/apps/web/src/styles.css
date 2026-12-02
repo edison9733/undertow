@@ -1,0 +1,321 @@
+@import "tailwindcss";
+
+/*
+ * Two surfaces. "Paper" carries the argument: warm, serif, lots of air.
+ * "Night" carries the evidence: live chain data in mono on near-black.
+ *
+ * Tier colours are an ordinal ramp in one hue, validated on each surface
+ * (monotone lightness, light end above 2:1). Tiers are always also shown as
+ * pips and a label, never by colour alone. Chart series use a categorical
+ * palette validated for colour-blind separation on the night surface.
+ */
+@theme {
+  --font-display: "Bricolage Grotesque", "Geist", ui-sans-serif, system-ui, sans-serif;
+  --font-sans: "Geist", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-mono: "Geist Mono", ui-monospace, "SF Mono", Menlo, monospace;
+
+  --color-paper: #0B0E0D;
+  --color-paper-2: #101513;
+  --color-paper-3: #1A211E;
+  --color-ink: #E8EDE9;
+  --color-ink-2: #A3ADA7;
+  --color-ink-3: #86918B;
+  --color-line: #232C28;
+
+  --color-night: #0B0E0D;
+  --color-night-2: #101513;
+  --color-night-3: #1A211E;
+  --color-night-line: #232C28;
+  --color-fog: #A3ADA7;
+  --color-fog-2: #86918B;
+
+  --color-mint: #5EE6AB;
+  --color-mint-2: #4fd19a;
+  --color-lilac: #dccbff;
+
+  /* ordinal tier ramp, light surface: New -> Trusted */
+  --color-tier-l0: #35705a;
+  --color-tier-l1: #2f9e73;
+  --color-tier-l2: #5EE6AB;
+  --color-tier-l3: #b9f8da;
+  /* ordinal tier ramp, dark surface: New -> Trusted */
+  --color-tier-d0: #35705a;
+  --color-tier-d1: #2f9e73;
+  --color-tier-d2: #4fd19a;
+  --color-tier-d3: #b9f8da;
+
+  /* categorical series, dark surface (fixed order) */
+  --color-s1: #3987e5;
+  --color-s2: #d95926;
+  --color-s3: #199e70;
+  --color-s4: #c98500;
+
+  /* status, always shipped with a label */
+  --color-good: #5EE6AB;
+  --color-warn: #fab219;
+  --color-serious: #ec835a;
+  --color-critical: #d03b3b;
+
+  --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+html {
+  background: var(--color-paper);
+  color: var(--color-ink);
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+  scroll-behavior: smooth;
+}
+
+body {
+  margin: 0;
+  min-height: 100dvh;
+  overflow-x: hidden;
+}
+
+::selection {
+  background: var(--color-mint);
+  color: #03140C;
+}
+
+.display {
+  font-family: var(--font-display);
+  font-weight: 700;
+  letter-spacing: -0.04em;
+  line-height: 1.02;
+  text-wrap: balance;
+}
+
+/* The accented words of a heading: the home page's mint, upright. */
+.display em {
+  font-style: normal;
+  font-weight: 700;
+  color: var(--color-mint);
+}
+
+.mono {
+  font-family: var(--font-mono);
+  font-feature-settings: "zero", "ss01";
+  letter-spacing: -0.01em;
+}
+
+.eyebrow {
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+.wrap {
+  width: min(1180px, 100% - 2.5rem);
+  margin-inline: auto;
+}
+
+.night {
+  background: var(--color-night);
+  color: var(--color-fog);
+}
+
+/* a faint dot grid, the only texture on the night surface */
+.gridded {
+  background-image: radial-gradient(circle at 1px 1px, rgba(201, 198, 182, 0.09) 1px, transparent 0);
+  background-size: 22px 22px;
+}
+
+.card {
+  border: 1px solid var(--color-line);
+  border-radius: 24px;
+  background: #0F1412;
+}
+
+.night .card,
+.card-night {
+  border: 1px solid var(--color-night-line);
+  border-radius: 18px;
+  background: var(--color-night-2);
+}
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  border-radius: 999px;
+  padding: 0.7rem 1.15rem;
+  font-size: 0.95rem;
+  font-weight: 500;
+  line-height: 1;
+  cursor: pointer;
+  transition: transform 0.25s var(--ease-out-expo), background 0.2s, color 0.2s, border-color 0.2s;
+  border: 1px solid transparent;
+  white-space: nowrap;
+}
+
+.btn:active {
+  transform: scale(0.97);
+}
+
+.btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.btn-ink,
+.btn-mint {
+  background: var(--color-mint);
+  color: #03140C;
+  font-weight: 600;
+}
+
+.btn-ink:hover:not(:disabled),
+.btn-mint:hover:not(:disabled) {
+  background: #86F0C3;
+  transform: translateY(-1px);
+}
+
+.btn-ghost {
+  border-color: #303B36;
+  color: var(--color-ink);
+  background: transparent;
+}
+
+.btn-ghost:hover:not(:disabled) {
+  border-color: var(--color-mint);
+  color: var(--color-mint);
+}
+
+.night .btn-ghost {
+  border-color: var(--color-night-line);
+  color: var(--color-fog);
+}
+
+.night .btn-ghost:hover:not(:disabled) {
+  background: var(--color-night-3);
+  color: white;
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+.link {
+  text-decoration: underline;
+  text-decoration-color: color-mix(in oklab, currentColor 35%, transparent);
+  text-underline-offset: 3px;
+}
+
+.link:hover {
+  text-decoration-color: currentColor;
+}
+
+input,
+textarea,
+select {
+  font: inherit;
+}
+
+.field {
+  width: 100%;
+  border-radius: 12px;
+  border: 1px solid var(--color-line);
+  background: var(--color-paper-2);
+  color: var(--color-ink);
+  padding: 0.7rem 0.85rem;
+  outline: none;
+  transition: border-color 0.2s, box-shadow 0.2s;
+}
+
+.field:focus {
+  border-color: var(--color-mint);
+  box-shadow: 0 0 0 3px color-mix(in oklab, var(--color-mint) 30%, transparent);
+}
+
+:focus-visible {
+  outline: 2px solid var(--color-mint);
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+}
+
+/* scrollbars on night panels */
+.night *::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+.night *::-webkit-scrollbar-thumb {
+  background: var(--color-night-line);
+  border-radius: 8px;
+}
+
+/* the playground's sliders: a thick track and a thumb big enough to grab */
+.range {
+  width: 100%;
+  height: 28px;
+  background: transparent;
+  cursor: pointer;
+  -webkit-appearance: none;
+  appearance: none;
+}
+.range::-webkit-slider-runnable-track {
+  height: 8px;
+  border-radius: 8px;
+  background: linear-gradient(to right, #5EE6AB var(--fill, 0%), #232C28 var(--fill, 0%));
+}
+.range::-moz-range-track {
+  height: 8px;
+  border-radius: 8px;
+  background: #232C28;
+}
+.range::-moz-range-progress {
+  height: 8px;
+  border-radius: 8px;
+  background: #5EE6AB;
+}
+.range::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  width: 26px;
+  height: 26px;
+  margin-top: -9px;
+  border-radius: 50%;
+  background: #5EE6AB;
+  border: 4px solid #0F1412;
+  box-shadow: 0 1px 4px rgba(20, 19, 15, 0.35);
+}
+.range::-moz-range-thumb {
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: #5EE6AB;
+  border: 4px solid #0F1412;
+  box-shadow: 0 1px 4px rgba(20, 19, 15, 0.35);
+}
+.range:focus-visible {
+  outline: 2px solid #5EE6AB;
+  outline-offset: 4px;
+  border-radius: 8px;
+}
+
+/* The accented words in the home page headline: italic, in a slow green shimmer. */
+.hero-accent {
+  font-style: italic;
+  padding-right: 0.06em;
+  background: linear-gradient(100deg, #0f5c40 0%, #2f9e73 28%, #6fe0ad 50%, #2f9e73 72%, #0f5c40 100%);
+  background-size: 250% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  animation: hero-shimmer 7s ease-in-out infinite;
+}
+@keyframes hero-shimmer {
+  0%, 100% { background-position: 100% 0; }
+  50% { background-position: 0% 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .hero-accent { animation: none; }
+}
