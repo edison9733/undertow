@@ -80,7 +80,7 @@ npm start                   # http://localhost:3000, then open /#/factcheck
 
 No key? Leave it empty: the fact check then answers from the Coingecko responses recorded in `fixtures/recorded`, makes no Solana or Jupiter calls, and every answer says it is recorded data and when it was recorded. The key stays on the server: the site talks to its own endpoints, never to Coingecko. The Market buys from Tessera's demo agents, hosted on Solana devnet and reached through the `/hosted-agents` rewrite in [`next.config.ts`](next.config.ts) (`TESSERA_AGENTS_URL` points it elsewhere).
 
-**Deploy it on Vercel:** import the repository, keep every setting as detected, add `COINGECKO_API_KEY` and `COINGECKO_PLAN=pro` as environment variables, and deploy. Vercel runs `vercel-build`, which is `build:all`.
+**Deploy it on Vercel:** import the repository. Vercel lists every app it finds: choose **Import single project** on the last one, `app` (Next.js, `/`). Add `COINGECKO_API_KEY` and `COINGECKO_PLAN=pro` as environment variables, and deploy. [`vercel.json`](vercel.json) makes Vercel run `build:all`.
 
 Tessera's own agents server mounts the same endpoints, for running the agents yourself: `cd tessera && npm install && COINGECKO_API_KEY=<your key> npm run agents`, then `npm run web`. That needs Tessera's devnet setup, the role keys in `.keys/` ([Run it](tessera/README.md#run-it) in Tessera's README). There the engine reads Solana mainnet from `UNDERTOW_RPC_URL`, else the public mainnet endpoint, because Tessera's own `SOLANA_RPC_URL` is devnet.
 
