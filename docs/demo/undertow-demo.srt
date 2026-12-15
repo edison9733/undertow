@@ -167,13 +167,9 @@ It never signs or moves money.
 Coingecko shows what is real.
 
 43
-00:02:04,457 --> 00:02:05,944
+00:02:04,457 --> 00:02:05,933
 Solana confirms it.
 
 44
-00:02:05,944 --> 00:02:09,013
-And the money waits in escrow until you have checked.
-
-45
-00:02:09,013 --> 00:02:10,820
+00:02:05,933 --> 00:02:07,740
 This is Undertow.

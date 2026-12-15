@@ -20,4 +20,4 @@
 
 [mcp] And any AI agent can call it, through an MCP server with five read-only tools. It never signs or moves money.
 
-[end] Coingecko shows what is real. Solana confirms it. And the money waits in escrow until you have checked. This is Undertow.
+[end] Coingecko shows what is real. Solana confirms it. This is Undertow.

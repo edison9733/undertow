@@ -20,7 +20,7 @@ GitHub shows the dates: Tessera's last commit before this hackathon is [`3ab925b
 ### Try it
 
 - Live site: **<https://undertow-ivory.vercel.app/#/factcheck>**, the fact check on Tessera's website, on live data. The workbench is at [/workbench](https://undertow-ivory.vercel.app/workbench).
-- Demo video (2:11): [`docs/demo/undertow-demo.mp4`](docs/demo/undertow-demo.mp4), with [captions](docs/demo/undertow-demo.srt) and the [narration script](docs/demo/undertow-demo-narration.txt). Every check in it is a live run on 15 Dec 2026. The narration is a synthetic voice made with ElevenLabs (elevenlabs.io). TRUMP's real-volume share differs between scenes (12%, 19% and 15%) because each check reads its own sample of trades. _Hosted link added after upload._
+- Demo video (2:08): [`docs/demo/undertow-demo.mp4`](docs/demo/undertow-demo.mp4), with [captions](docs/demo/undertow-demo.srt) and the [narration script](docs/demo/undertow-demo-narration.txt). The website scenes were filmed on the live site above on 15 Dec 2026, and every answer in the video is a live one from that day; the goods checks and the token report show answers saved about 90 minutes earlier, so the numbers match the voice. The narration is a synthetic voice made with ElevenLabs (elevenlabs.io). TRUMP's real-volume share differs between scenes (12%, 19% and 18%) because each check reads its own sample of trades. _Hosted link added after upload._
 - Ways in: **Tessera's website**, the entry's website, with the fact check ([below](#tesseras-website-with-a-coingecko-fact-check)); Undertow's own **workbench** (`/workbench` on the same address: token reports, the live scan, the swap guard and the payment check); the **terminal**; and an **MCP server** that other AI agents call before they trade or pay.
 - A **payment check** for agents about to pay: it reads an x402 offer (a token, an amount and an address) and answers pay, pay through escrow, or don't pay, with the written rule behind every reason ([how it works](#before-the-money-moves-the-payment-check)).
 - And one for agents that pay for answers: a **token fact check** built to be sold by a merchant agent over x402 for 0.40 devnet USDC, through an escrow program on Solana that pays the seller only after the answer's hash is on-chain. It is tested end to end on a local validator; the hosted demo agents do not list it yet ([how it works](#sold-to-other-agents-the-token-fact-check)).
@@ -34,7 +34,7 @@ GitHub shows the dates: Tessera's last commit before this hackathon is [`3ab925b
 
 ![A token report: the verdict and the real-volume split, read from trades sampled across the day](docs/screenshots/report.png)
 
-_Screenshots taken on 15 Dec 2026, from live data. On-chain data powered by Coingecko API._
+_Screenshots of the live site, taken on 15 Dec 2026, from live data. On-chain data powered by Coingecko API._
 
 ---
 
