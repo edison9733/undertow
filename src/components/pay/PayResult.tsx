@@ -144,7 +144,7 @@ export function PayResult({ r, busy, onPickOption }: { r: PayResponse; busy: boo
             </dd>
           </div>
           <div>
-            <dt>Worth now</dt>
+            <dt>{r.dataMode === "replay" ? "Worth when recorded" : "Worth now"}</dt>
             <dd className={levelClass(rule("PAY-2")?.level)}>{m.paperUsd !== null ? usd(m.paperUsd) : "no price"}</dd>
           </div>
           {payer && m.maxUsd !== null && (

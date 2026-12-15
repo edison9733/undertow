@@ -49,7 +49,8 @@ async function answer(req: Request): Promise<Response> {
     // A refresh of the examples goes on after the answer is sent; without this, Vercel would stop it half-made.
     if (examples) after(goods.goodsExamplesSettled);
     // One live example serves every visitor, so let the CDN keep it; each visitor need not wait for a fresh one.
-    // Up to 35 minutes old, then: still within the hour in which goods count as fresh (RULES.goodsFreshHours).
+    // At most 20 minutes old here and 35 more there: within the hour in which goods count as fresh
+    // (RULES.goodsFreshHours), except while live data is failing.
     // The recording standing in for live data is not kept: the next visitor should get live data.
     if (examples && res.status === 200 && (fixed || !goods.goodsExamplesStandIn())) res.headers.set("cache-control", "public, max-age=0, s-maxage=300, stale-while-revalidate=1800");
     return res;

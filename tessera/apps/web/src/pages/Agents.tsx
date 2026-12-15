@@ -266,7 +266,7 @@ export function AgentProfile({ wallet }: { wallet: string }) {
           ) : (
             <>
               <div className="mono mt-6 text-[0.9rem]" style={{ color: '#86918B' }}>Reading this wallet's credit file from devnet…</div>
-              <p className="mt-4 text-[0.95rem]">If nothing appears, this wallet has no Tessera account yet: it scores 0 and is New.</p>
+              <p className="mt-4 text-[0.95rem]">The public devnet endpoint can be slow. This page fills in by itself when it answers.</p>
             </>
           )}
         </main>

@@ -2,7 +2,7 @@
 //
 //   <Src id="A1" />                  "Bitquery, Sep 2026", linked to the source, the claim as its title
 //   <Src id="A15" label="price list" />  the same link with other words (the title stays the claim)
-//   <Tag kind="run" />               "Running" (--clear)
+//   <Tag kind="run" />               "New" (--clear): the volume check
 //   <Tag kind="new" />               "New" (--accent)
 //   <Tag kind="devnet">Escrow on devnet</Tag>   any text, devnet colour (--ink-3)
 
@@ -22,9 +22,9 @@ export function Src({ id, label, className }: { id: EvidenceId; label?: string; 
 
 export type TagKind = "run" | "new" | "devnet";
 
-const TAG_TEXT: Record<TagKind, string> = { run: "Running", new: "New", devnet: "Devnet" };
+const TAG_TEXT: Record<TagKind, string> = { run: "New", new: "New", devnet: "Devnet" };
 
-/** What is built: Running (the volume check), New (the payment and recipient checks), Devnet (Tessera's escrow). */
+/** New: built from 2 December 2026 (the volume check, the payment and recipient checks). Devnet: Tessera's escrow. */
 export function Tag({ kind, children }: { kind: TagKind; children?: ReactNode }) {
   return <span className={`stag stag--${kind}`}>{children ?? TAG_TEXT[kind]}</span>;
 }

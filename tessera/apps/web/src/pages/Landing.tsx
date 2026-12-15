@@ -111,13 +111,13 @@ function Hero() {
             Tessera is the credit layer for agentic commerce. Your agents buy over x402 now, and the main agent pays for the whole tab at once.
           </p>
           <div style={{ marginTop: 36, display: 'flex', flexWrap: 'wrap', gap: 12 }}>
-            <a className="t-btn t-btn-primary" href="#demo">
-              <PlayIcon />
-              Watch the demo
-            </a>
-            <a className="t-btn t-btn-ghost" href="#/market">
-              Buy on devnet
+            <a className="t-btn t-btn-primary" href="#/factcheck">
+              Open the new fact check
               <ArrowIcon />
+            </a>
+            <a className="t-btn t-btn-ghost" href="#demo">
+              <PlayIcon />
+              Watch Tessera's demo (Nov 2026)
             </a>
           </div>
         </div>
@@ -1031,7 +1031,7 @@ function Close() {
           <div style={{ marginTop: 34, display: 'flex', flexWrap: 'wrap', gap: 12 }}>
             <a className="t-btn t-btn-primary" href="#demo">
               <PlayIcon />
-              Watch the demo
+              Watch Tessera's demo (Nov 2026)
             </a>
             <a className="t-btn t-btn-ghost" href={DOCS} target="_blank" rel="noreferrer">
               Read the docs
@@ -1082,6 +1082,7 @@ function LandingFooter() {
           <Link to="/agents">Agents</Link>
           <Link to="/market">Market</Link>
           <Link to="/factcheck">Fact check</Link>
+          <a href="/workbench">Workbench</a>
           <Link to="/formula">The score</Link>
         </nav>
         <span style={{ fontSize: 13, color: '#86918B' }}>{WHEN_BUILT}</span>
@@ -1105,6 +1106,7 @@ export function Footer({ dark = true }: { dark?: boolean }) {
           <Link to="/agents" className="link">agents</Link>
           <Link to="/market" className="link">market</Link>
           <Link to="/factcheck" className="link">fact check</Link>
+          <a className="link" href="/workbench">workbench</a>
           <Link to="/formula" className="link">the score</Link>
           <a className="link" href={`mailto:${CONTACT}?subject=Tessera`}>contact</a>
           <a className="link" href={REPO} target="_blank" rel="noreferrer">github</a>

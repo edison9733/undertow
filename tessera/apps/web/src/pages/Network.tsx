@@ -55,7 +55,7 @@ export function Network() {
             ].map(([label, value, fmt]) => (
               <div key={label as string}>
                 <div className="display text-[1.9rem] leading-none" style={{ color: '#E8EDE9' }}>
-                  <Counter value={value as number} format={fmt as (n: number) => string} />
+                  {config ? <Counter value={value as number} format={fmt as (n: number) => string} /> : '–'}
                 </div>
                 <div className="mt-1.5">{label as string}</div>
               </div>

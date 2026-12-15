@@ -47,9 +47,9 @@
   --font-display: var(--font-bricolage), var(--font-geist), ui-sans-serif, system-ui, sans-serif;
   --font-mono: var(--font-geist-mono), ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
 
-  --container: 1120px;
+  --container: 1228px; /* the content is 1180px wide, like the menu and the main site's pages */
   --gutter: 24px;
-  --nav-h: 58px;
+  --nav-h: 68px;
 
   color-scheme: dark;
 }
@@ -367,31 +367,195 @@ tbody.is-open .chev {
   }
 }
 
-/* ------------------------------------------------------------ nav and footer */
+/* ------------------------------------------------------------ menu and footer */
 
-.nav {
+/* The website's menu, the same on every page: sizes and colours are those of the main site's
+   (tessera/apps/web/src/components/Nav.tsx). Undertow's own tools are the row below it, .subnav. */
+.site {
   position: sticky;
   top: 0;
   z-index: 50;
-  background: rgb(11 14 13 / 0.8);
-  backdrop-filter: saturate(140%) blur(12px);
-  -webkit-backdrop-filter: saturate(140%) blur(12px);
-  border-bottom: 1px solid var(--line);
+  border-bottom: 1px solid transparent;
+  transition: background 0.3s, border-color 0.3s;
 }
 
-.nav-inner {
+.site--solid {
+  background: rgb(11 14 13 / 0.78);
+  border-color: var(--line);
+  backdrop-filter: blur(14px) saturate(1.4);
+  -webkit-backdrop-filter: blur(14px) saturate(1.4);
+}
+
+.site-inner {
+  width: min(1180px, 100% - 2.5rem);
+  height: var(--nav-h);
+  margin: 0 auto;
   display: flex;
   align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+}
+
+.site a:hover {
+  text-decoration: none;
+}
+
+.site-brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 44px;
+  color: var(--ink);
+  font-family: var(--font-display);
+  font-size: 1.35rem;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  line-height: 1.02;
+}
+
+.site-links {
+  display: none;
+  align-items: center;
   gap: 28px;
-  height: var(--nav-h);
+  white-space: nowrap;
+  font-size: 0.93rem;
+}
+
+.site-link {
+  position: relative;
+  padding: 4px 0;
+  color: var(--ink);
+}
+
+.site-link > span {
+  opacity: 0.68;
+}
+
+.site-link[aria-current="page"] > span {
+  opacity: 1;
+}
+
+.site-link[aria-current="page"]::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -2px;
+  height: 1.5px;
+  background: currentColor;
+}
+
+.site-new {
+  display: inline-block;
+  margin-left: 6px;
+  padding: 2px 6px;
+  border-radius: 4px;
+  background: var(--accent);
+  color: #03140c;
+  font-family: var(--font-mono);
+  font-size: 0.62rem;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  line-height: 1;
+  text-transform: uppercase;
+  vertical-align: 1px;
+}
+
+.site-side {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 12px;
+}
+
+.site-gh {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 40px;
+  color: var(--ink);
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  opacity: 0.75;
+}
+
+.site-gh:hover {
+  opacity: 1;
+}
+
+.site-menu-btn {
+  padding: 8px 14px;
+  border: 1px solid var(--line-2);
+  border-radius: 999px;
+  background: none;
+  color: var(--ink);
+  font: inherit;
+  font-size: 0.88rem;
+  line-height: 1.5;
+  cursor: pointer;
+}
+
+.site-menu {
+  width: min(1180px, 100% - 2.5rem);
+  margin: 0 auto;
+  padding-bottom: 16px;
+  display: grid;
+  gap: 4px;
+}
+
+.site-menu-link {
+  padding: 12px;
+  border-radius: 12px;
+  color: var(--ink);
+  font-size: 1.05rem;
+}
+
+.site-menu-link[aria-current="page"] {
+  background: var(--line);
+}
+
+@media (min-width: 1120px) {
+  .site-links {
+    display: flex;
+  }
+
+  /* One width on every page, whatever is in it, so the menu never shifts. */
+  .site-side {
+    min-width: 140px;
+  }
+
+  .site-menu-btn,
+  .site-menu {
+    display: none;
+  }
+}
+
+@media (max-width: 639px) {
+  .site-gh {
+    display: none;
+  }
+}
+
+.subnav {
+  border-top: 1px solid var(--line);
+  border-bottom: 1px solid var(--line);
+  background: var(--bg-2);
+}
+
+.subnav-inner {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  height: 48px;
 }
 
 .brand {
   display: inline-flex;
+  flex: none;
   align-items: center;
-  gap: 10px;
+  gap: 9px;
   color: var(--ink);
-  font-size: 17px;
+  font-size: 16px;
 }
 
 .brand:hover {
@@ -409,7 +573,7 @@ tbody.is-open .chev {
 }
 
 .nav-link {
-  padding: 6px 11px;
+  padding: 5px 11px;
   border-radius: var(--radius);
   color: var(--ink-2);
   font-size: 14px;
@@ -419,60 +583,35 @@ tbody.is-open .chev {
 
 .nav-link:hover {
   color: var(--ink);
-  background: var(--surface);
+  background: var(--surface-2);
   text-decoration: none;
 }
 
 .nav-link[aria-current="page"] {
   color: var(--ink);
-  background: var(--surface-2);
+  background: var(--surface-3);
 }
 
-.nav-gh {
-  margin-left: auto;
-  display: inline-flex;
-  align-items: center;
-  gap: 7px;
-  color: var(--ink-2);
-  font-size: 14px;
-  padding: 6px 8px;
-  border-radius: var(--radius);
-}
-
-.nav-gh:hover {
-  color: var(--ink);
-  text-decoration: none;
-  background: var(--surface);
-}
-
-@media (max-width: 720px) {
-  .nav {
-    position: static;
+/* On a phone: the mark without its name, and five links (Wallet is in the footer too). */
+@media (max-width: 560px) {
+  .subnav-inner {
+    gap: 8px;
   }
 
-  html {
-    scroll-padding-top: 16px;
-  }
-
-  .nav-inner {
-    flex-wrap: wrap;
-    height: auto;
-    padding-top: 10px;
-    padding-bottom: 8px;
-    row-gap: 6px;
+  .subnav .brand span {
+    display: none;
   }
 
   .nav-links {
-    order: 3;
-    width: 100%;
+    flex: 1;
     justify-content: space-between;
   }
 
   .nav-link {
-    padding: 6px 8px;
+    padding: 5px 8px;
   }
 
-  .nav-gh-text {
+  .nav-link--wide {
     display: none;
   }
 }
@@ -4542,20 +4681,15 @@ tbody.is-open > tr:first-child td {
 /* A fifth nav link ("Pay check"): keep the links inside a phone-width row. */
 @media (max-width: 420px) {
   .nav-link {
-    padding: 6px 6px;
+    padding: 5px 6px;
     font-size: 13.5px;
   }
 }
 
 @media (max-width: 360px) {
-  .nav-links {
-    flex-wrap: wrap;
-    justify-content: flex-start;
-  }
-
   .nav-link {
-    padding: 5px 5px;
-    font-size: 13px;
+    padding: 5px 4px;
+    font-size: 12.5px;
   }
 }
 
@@ -4777,20 +4911,6 @@ tbody.is-open > tr:first-child td {
 @media (max-width: 560px) {
   .steps--five {
     grid-template-columns: minmax(0, 1fr);
-  }
-}
-
-/* Nav: six links. Below 441px the row has room for five, so Wallet (in the footer too) is left out. */
-@media (max-width: 440px) {
-  .nav-link--wide {
-    display: none;
-  }
-}
-
-/* Just above the phone layout, six links leave no room for the word "GitHub": keep the icon. */
-@media (min-width: 721px) and (max-width: 780px) {
-  .nav-gh-text {
-    display: none;
   }
 }
 

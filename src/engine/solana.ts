@@ -48,6 +48,7 @@ export class SolanaRpc {
   /** One request to one endpoint. Status 0 means no answer: a network error, a timeout or a cancelled run. */
   private async ask(url: string, method: string, params: unknown[], waitMs: number, answered?: AbortSignal): Promise<{ status: number; body: any }> {
     const stop = this.run.signal;
+    if (stop?.aborted || answered?.aborted) return { status: 0, body: null };
     const ctl = new AbortController();
     const timer = setTimeout(() => ctl.abort(), waitMs);
     const cancel = () => ctl.abort();

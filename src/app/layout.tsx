@@ -15,6 +15,9 @@ export const metadata: Metadata = {
   description:
     "Volume lies. Wallets don't. Before an AI agent buys a Solana token, pays an x402 bill or accepts a payment, Undertow checks whether the volume is real, whether the payment is what it says and who is on the other side, with the rule and the receipts behind every reason. On-chain data powered by Coingecko API.",
   applicationName: "Undertow",
+  metadataBase: new URL("https://undertow-ivory.vercel.app"),
+  openGraph: { type: "website", siteName: "Undertow", images: ["/og-undertow.png"] },
+  twitter: { card: "summary_large_image" },
 };
 
 export const viewport: Viewport = {

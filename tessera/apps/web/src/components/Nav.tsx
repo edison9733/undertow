@@ -5,16 +5,23 @@ import { Link, usePath } from '../lib/router';
 import { useChain } from '../lib/store';
 import { Mark } from './ui';
 
-/** One menu for every page, the home page included. The Fact check is marked: it is what is new since 1 December 2026. */
+/**
+ * One menu for every page, the home page and Undertow's workbench included (src/components/site/Nav.tsx at the
+ * root has the same links). The two marked parts are what is new since 1 December 2026.
+ */
 const LINKS: [to: string, label: string, isNew?: true][] = [
   ['/network', 'Live network'],
   ['/agents', 'Agents'],
   ['/market', 'Market'],
   ['/factcheck', 'Fact check', true],
+  ['/workbench', 'Workbench', true],
   ['/review', 'Review'],
   ['/formula', 'The score'],
   ['/pay-later', 'Pay Later'],
 ];
+
+/** The workbench is a page of its own app, not one of this site's hash pages. */
+const hrefOf = (to: string) => (to === '/workbench' ? to : `#${to}`);
 
 const NewTag = () => (
   <span className="mono ml-1.5 rounded px-1.5 py-[2px] align-[1px] text-[0.62rem] font-semibold uppercase leading-none tracking-[0.06em]" style={{ background: '#5EE6AB', color: '#03140C' }}>
@@ -79,7 +86,7 @@ export function Nav({ dark = true, home = false }: { dark?: boolean; home?: bool
     setSolid(y > 24);
     setSpy(sectionInView());
   });
-  const active = spy ?? path;
+  const active = spy ?? (home ? '' : path);
   // "Pay Later" is a section of the home page: clicked again while its address is already open, it scrolls back there.
   const again = (to: string) => {
     if (home && to === path) document.getElementById(to.slice(1))?.scrollIntoView({ block: 'start', behavior: 'smooth' });
@@ -106,18 +113,19 @@ export function Nav({ dark = true, home = false }: { dark?: boolean; home?: bool
             Tessera
           </span>
         </Link>
-        <nav className="hidden items-center gap-7 whitespace-nowrap text-[0.93rem] lg:flex">
+        <nav className="hidden items-center gap-7 whitespace-nowrap text-[0.93rem] min-[1120px]:flex" aria-label="Main">
           {LINKS.map(([to, label, isNew]) => (
-            <Link key={to} to={to} className="relative py-1" onClick={() => again(to)}>
+            <a key={to} href={hrefOf(to)} className="relative py-1" onClick={() => again(to)}>
               <span style={{ opacity: active.startsWith(to) ? 1 : 0.68 }}>{label}</span>
               {isNew && <NewTag />}
               {active.startsWith(to) && (
                 <motion.span layoutId="nav-underline" style={{ position: 'absolute', left: 0, right: 0, bottom: -2, height: 1.5, background: 'currentColor' }} />
               )}
-            </Link>
+            </a>
           ))}
         </nav>
-        <div className="flex items-center gap-3">
+        {/* One width on every page, whatever is in it, so the menu never shifts. */}
+        <div className="flex items-center justify-end gap-3 min-[1120px]:min-w-[140px]">
           {home ? (
             <Link to="/market" className="hidden min-h-10 items-center whitespace-nowrap rounded-full border px-4 text-[0.88rem] font-semibold sm:inline-flex" style={{ borderColor: '#303B36' }}>
               Buy on devnet
@@ -127,7 +135,7 @@ export function Nav({ dark = true, home = false }: { dark?: boolean; home?: bool
           )}
           <button
             ref={menuButton}
-            className="rounded-full border px-3.5 py-2 text-[0.88rem] lg:hidden"
+            className="rounded-full border px-3.5 py-2 text-[0.88rem] min-[1120px]:hidden"
             style={{ borderColor: dark ? '#303B36' : '#303B36', cursor: 'pointer' }}
             onClick={() => setOpen((o) => !o)}
             aria-expanded={open}
@@ -138,21 +146,21 @@ export function Nav({ dark = true, home = false }: { dark?: boolean; home?: bool
         </div>
       </div>
       {open && (
-        <nav id="nav-menu" className="wrap grid gap-1 pb-4 lg:hidden" style={{ background: dark ? '#0B0E0D' : '#0B0E0D' }}>
+        <nav id="nav-menu" aria-label="Main" className="wrap grid gap-1 pb-4 min-[1120px]:hidden" style={{ background: dark ? '#0B0E0D' : '#0B0E0D' }}>
           {LINKS.map(([to, label, isNew]) => (
-            <Link
+            <a
               key={to}
-              to={to}
+              href={hrefOf(to)}
               className="rounded-xl px-3 py-3 text-[1.05rem]"
               style={{ background: active.startsWith(to) ? (dark ? '#232C28' : '#1A211E') : 'transparent' }}
               onClick={() => {
                 setOpen(false);
-                again(to);
+                requestAnimationFrame(() => requestAnimationFrame(() => again(to)));
               }}
             >
               {label}
               {isNew && <NewTag />}
-            </Link>
+            </a>
           ))}
         </nav>
       )}

@@ -307,7 +307,7 @@ class GoodsRun {
     const now = r.tape.realShare;
     const gap = Math.abs(delivered - now);
     const which = at ? `the same trades the delivery measured (the latest up to ${at.slice(11, 16)} UTC, and the same samples)` : this.replay ? `the recorded trades${this.run.recordedAt ? ` (${utcDay(this.run.recordedAt)})` : ""}` : "the trades now";
-    const head = `Undertow re-read ${which} and finds ${pct(now)} of ${of}'s volume is real (${r.tape.trades.toLocaleString("en-US")} trades); the delivery says ${pct(delivered)}, ${plural(Math.round(gap * 100), "point", "points")} apart.`;
+    const head = `Undertow re-read ${which} and finds ${pct(now)} of ${of}'s volume is real (${r.tape.trades.toLocaleString("en-US")} trades); the delivery says ${pct(delivered)}, ${plural(Math.abs(Math.round(delivered * 100) - Math.round(now * 100)), "point", "points")} apart.`;
     const okPts = Math.round(RULES.goodsShareOk * 100);
     const badPts = Math.round(RULES.goodsShareFalse * 100);
     if (gap <= RULES.goodsShareOk) this.add({ kind: "real-share", claim, found: pct(now), status: "confirmed", text: `${head} Within the ${okPts} points allowed.`, callIds, link: null });
@@ -727,8 +727,8 @@ export const GOODS_EXAMPLES: readonly Omit<GoodsExample, "deliverable">[] = [
 /**
  * Example 2 from example 1: the price times 3, and a real-volume share far from the measured one: bots
  * counted as real when bots lead, real counted as bots when real traders do. Swapping the two shares was
- * not enough: on a token where they are close, the changed number stayed inside the tolerance. Still a
- * valid fact check in shape.
+ * not enough: on a token where they are close, the changed number stayed inside the tolerance. The bot share
+ * moves with the real one because the shares must add up to the whole. Still a valid fact check in shape.
  */
 export function changeTwoNumbers(fc: FactCheck): FactCheck {
   const out = structuredClone(fc);
@@ -748,7 +748,7 @@ export function changeTwoNumbers(fc: FactCheck): FactCheck {
  * background, so nobody waits for the 5 to 30 seconds a live fact check takes.
  */
 export const LIVE_EXAMPLES_MS = 10 * 60_000;
-export const LIVE_EXAMPLES_STALE_MS = 30 * 60_000;
+export const LIVE_EXAMPLES_STALE_MS = 20 * 60_000;
 
 const kept = new Map<string, { at: number; list: GoodsExample[]; standIn: boolean }>();
 const making = new Map<string, Promise<GoodsExample[] | null>>();

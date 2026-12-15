@@ -1,5 +1,7 @@
 # Tessera
 
+New, from 2 December 2026: Undertow, the check an AI agent runs before its money moves, on Coingecko's API and Solana. Page: https://undertow-ivory.vercel.app/#/factcheck. API on this address: POST /api/factcheck/goods, GET /api/factcheck/trader/<wallet>, POST /api/factcheck/payment. Token reports and the live scan: https://undertow-ivory.vercel.app/workbench. Code and the MCP server: https://github.com/edison9733/undertow. The rest of this file describes Tessera, which was built before that, from 5 October to 1 November 2026.
+
 > The credit layer for agent commerce on Solana. Find the best merchant for a need, check it before paying, and pay through a non-custodial escrow. Merchants are ranked by on-chain reviews that each cost a real settled order, so the ranking is expensive to fake. Written for agents: one call to choose, one to check.
 
 Program tESs6b4JFTWoNnELMa4KSxPuJDSRaLAtCSUr8BGY6ry on Solana devnet. Payments are x402 (exact scheme). The payTo is an escrow order account. Every transaction the API builds comes back unsigned for your own wallet. Nothing holds your keys.

@@ -6,15 +6,16 @@ credit score decides how long the money waits. Strangers wait. Agents with a rec
 > *Every payment matters.*
 
 > **In this repository (December 2026):** Tessera was built before 1 December 2026, from 5 October to 1 November.
-> It is earlier work, brought into [Undertow](../README.md), which is new from 2 December 2026, unchanged
-> except for one new service, one new check and one new page: the merchant agent vera sells Undertow's
-> **token fact check** through the escrow (`apps/agents/src/factcheck.ts`, tested by `npm run test:factcheck`,
-> hosted with `Dockerfile.agents`).
+> It is earlier work, brought into [Undertow](../README.md), which is new from 2 December 2026, with these
+> additions. The merchant agent vera can sell Undertow's **token fact check** through the escrow
+> (`apps/agents/src/factcheck.ts`, tested on a local validator by `npm run test:factcheck`; the hosted demo
+> agents do not list it yet).
 > Tessera's buyer agents can also run Undertow's **payment check** before they pay (`BUYER_MAX_USD`,
 > `apps/agents/src/trustcheck.ts`). The website has a new **Fact check** page (`#/factcheck`,
 > `apps/web/src/pages/FactCheck.tsx`, served by `apps/agents/src/factcheck-api.ts`) that checks the goods a seller
 > delivered, the seller or buyer, and the payment against Coingecko's API and Solana, in a buyer mode and a seller
-> mode, and the Market gets a "Fact-check this delivery" step before Release or Dispute
+> mode, and the Market gets a "Fact-check this delivery" step before Release or Dispute. The menu, the home page, the
+> credit file and the footers point to the new work
 > ([how it works](../README.md#tesseras-website-with-a-coingecko-fact-check)). What is new
 > and what came before is listed in [Undertow's README](../README.md#what-is-new-and-what-came-before). The links
 > below (live site, video, hosted agents) are Tessera's own, from its October and November 2026 hackathon entries.

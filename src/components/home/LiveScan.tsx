@@ -56,7 +56,7 @@ export function ExampleChips() {
   const live = (state.data?.rows ?? []).filter((r) => r.verdict !== "error").slice(0, 3);
   return (
     <div className="examples">
-      <span className="examples-label">{live.length ? "From the live scan" : "Try"}</span>
+      <span className="examples-label">{live.length ? (state.data?.dataMode === "replay" ? "From the recorded scan" : "From the live scan") : "Try"}</span>
       {live.length
         ? live.map((r) => (
             <Link key={r.mint} href={`/t/${r.mint}`} className="example" title={`${r.name}: ${r.verdictLabel}`}>
@@ -103,9 +103,9 @@ export function ScanList() {
 
       {state.status === "ready" && d && (
         <p className="scan-meta">
-          Scanned {ago(d.scannedAt)} · {plural(d.rows.length, "token")} checked
+          {d.dataMode === "replay" ? "Recorded scan" : `Scanned ${ago(d.scannedAt)}`} · {plural(d.rows.length, "token")} checked
           {d.skipped ? `, ${plural(d.skipped, "more candidate")} not checked` : ""}
-          {typeof d.cachedForSec === "number" && d.cachedForSec > 0 ? ` · next scan in ${Math.max(1, Math.ceil(d.cachedForSec / 60))} min` : ""}
+          {d.dataMode !== "replay" && typeof d.cachedForSec === "number" && d.cachedForSec > 0 ? ` · next scan in ${Math.max(1, Math.ceil(d.cachedForSec / 60))} min` : ""}
         </p>
       )}
       <div className="scan-foot">
