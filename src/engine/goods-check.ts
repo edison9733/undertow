@@ -724,19 +724,25 @@ export const GOODS_EXAMPLES: readonly Omit<GoodsExample, "deliverable">[] = [
   { id: "summary", label: "A text summary", note: null, sku: null, input: null },
 ];
 
+/** How far example 2 moves the real-volume share, in basis points: well past the 30 points that count as false. */
+export const CHANGED_SHARE_BPS = 5_000;
+
 /**
- * Example 2 from example 1: the price times 3, and a real-volume share far from the measured one: bots
- * counted as real when bots lead, real counted as bots when real traders do. Swapping the two shares was
- * not enough: on a token where they are close, the changed number stayed inside the tolerance. The bot share
- * moves with the real one because the shares must add up to the whole. Still a valid fact check in shape.
+ * Example 2 from example 1: the price times 3, and the real-volume share moved by 50 points, up when it is
+ * under half and down when it is not. The other two shares give or take the difference (bots first), because
+ * the three must add up to the whole. Earlier versions swapped the bot and real shares, or counted one as the
+ * other: on a token where both are small, such as one traded mostly in round trips, the changed share stayed
+ * inside the tolerance and was not caught. Still a valid fact check in shape.
  */
 export function changeTwoNumbers(fc: FactCheck): FactCheck {
   const out = structuredClone(fc);
   const p = Number(out.market.priceUsd);
   if (out.market.priceUsd !== null && Number.isFinite(p)) out.market.priceUsd = String(p * 3);
-  const { realBps, botBps } = out.volume;
-  const both = realBps + botBps;
-  [out.volume.realBps, out.volume.botBps] = botBps > realBps ? [both, 0] : [0, both];
+  const { realBps, botBps, roundTripBps } = out.volume;
+  if (realBps < CHANGED_SHARE_BPS) {
+    const fromBots = Math.min(botBps, CHANGED_SHARE_BPS);
+    out.volume = { ...out.volume, realBps: realBps + CHANGED_SHARE_BPS, botBps: botBps - fromBots, roundTripBps: roundTripBps - (CHANGED_SHARE_BPS - fromBots) };
+  } else out.volume = { ...out.volume, realBps: realBps - CHANGED_SHARE_BPS, botBps: botBps + CHANGED_SHARE_BPS };
   return out;
 }
 

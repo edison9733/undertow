@@ -50,6 +50,15 @@ describe("a wallet's history when the first endpoint does not answer", () => {
     expect(asked).toEqual(["first", "second", "first", "first"]);
   }, 15_000);
 
+  it("two silent tries are enough: a quiet wallet's history comes back as not checked within seconds", async () => {
+    const asked = endpoints("silent", { status: 200, result: page(3) });
+    const t0 = Date.now();
+    const t = await traceWallet(new SolanaRpc(cfg, new Run()), WALLET);
+    expect(t).toMatchObject({ firstSeenAt: null, signaturesSeen: 0, error: "no answer" });
+    expect(asked).toEqual(["first", "second", "first"]);
+    expect(Date.now() - t0).toBeLessThan(9_000);
+  }, 15_000);
+
   it("the first endpoint's own short list is the answer, and the second is not asked", async () => {
     const asked = endpoints({ status: 200, result: page(3) }, { status: 200, result: page(1000) });
     const { result } = await new SolanaRpc(cfg, new Run()).getSignatures(WALLET, 1000);

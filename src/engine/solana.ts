@@ -21,9 +21,12 @@ const SEEN_TX_MAX = 300;
  * How long each try waits. A healthy endpoint answers in well under a second. The public one, asked from a
  * hosted server's shared address, was seen on 15 Dec 2026 to refuse (429) or to say nothing at all.
  */
-const WAIT_MS = [4_000, 5_000, 6_000];
-/** Silent for this long, and the second endpoint is asked as well. */
+const WAIT_MS = [3_000, 4_000, 4_000];
+/** An endpoint that says nothing is asked twice in all, a busy one three times: waiting longer for silence has not helped. */
+const triesFor = (status: number) => (status === 0 ? 2 : WAIT_MS.length);
+/** Silent for this long, and the second endpoint is asked as well, for up to BACKUP_WAIT_MS. */
 const SLOW_MS = 1_200;
+const BACKUP_WAIT_MS = 5_000;
 
 /** No answer, a rate limit, a block or a server error: ask elsewhere, or again. */
 const refused = (status: number) => status === 0 || status === 403 || status === 429 || status >= 500;
@@ -78,7 +81,7 @@ export class SolanaRpc {
     const first = this.ask(this.cfg.rpcUrl, method, params, WAIT_MS[0]!, answered.signal);
     const early = await Promise.race([first, pause(SLOW_MS, this.run.signal).then(() => null)]);
     if (early && !refused(early.status)) return { ...early, second: false };
-    const other = this.ask(backup, method, params, WAIT_MS[1]!, answered.signal);
+    const other = this.ask(backup, method, params, BACKUP_WAIT_MS, answered.signal);
     const won = await Promise.any([
       first.then((a) => (refused(a.status) ? Promise.reject(a) : { ...a, second: false })),
       other.then((b) => (b.status === 200 && standsIn(method, params, b.body?.result) ? { ...b, second: true } : Promise.reject(b))),
@@ -107,7 +110,7 @@ export class SolanaRpc {
       // the whole check until it times out.
       const backup = attempt === 1 ? this.cfg.rpcBackupUrl : null;
       const { status, body, second } = backup ? await this.askBoth(backup, method, params) : { ...(await this.ask(this.cfg.rpcUrl, method, params, WAIT_MS[attempt - 1]!)), second: false };
-      if (refused(status) && status !== 403 && attempt < WAIT_MS.length && !stop?.aborted) {
+      if (refused(status) && status !== 403 && attempt < triesFor(status) && !stop?.aborted) {
         await pause(status === 0 ? 300 : attempt * 1500, stop);
         continue;
       }

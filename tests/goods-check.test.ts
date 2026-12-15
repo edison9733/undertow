@@ -6,6 +6,7 @@ import { afterEach, describe, expect, it } from "vitest";
 import { loadConfig, type EngineConfig } from "../src/engine/config";
 import { factCheck, factCheckProblem, type FactCheck } from "../src/engine/fact-check";
 import {
+  CHANGED_SHARE_BPS,
   changeTwoNumbers,
   checkGoods,
   getGoodsExamples,
@@ -90,14 +91,24 @@ describe("the goods examples, from the recorded data", () => {
     expect(b.note).toBe(TWO_CHANGED_NOTE);
     expect(b.note).toBe("We changed two numbers in a real fact check to show what the check catches.");
     expect(Number(d2.market.priceUsd)).toBeCloseTo(Number(d1.market.priceUsd) * 3, 9);
-    // the shares move by the larger of the two, so the change is never inside the tolerance
-    expect(d2.volume.realBps + d2.volume.botBps).toBe(d1.volume.realBps + d1.volume.botBps);
-    expect(Math.abs(d2.volume.realBps - d1.volume.realBps)).toBe(Math.max(d1.volume.realBps, d1.volume.botBps));
-    const close = structuredClone(d1);
-    [close.volume.realBps, close.volume.botBps] = [3916, 5018];
-    expect(changeTwoNumbers(close).volume).toMatchObject({ realBps: 8934, botBps: 0 });
-    [close.volume.realBps, close.volume.botBps] = [5018, 3916];
-    expect(changeTwoNumbers(close).volume).toMatchObject({ realBps: 0, botBps: 8934 });
+    // The real share moves by 50 points whatever the split, and the three shares still add up.
+    expect(Math.abs(d2.volume.realBps - d1.volume.realBps)).toBe(CHANGED_SHARE_BPS);
+    const split = (realBps: number, botBps: number, roundTripBps: number) => {
+      const x = structuredClone(d1);
+      x.volume = { ...x.volume, realBps, botBps, roundTripBps };
+      const v = changeTwoNumbers(x).volume;
+      expect(v.realBps + v.botBps + v.roundTripBps).toBe(10_000);
+      expect(Math.min(v.realBps, v.botBps, v.roundTripBps)).toBeGreaterThanOrEqual(0);
+      expect(Math.abs(v.realBps - realBps)).toBe(CHANGED_SHARE_BPS);
+      expect(factCheckProblem(changeTwoNumbers(x), "TRUMP")).toBeUndefined();
+      return [v.realBps, v.botBps, v.roundTripBps];
+    };
+    expect(split(3916, 5018, 1066)).toEqual([8916, 18, 1066]); // bots lead
+    expect(split(5018, 3916, 1066)).toEqual([18, 8916, 1066]); // real traders lead
+    expect(split(1800, 1800, 6400)).toEqual([6800, 0, 3200]); // mostly round trips: seen live on 15 Dec 2026, when a swap of the two changed nothing
+    expect(split(0, 0, 10_000)).toEqual([5000, 0, 5000]);
+    expect(split(10_000, 0, 0)).toEqual([5000, 5000, 0]);
+    expect(split(4999, 1, 5000)).toEqual([9999, 0, 1]);
     expect({ ...d2, market: d1.market, volume: d1.volume }).toEqual(d1);
     expect(factCheckProblem(d2, "TRUMP")).toBeUndefined();
     expect(changeTwoNumbers(d1)).toEqual(d2);
