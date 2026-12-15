@@ -40,6 +40,8 @@ jobs:
         working-directory: tessera
       - run: npm run typecheck
         working-directory: tessera
+      # The whole site as it is deployed: Tessera's website and the app that serves it.
+      - run: npm run build:all
       # The tests that need no chain. The local-validator suites (test:local, test:factcheck and the others)
       # need the Solana and Anchor tools; tessera/README.md says how to run them.
       - run: npm test

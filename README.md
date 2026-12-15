@@ -10,7 +10,7 @@ Built for **Long Tail: a Coingecko API Hackathon on Solana** (AI Agents track), 
 
 - Live site: Tessera's website with the fact check, _link added after deploy_
 - Demo video (2:04): [`docs/demo/undertow-demo.mp4`](docs/demo/undertow-demo.mp4), with [captions](docs/demo/undertow-demo.srt) and the [narration script](docs/demo/undertow-demo-narration.txt). It shows Undertow's workbench, recorded before the fact check on Tessera's website. _Hosted link added after upload._
-- Ways in: **Tessera's website**, the entry's website, with the fact check ([below](#tesseras-website-with-a-coingecko-fact-check)); Undertow's own **workbench** site (token reports, the live scan, the swap guard and the payment check); the **terminal**; and an **MCP server** that other AI agents call before they trade or pay.
+- Ways in: **Tessera's website**, the entry's website, with the fact check ([below](#tesseras-website-with-a-coingecko-fact-check)); Undertow's own **workbench** (`/workbench` on the same address: token reports, the live scan, the swap guard and the payment check); the **terminal**; and an **MCP server** that other AI agents call before they trade or pay.
 - A **payment check** for agents about to pay: it reads an x402 offer (a token, an amount and an address) and answers pay, pay through escrow, or don't pay, with the written rule behind every reason ([how it works](#before-the-money-moves-the-payment-check)).
 - And one for agents that pay for answers: a **token fact check** that a merchant agent sells over x402 for 0.40 devnet USDC, paid into an escrow program on Solana devnet that holds the money until the answer's hash is on-chain ([how it works](#sold-to-other-agents-the-token-fact-check)).
 - On **Tessera's website**, a **fact check** with a buyer mode and a seller mode: before the money in escrow is released, it checks the goods a seller delivered, the seller or buyer, and the payment against Coingecko's API and Solana ([how it works](#tesseras-website-with-a-coingecko-fact-check)).
@@ -69,16 +69,22 @@ Every answer lists the Coingecko and Solana calls behind it by id, links tokens,
 
 ### Run it
 
+One app serves everything: Tessera's site at `/`, the fact check's endpoints at `/api/factcheck/*` and Undertow's workbench at `/workbench`. It needs Node 22.12 or newer.
+
 ```bash
-npm install                                    # at the root: the engine
-cd tessera && npm install                      # Tessera (Node 22.12 or newer)
-COINGECKO_API_KEY=<your key> npm run agents    # the agents server, with the fact check's endpoints, on :4020
-npm run web                                    # Tessera's site, on :5173: open #/factcheck
+npm install
+cp .env.example .env        # then put your Coingecko API key in .env
+npm run build:all           # installs and builds Tessera's site into public/, then builds the app
+npm start                   # http://localhost:3000, then open /#/factcheck
 ```
 
-No key? Run `npm run agents` without it: the fact check then answers from the Coingecko responses recorded in `fixtures/recorded`, makes no Solana or Jupiter calls, and every answer says it is recorded data and when it was recorded. `npm run agents` needs Tessera's devnet setup, the role keys in `.keys/` ([Run it](tessera/README.md#run-it) in Tessera's README). The engine reads Solana mainnet from `UNDERTOW_RPC_URL`, else the public mainnet endpoint, because Tessera's own `SOLANA_RPC_URL` is devnet. The key stays on the agents server: the site talks to its endpoints, never to Coingecko.
+No key? Leave it empty: the fact check then answers from the Coingecko responses recorded in `fixtures/recorded`, makes no Solana or Jupiter calls, and every answer says it is recorded data and when it was recorded. The key stays on the server: the site talks to its own endpoints, never to Coingecko. The Market buys from Tessera's demo agents, hosted on Solana devnet and reached through the `/hosted-agents` rewrite in [`next.config.ts`](next.config.ts) (`TESSERA_AGENTS_URL` points it elsewhere).
 
-The endpoints, on the agents server. All are read-only, allow 20 checks per 10 minutes per IP and stop a check after 45 seconds. Bad input gets a 400 with `{ error }`. A server built without Undertow's engine (from `tessera/` alone) answers 503, "fact check is not installed on this server".
+**Deploy it on Vercel:** import the repository, keep every setting as detected, add `COINGECKO_API_KEY` and `COINGECKO_PLAN=pro` as environment variables, and deploy. Vercel runs `vercel-build`, which is `build:all`.
+
+Tessera's own agents server mounts the same endpoints, for running the agents yourself: `cd tessera && npm install && COINGECKO_API_KEY=<your key> npm run agents`, then `npm run web`. That needs Tessera's devnet setup, the role keys in `.keys/` ([Run it](tessera/README.md#run-it) in Tessera's README). There the engine reads Solana mainnet from `UNDERTOW_RPC_URL`, else the public mainnet endpoint, because Tessera's own `SOLANA_RPC_URL` is devnet.
+
+The endpoints. All are read-only, allow 20 checks per 10 minutes per IP and stop a check after 45 seconds. Bad input gets a 400 with `{ error }`. An agents server built without Undertow's engine (from `tessera/` alone) answers 503, "fact check is not installed on this server".
 
 | Endpoint | Takes | Answers |
 |---|---|---|
@@ -91,7 +97,7 @@ The files:
 
 - [`src/engine/goods-check.ts`](src/engine/goods-check.ts): the goods check, its verdict rule, the advice for each side and the goods examples.
 - [`src/engine/trader-check.ts`](src/engine/trader-check.ts): the seller or buyer check.
-- [`tessera/apps/agents/src/factcheck-api.ts`](tessera/apps/agents/src/factcheck-api.ts): the four endpoints. It loads the engine the same guarded way as `factcheck.ts`.
+- [`tessera/apps/agents/src/factcheck-routes.ts`](tessera/apps/agents/src/factcheck-routes.ts): the four endpoints. This app serves them from [`src/app/api/factcheck`](src/app/api/factcheck), and Tessera's agents server from [`factcheck-api.ts`](tessera/apps/agents/src/factcheck-api.ts), which loads the engine the same guarded way as `factcheck.ts`.
 - [`tessera/apps/web/src/pages/FactCheck.tsx`](tessera/apps/web/src/pages/FactCheck.tsx): the Fact check page.
 - [`tessera/apps/web/src/pages/Market.tsx`](tessera/apps/web/src/pages/Market.tsx): the Market's "Check this seller" and "Fact-check this delivery" step.
 - Tests: [`tests/goods-check.test.ts`](tests/goods-check.test.ts), [`tests/trader-check.test.ts`](tests/trader-check.test.ts) and the over-limit example in [`tests/pay-check.test.ts`](tests/pay-check.test.ts), all on recorded data or a mocked fetch; and [`tessera/apps/agents/test/factcheck-api.test.ts`](tessera/apps/agents/test/factcheck-api.test.ts) (`npm run test:factcheck-api` in `tessera/`). `npm run record:goods` ([`scripts/record-goods.ts`](scripts/record-goods.ts)) records a trader check's data, writes down how the goods examples come out on the recording, and needs a key.
@@ -229,17 +235,18 @@ Tessera's buyer agents can run the payment check on an offer before they pay it.
 
 ## Quick start
 
-Requirements: **Node.js 20.9 or newer** and npm.
+Requirements: **Node.js 22.12 or newer** and npm.
 
 ```bash
 git clone https://github.com/edison9733/undertow.git
 cd undertow
 npm install
 cp .env.example .env      # then put your Coingecko API key in .env
-npm run dev               # Undertow's workbench site, http://localhost:3000
+npm run build:all         # Tessera's website and Undertow's app
+npm start                 # http://localhost:3000
 ```
 
-This is Undertow's own workbench site (token reports, the live scan, the swap guard, the payment check). The entry's website is Tessera's, with the fact check: see [Run it](#run-it) above.
+`/` is Tessera's website, with the fact check at `/#/factcheck`. `/workbench` is Undertow's own workbench (token reports, the live scan, the swap guard, the payment check). Only want the workbench? `npm run dev` starts it without building Tessera's site.
 
 The Coingecko key goes in `.env` as `COINGECKO_API_KEY`. The free Analyst key from the Long Tail access form works, as does any paid plan. Wallet PnL, holders and token trades need Analyst-level access.
 
@@ -330,9 +337,9 @@ Attribution: every screen that shows Coingecko data carries "On-chain data power
 ## Architecture
 
 ```
- Tessera's website ──▶ Tessera's agents server (/api/factcheck/*)
-                                │
- workbench (Next.js)    terminal (npm run cli)    MCP server (stdio)
+ Tessera's website (/)
+        │ /api/factcheck/*
+ workbench (/workbench)  terminal (npm run cli)    MCP server (stdio)
         │                       │                       │
         └──────────┬────────────┴───────────────────────┘
                    ▼
@@ -344,11 +351,11 @@ Attribution: every screen that shows Coingecko data carries "On-chain data power
 ```
 
 - `src/engine/`: the agent: `analyze.ts` (the run), `tape.ts` (wallet sorting), `findings.ts` (rules and verdict), `solana.ts` (receipts and tracing), `brief.ts` (grounded brief), `guard.ts`, `pay-check.ts` (the payment check and its x402 reader), `goods-check.ts` and `trader-check.ts` (the fact check's goods and seller or buyer checks), `scan.ts`, `portfolio.ts`, `cg.ts` (client with cache, concurrency limit, retries, record and replay).
-- `src/app/`: the workbench site and its API routes (`/api/check` streams the agent's steps as NDJSON; `/api/pay` checks a payment).
+- `src/app/`: the workbench and the API routes (`/api/check` streams the agent's steps as NDJSON; `/api/pay` checks a payment; `/api/factcheck/*` serves Tessera's site). `scripts/build-site.mjs` builds Tessera's site into `public/`.
 - `src/cli/`, `src/mcp/`: the terminal and MCP ways in.
 - `tests/`: unit tests and the end-to-end replay test.
 - `src/engine/fact-check.ts`: the token fact check, its validator and its hash.
-- `tessera/`: Tessera, earlier work (below). `tessera/apps/agents/src/factcheck.ts` is the service that sells the fact check, and `tessera/scripts/test-factcheck.ts` tests it on a local validator. `tessera/apps/agents/src/trustcheck.ts` lets Tessera's buyer agents run the payment check before they pay. `tessera/apps/agents/src/factcheck-api.ts` serves the fact check to Tessera's website, and `tessera/apps/web/src/pages/FactCheck.tsx` is its page.
+- `tessera/`: Tessera, earlier work (below). `tessera/apps/agents/src/factcheck.ts` is the service that sells the fact check, and `tessera/scripts/test-factcheck.ts` tests it on a local validator. `tessera/apps/agents/src/trustcheck.ts` lets Tessera's buyer agents run the payment check before they pay. `tessera/apps/agents/src/factcheck-routes.ts` answers the fact check on Tessera's website, and `tessera/apps/web/src/pages/FactCheck.tsx` is its page.
 
 ## What is new, and what came before
 
@@ -359,7 +366,7 @@ The rules allow earlier work only next to a new, clearly separate feature built 
 - Everything outside `tessera/`: Undertow itself (the engine, the workbench site, the terminal, the MCP server, the tests, the recorded data and the demo). It shares no code with the Builder Kit recipes.
 - The token fact check: `src/engine/fact-check.ts` and `tests/fact-check.test.ts`.
 - The payment check: `src/engine/pay-check.ts`, `tests/pay-check.test.ts` and `scripts/record-pay.ts`, with its page (`/pay`), API route (`/api/pay`), terminal command (`pay`) and MCP tool (`undertow_check_payment`), and the known payment tokens and `PAY` thresholds in `src/engine/config.ts`.
-- The fact check on Tessera's website, December 2026: the goods check and the seller or buyer check (`src/engine/goods-check.ts`, `src/engine/trader-check.ts`, `tests/goods-check.test.ts`, `tests/trader-check.test.ts` and `scripts/record-goods.ts`, new files), the `over-limit` payment example in `src/engine/pay-check.ts`, the goods tolerances in `RULES` in `src/engine/config.ts`, the `asOf` option in `src/engine/analyze.ts` (read the trades as an earlier check read them), the memory of transactions already read in `src/engine/solana.ts`, and "SOL (wrapped)" for the wrapped SOL token in a wallet's holdings. In `tessera/`: the four endpoints (`apps/agents/src/factcheck-api.ts` and `apps/agents/test/factcheck-api.test.ts`, new files, and the lines in `apps/agents/src/server.ts` that mount them), and on the website the Fact check page (`apps/web/src/pages/FactCheck.tsx`, a new file), the Market's "Check this seller" and "Fact-check this delivery", the two links on an agent's credit file, the nav entry and the home-page section "Fact-checked with Coingecko". Every other page of the site is Tessera's, unchanged.
+- The fact check on Tessera's website, December 2026: the goods check and the seller or buyer check (`src/engine/goods-check.ts`, `src/engine/trader-check.ts`, `tests/goods-check.test.ts`, `tests/trader-check.test.ts` and `scripts/record-goods.ts`, new files), the `over-limit` payment example in `src/engine/pay-check.ts`, the goods tolerances in `RULES` in `src/engine/config.ts`, the `asOf` option in `src/engine/analyze.ts` (read the trades as an earlier check read them), the memory of transactions already read in `src/engine/solana.ts`, and "SOL (wrapped)" for the wrapped SOL token in a wallet's holdings. In `tessera/`: the four endpoints (`apps/agents/src/factcheck-routes.ts`, `apps/agents/src/factcheck-api.ts` and `apps/agents/test/factcheck-api.test.ts`, new files, and the lines in `apps/agents/src/server.ts` that mount them), and on the website the Fact check page (`apps/web/src/pages/FactCheck.tsx`, a new file), the Market's "Check this seller" and "Fact-check this delivery", the two links on an agent's credit file, the nav entry and the home-page section "Fact-checked with Coingecko". Every other page of the site is Tessera's, unchanged.
 - In `tessera/`, besides the fact check above, only the joins: `apps/agents/src/factcheck.ts`, `scripts/test-factcheck.ts` and `Dockerfile.agents` (new files), and the changes that let the merchant agent vera sell the fact check and keep a service off its menu while it has no data source; and `apps/agents/src/trustcheck.ts` (a new file) with its test, and the changes that let a buyer agent run the payment check before it pays (`BUYER_MAX_USD`). `git log -p -- tessera` shows every changed line, in the commits after the import.
 
 **Earlier work, brought in:** `tessera/` is Tessera, my own project from October and November 2026 (x402 payments into an escrow program on Solana, an on-chain credit score, a pay-later pool, merchant and buyer agents). It was built for Colosseum's Crypto World's Fair hackathon and entered in the Encode Club Solana Hackathon 2026. It was copied from [edison9733/x402_bnpl](https://github.com/edison9733/x402_bnpl) at commit `3ab925b`, in a commit of its own. Its Solana programs are unchanged and still deployed on devnet. Here it is the payment rail and the website, not the entry's new work; on its site, the new work is the fact check.

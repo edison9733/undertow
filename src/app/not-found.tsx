@@ -16,7 +16,7 @@ export default function NotFound() {
         <SearchBox compact />
       </div>
       <p>
-        <Link href="/">Back to the home page</Link>
+        <Link href="/workbench">Back to the home page</Link>
       </p>
     </div>
   );

@@ -9,7 +9,7 @@ import { Logo } from "./Logo";
 // Six links. On a phone the row has room for five, so Wallet (`wide`) is left out there and stays
 // reachable from the footer (the CSS block "Home: three questions, ..." in globals.css).
 const LINKS = [
-  { href: "/", label: "Check", active: (p: string) => p === "/" || p.startsWith("/t/") },
+  { href: "/workbench", label: "Check", active: (p: string) => p === "/" || p.startsWith("/workbench") || p.startsWith("/t/") },
   { href: "/guard", label: "Guard", active: (p: string) => p.startsWith("/guard") },
   { href: "/pay", label: "Pay check", active: (p: string) => p.startsWith("/pay") },
   { href: "/wallet", label: "Wallet", active: (p: string) => p.startsWith("/wallet"), wide: true },
@@ -22,7 +22,7 @@ export function Nav() {
   return (
     <header className="nav">
       <div className="container nav-inner">
-        <Link href="/" className="brand" aria-label="Undertow, home">
+        <Link href="/workbench" className="brand" aria-label="Undertow, home">
           <Logo size={26} />
           <span>Undertow</span>
         </Link>

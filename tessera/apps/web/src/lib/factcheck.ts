@@ -9,9 +9,16 @@
 import { AGENTS_URL } from './client';
 
 export const COINGECKO_API_URL = 'https://www.coingecko.com/en/api/';
-/** A production build made without VITE_AGENTS_URL has no server to ask. */
-export const FACTCHECK_OFF = AGENTS_URL === 'https://agents.invalid';
-export const FACTCHECK_LOCAL = /^https?:\/\/(127\.0\.0\.1|localhost|\[::1\])(:|\/|$)/.test(AGENTS_URL);
+/**
+ * The server that answers the checks. Undertow's own deploy serves this site and
+ * the checks from one address (VITE_FACTCHECK_URL "same-origin"); otherwise they
+ * are on the agents server.
+ */
+const factcheckUrl = import.meta.env.VITE_FACTCHECK_URL as string | undefined;
+const FACTCHECK_URL = factcheckUrl === 'same-origin' ? '' : factcheckUrl || AGENTS_URL;
+/** A production build made with neither address has no server to ask. */
+export const FACTCHECK_OFF = FACTCHECK_URL === 'https://agents.invalid';
+export const FACTCHECK_LOCAL = /^https?:\/\/(127\.0\.0\.1|localhost|\[::1\])(:|\/|$)/.test(FACTCHECK_URL);
 
 // ---------- the page's address ----------
 
@@ -215,7 +222,7 @@ async function call<T>(path: string, body: unknown, signal: AbortSignal | undefi
   const stop = () => ctl.abort();
   signal?.addEventListener('abort', stop, { once: true });
   try {
-    const res = await fetch(`${AGENTS_URL}${path}`, {
+    const res = await fetch(`${FACTCHECK_URL}${path}`, {
       ...(body === undefined ? {} : { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) }),
       signal: ctl.signal,
     });

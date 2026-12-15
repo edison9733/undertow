@@ -441,7 +441,7 @@ export default function MethodsPage() {
           <li>It can only check tokens with pools that Coingecko tracks on Solana.</li>
         </ul>
         <p>
-          <Link href="/">Check a token</Link>
+          <Link href="/workbench">Check a token</Link>
         </p>
       </section>
     </div>

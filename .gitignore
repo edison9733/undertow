@@ -11,6 +11,8 @@ dist/
 coverage/
 *.tsbuildinfo
 next-env.d.ts
+# Tessera's built website, copied here by `npm run site`
+/public/
 
 # local agent state (watch mode)
 .undertow/
