@@ -1,3 +1,4 @@
+import { after } from "next/server";
 import * as cg from "@/engine/cg";
 import * as config from "@/engine/config";
 import * as goods from "@/engine/goods-check";
@@ -43,8 +44,11 @@ async function answer(req: Request): Promise<Response> {
   try {
     const res = await routes.handle(req, body);
     if (!res) return json({ error: "not found" }, 404);
+    // A refresh of the examples goes on after the answer is sent; without this, Vercel would stop it half-made.
+    if (examples) after(goods.goodsExamplesSettled);
     // One live example serves every visitor, so let the CDN keep it; each visitor need not wait for a fresh one.
-    if (examples && res.status === 200) res.headers.set("cache-control", "public, max-age=0, s-maxage=300, stale-while-revalidate=1200");
+    // The recording standing in for live data is not kept: the next visitor should get live data.
+    if (examples && res.status === 200 && !goods.goodsExamplesStandIn()) res.headers.set("cache-control", "public, max-age=0, s-maxage=300, stale-while-revalidate=1200");
     return res;
   } catch (e) {
     return json({ error: publicError(e) }, 500);

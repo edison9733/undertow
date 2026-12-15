@@ -1,35 +1,36 @@
 /* Undertow: one stylesheet. Tokens first, then base, primitives, and each page's parts.
-   Calm and precise: dark surfaces, 1px hairlines, numbers in mono with tabular figures. */
+   Calm and precise: dark surfaces, 1px hairlines, numbers in mono with tabular figures.
+   The colours and fonts are the main site's (tessera/apps/web/src/styles.css), so both read as one website. */
 
 :root {
   /* surfaces */
-  --bg: #061014;
-  --bg-2: #08161b;
-  --surface: #0b1a1f;
-  --surface-2: #10242b;
-  --surface-3: #163039;
-  --line: #1c3640;
-  --line-2: #284753;
+  --bg: #0b0e0d;
+  --bg-2: #0e1210;
+  --surface: #101513;
+  --surface-2: #161d1a;
+  --surface-3: #1f2824;
+  --line: #232c28;
+  --line-2: #303b36;
 
   /* ink */
-  --ink: #e6f0f2;
-  --ink-2: #9fb4ba;
-  --ink-3: #7b949b;
+  --ink: #e8ede9;
+  --ink-2: #a3ada7;
+  --ink-3: #86918b;
 
   /* meaning */
-  --real: #3ddc97;
+  --real: #5ee6ab;
   --bots: #ff6b6b;
-  --churn: #f5b841;
-  --accent: #5cc8ff;
-  --accent-2: #8fd8ff;
-  --clear: #3ddc97;
-  --caution: #f5b841;
+  --churn: #f5be55;
+  --accent: #5ee6ab;
+  --accent-2: #86f0c3;
+  --clear: #5ee6ab;
+  --caution: #f5be55;
   --avoid: #ff5d5d;
   --sev-high: #ff5d5d;
-  --sev-medium: #f5b841;
+  --sev-medium: #f5be55;
   --sev-low: #c9a35e;
-  --sev-info: #8fa9b3;
-  --sev-good: #3ddc97;
+  --sev-info: #93a59c;
+  --sev-good: #5ee6ab;
 
   /* where a number came from */
   --o-coingecko: #a3d977;
@@ -42,8 +43,9 @@
   --radius-lg: 12px;
   --shadow: 0 18px 44px -18px rgb(0 0 0 / 0.75);
 
-  --font-sans: var(--font-inter), ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
-  --font-mono: var(--font-jetbrains), ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  --font-sans: var(--font-geist), ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --font-display: var(--font-bricolage), var(--font-geist), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-geist-mono), ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
 
   --container: 1120px;
   --gutter: 24px;
@@ -84,7 +86,6 @@ body {
   line-height: 1.55;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
-  font-feature-settings: "cv11", "ss01";
 }
 
 main {
@@ -101,6 +102,14 @@ h3 {
   letter-spacing: -0.012em;
   line-height: 1.2;
   text-wrap: balance;
+}
+
+h1,
+h2,
+.brand {
+  font-family: var(--font-display);
+  font-weight: 700;
+  letter-spacing: -0.025em;
 }
 
 p {
@@ -156,7 +165,7 @@ img {
 }
 
 ::selection {
-  background: rgb(92 200 255 / 0.3);
+  background: rgb(94 230 171 / 0.3);
 }
 
 button {
@@ -183,7 +192,7 @@ button {
   z-index: 200;
   padding: 8px 14px;
   background: var(--accent);
-  color: #04121a;
+  color: #03140c;
   border-radius: var(--radius);
   font-weight: 600;
 }
@@ -364,7 +373,7 @@ tbody.is-open .chev {
   position: sticky;
   top: 0;
   z-index: 50;
-  background: rgb(6 16 20 / 0.84);
+  background: rgb(11 14 13 / 0.8);
   backdrop-filter: saturate(140%) blur(12px);
   -webkit-backdrop-filter: saturate(140%) blur(12px);
   border-bottom: 1px solid var(--line);
@@ -382,9 +391,7 @@ tbody.is-open .chev {
   align-items: center;
   gap: 10px;
   color: var(--ink);
-  font-weight: 650;
-  font-size: 16px;
-  letter-spacing: -0.01em;
+  font-size: 17px;
 }
 
 .brand:hover {
@@ -565,7 +572,7 @@ tbody.is-open .chev {
 .btn--primary {
   background: var(--accent);
   border-color: transparent;
-  color: #03131b;
+  color: #03140c;
 }
 
 .btn--primary:hover {
@@ -628,7 +635,7 @@ tbody.is-open .chev {
 .input:focus {
   outline: none;
   border-color: var(--accent);
-  box-shadow: 0 0 0 3px rgb(92 200 255 / 0.16);
+  box-shadow: 0 0 0 3px rgb(94 230 171 / 0.16);
 }
 
 .input[aria-invalid="true"] {
@@ -681,8 +688,8 @@ tbody.is-open .chev {
 
 .tag--info {
   color: var(--accent);
-  border-color: rgb(92 200 255 / 0.4);
-  background: rgb(92 200 255 / 0.08);
+  border-color: rgb(94 230 171 / 0.4);
+  background: rgb(94 230 171 / 0.08);
 }
 
 /* verdict chips */
@@ -833,7 +840,7 @@ tbody.is-open .chev {
 }
 
 .tone--accent {
-  --t: var(--accent);
+  --t: #7cc4ff; /* not the accent: next to "real trader" green it would read as the same label */
 }
 
 .tone--info {
@@ -862,7 +869,7 @@ tbody.is-open .chev {
 .side--buy,
 .side--add {
   color: var(--real);
-  background: rgb(61 220 151 / 0.1);
+  background: rgb(94 230 171 / 0.1);
 }
 
 .side--sell,
@@ -978,7 +985,7 @@ tbody.is-open .chev {
   height: 7px;
   border-radius: 50%;
   background: var(--real);
-  box-shadow: 0 0 0 3px rgb(61 220 151 / 0.18);
+  box-shadow: 0 0 0 3px rgb(94 230 171 / 0.18);
 }
 
 .badge--replay {
@@ -993,8 +1000,8 @@ tbody.is-open .chev {
   margin-bottom: 16px;
   padding: 14px 16px;
   border-radius: var(--radius-lg);
-  background: rgb(245 184 65 / 0.1);
-  border: 1px solid rgb(245 184 65 / 0.45);
+  background: rgb(245 190 85 / 0.1);
+  border: 1px solid rgb(245 190 85 / 0.45);
   color: var(--ink);
 }
 
@@ -1043,7 +1050,7 @@ tbody.is-open .chev {
 
 .check--yes {
   color: var(--real);
-  border-color: rgb(61 220 151 / 0.35);
+  border-color: rgb(94 230 171 / 0.35);
 }
 
 .check--no {
@@ -1208,7 +1215,7 @@ tbody.is-open .chev {
   position: absolute;
   inset: 0;
   z-index: -2;
-  background: radial-gradient(700px 300px at 18% 0%, rgb(92 200 255 / 0.09), transparent 70%);
+  background: radial-gradient(700px 300px at 18% 0%, rgb(94 230 171 / 0.09), transparent 70%);
   pointer-events: none;
 }
 
@@ -1251,13 +1258,12 @@ tbody.is-open .chev {
 .hero h1 {
   margin-top: 14px;
   font-size: clamp(38px, 7vw, 66px);
-  font-weight: 650;
-  letter-spacing: -0.035em;
+  letter-spacing: -0.04em;
   line-height: 1.02;
 }
 
 .hero h1 span {
-  color: var(--ink-2);
+  color: var(--accent);
 }
 
 .hero .lede {
@@ -1291,7 +1297,7 @@ tbody.is-open .chev {
 
 .search:focus-within {
   border-color: var(--accent);
-  box-shadow: 0 0 0 4px rgb(92 200 255 / 0.12), var(--shadow);
+  box-shadow: 0 0 0 4px rgb(94 230 171 / 0.12), var(--shadow);
 }
 
 .search-icon {
@@ -1742,7 +1748,7 @@ tbody.is-open .chev {
   padding: 22px;
   border-radius: var(--radius-lg);
   border: 1px solid var(--line);
-  background: linear-gradient(120deg, rgb(92 200 255 / 0.07), transparent 60%), var(--surface);
+  background: linear-gradient(120deg, rgb(94 230 171 / 0.07), transparent 60%), var(--surface);
 }
 
 .guard-callout > div {
@@ -1860,7 +1866,7 @@ tbody.is-open .chev {
   flex: none;
   border-radius: 10px;
   color: var(--accent);
-  background: rgb(92 200 255 / 0.1);
+  background: rgb(94 230 171 / 0.1);
 }
 
 .run-title {
@@ -1948,20 +1954,20 @@ tbody.is-open .chev {
 
 .tl--start .tl-icon {
   color: var(--accent);
-  border-color: rgb(92 200 255 / 0.45);
-  background: rgb(92 200 255 / 0.08);
+  border-color: rgb(94 230 171 / 0.45);
+  background: rgb(94 230 171 / 0.08);
 }
 
 .tl--done .tl-icon {
   color: var(--real);
-  border-color: rgb(61 220 151 / 0.4);
-  background: rgb(61 220 151 / 0.08);
+  border-color: rgb(94 230 171 / 0.4);
+  background: rgb(94 230 171 / 0.08);
 }
 
 .tl--warn .tl-icon {
   color: var(--churn);
-  border-color: rgb(245 184 65 / 0.45);
-  background: rgb(245 184 65 / 0.08);
+  border-color: rgb(245 190 85 / 0.45);
+  background: rgb(245 190 85 / 0.08);
 }
 
 .tl--fail .tl-icon {
@@ -2039,13 +2045,13 @@ tbody.is-open .chev {
   height: 22px;
   border-radius: 50%;
   color: var(--real);
-  background: rgb(61 220 151 / 0.12);
+  background: rgb(94 230 171 / 0.12);
   flex: none;
 }
 
 .run-sum-icon.is-warn {
   color: var(--churn);
-  background: rgb(245 184 65 / 0.12);
+  background: rgb(245 190 85 / 0.12);
 }
 
 .run-sum-steps {
@@ -2700,7 +2706,7 @@ tbody.is-open .chev {
   padding: 12px 14px;
   border-radius: 10px;
   border: 1px solid var(--line-2);
-  background: #0e2229;
+  background: #161d1a;
   box-shadow: 0 18px 44px -12px rgb(0 0 0 / 0.8);
   font-size: 13px;
   color: var(--ink-2);
@@ -3408,7 +3414,7 @@ tbody.is-open > tr:first-child td {
 
 @keyframes flash {
   from {
-    background: rgb(92 200 255 / 0.22);
+    background: rgb(94 230 171 / 0.22);
   }
 
   to {
@@ -3570,7 +3576,7 @@ tbody.is-open > tr:first-child td {
 
 .input-suffix:focus-within {
   border-color: var(--accent);
-  box-shadow: 0 0 0 3px rgb(92 200 255 / 0.16);
+  box-shadow: 0 0 0 3px rgb(94 230 171 / 0.16);
 }
 
 .input-suffix .input {
@@ -3612,8 +3618,8 @@ tbody.is-open > tr:first-child td {
 
 .pick.is-on {
   color: var(--accent);
-  border-color: rgb(92 200 255 / 0.55);
-  background: rgb(92 200 255 / 0.08);
+  border-color: rgb(94 230 171 / 0.55);
+  background: rgb(94 230 171 / 0.08);
 }
 
 .swap-row {
@@ -4296,8 +4302,8 @@ tbody.is-open > tr:first-child td {
 
 .pay-role label.is-on {
   color: var(--accent);
-  border-color: rgb(92 200 255 / 0.55);
-  background: rgb(92 200 255 / 0.08);
+  border-color: rgb(94 230 171 / 0.55);
+  background: rgb(94 230 171 / 0.08);
 }
 
 .pay-role label:focus-within {

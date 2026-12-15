@@ -47,7 +47,7 @@ function ttlFor(p: string): number {
 const callTimes: number[] = [];
 function maxPerHour(): number {
   const v = parseInt(process.env.UNDERTOW_MAX_CALLS_PER_HOUR ?? "", 10);
-  return Number.isFinite(v) && v > 0 ? v : 4000;
+  return Number.isFinite(v) && v > 0 ? v : 2000;
 }
 function takeBudget(): boolean {
   const now = Date.now();

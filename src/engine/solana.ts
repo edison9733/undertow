@@ -23,6 +23,30 @@ export class SolanaRpc {
     private run: Run,
   ) {}
 
+  /** One request to one endpoint. Status 0 means no answer: a network error, a timeout or a cancelled run. */
+  private async ask(url: string, method: string, params: unknown[]): Promise<{ status: number; body: any }> {
+    const stop = this.run.signal;
+    const ctl = new AbortController();
+    const timer = setTimeout(() => ctl.abort(), 15_000);
+    const cancel = () => ctl.abort();
+    stop?.addEventListener("abort", cancel, { once: true });
+    try {
+      const res = await fetch(url, {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ jsonrpc: "2.0", id: 1, method, params }),
+        signal: ctl.signal,
+        cache: "no-store",
+      });
+      return { status: res.status, body: await res.json().catch(() => null) };
+    } catch {
+      return { status: 0, body: null };
+    } finally {
+      clearTimeout(timer);
+      stop?.removeEventListener("abort", cancel);
+    }
+  }
+
   async call<T = any>(method: string, params: unknown[]): Promise<{ result: T | null; callId: string; error?: string }> {
     const id = this.run.nextId("solana-rpc");
     if (this.cfg.mode === "replay") {
@@ -34,36 +58,24 @@ export class SolanaRpc {
     for (;;) {
       attempt++;
       const t0 = Date.now();
-      let status = 0;
-      let body: any = null;
       if (stop?.aborted) {
         // The run's caller gave up: no new request, and none of the retries.
         const c = this.run.addCall({ id, service: "solana-rpc", path: method, status: 0, ms: 0, source: "live" });
         return { result: null, callId: c.id, error: "stopped: the check was cancelled" };
       }
-      try {
-        const ctl = new AbortController();
-        const timer = setTimeout(() => ctl.abort(), 15_000);
-        const cancel = () => ctl.abort();
-        stop?.addEventListener("abort", cancel, { once: true });
-        try {
-          const res = await fetch(this.cfg.rpcUrl, {
-            method: "POST",
-            headers: { "content-type": "application/json" },
-            body: JSON.stringify({ jsonrpc: "2.0", id: 1, method, params }),
-            signal: ctl.signal,
-            cache: "no-store",
-          });
-          status = res.status;
-          body = await res.json().catch(() => null);
-        } finally {
-          clearTimeout(timer);
-          stop?.removeEventListener("abort", cancel);
+      const { status, body } = await this.ask(this.cfg.rpcUrl, method, params);
+      const failed = status === 429 || status === 0 || status >= 500;
+      if ((failed || status === 403) && attempt === 1 && method === "getTransaction" && this.cfg.rpcBackupUrl && !stop?.aborted) {
+        // A hosted server shares its address with others, so the public endpoint can answer 429 or 403. A
+        // transaction is the same whoever returns it, so a second public endpoint is asked once. Only a
+        // transaction it returns counts: an empty answer may just be history it does not keep.
+        const b = await this.ask(this.cfg.rpcBackupUrl, method, params);
+        if (b.status === 200 && b.body?.result) {
+          const c = this.run.addCall({ id, service: "solana-rpc", path: `${method} (second public endpoint)`, status: b.status, ms: Date.now() - t0, source: "live" });
+          return { result: b.body.result as T, callId: c.id };
         }
-      } catch {
-        status = 0;
       }
-      if ((status === 429 || status === 0 || status >= 500) && attempt < 3 && !stop?.aborted) {
+      if (failed && attempt < 3 && !stop?.aborted) {
         await pause(attempt * 1500, stop);
         continue;
       }

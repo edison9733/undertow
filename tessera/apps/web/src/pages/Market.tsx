@@ -491,9 +491,14 @@ export function Market() {
           }
         });
     };
+    // Say so early when the first answer is slow, rather than show an empty page until it times out.
+    const slow = setTimeout(() => {
+      if (!stop && !LOCAL_AGENTS && !NO_AGENTS) setWaking(true);
+    }, 2_500);
     load();
     return () => {
       stop = true;
+      clearTimeout(slow);
       if (timer) clearTimeout(timer);
     };
   }, [attempt]);

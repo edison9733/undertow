@@ -230,9 +230,6 @@ html:has(.t-root),body:has(.t-root){background:#0B0E0D}
 @media (min-width: 1040px){
 .t-facts{grid-template-columns:repeat(4,minmax(0,1fr))}
 }
-@media (max-width: 899px){
-header .t-nav{order:3;width:100%;gap:0 18px}
-}
 @media (max-width: 720px){
 .t-nav{order:3;width:100%;gap:0 18px}
 .t-scrim{background:rgba(10,13,12,.6)}
@@ -273,7 +270,7 @@ header .t-nav{order:3;width:100%;gap:0 18px}
 .t-root[data-motion="off"] .t-cur{display:none}
 
 /* Styles the design repeats inline on every section, named once. */
-.t-wrap{max-width:1200px;margin:0 auto;padding:0 clamp(16px,4vw,32px)}
+.t-wrap{max-width:1244px;margin:0 auto;padding:0 clamp(16px,4vw,32px)}
 .t-sec{padding:clamp(80px,10vw,136px) 0;border-top:1px solid #1A211E}
 .t-alt{background:#0E1210}
 .t-display{font-family:'Bricolage Grotesque','Geist',ui-sans-serif,system-ui,sans-serif;font-weight:700;color:#E8EDE9}

@@ -1,7 +1,7 @@
 // Starts the Undertow MCP server over stdio, lists its tools and calls them, like an MCP client would.
 //   npm run mcp:smoke -- [query]
 // The payment check is called twice, on the long-tail example (recorded, so it replays without a key):
-// once as a 402 body, once as asset and amount. It exits 1 if that tool is missing or fails.
+// once as a 402 body to pay, once as an asset and amount to be paid with. It exits 1 if that tool is missing or fails.
 import { Client } from "@modelcontextprotocol/sdk/client/index.js";
 import { StdioClientTransport } from "@modelcontextprotocol/sdk/client/stdio.js";
 import { LONG_TAIL_MINT, PAY_EXAMPLES } from "../src/engine/pay-check";
@@ -46,8 +46,8 @@ if (!tools.some((t) => t.name === "undertow_check_payment")) {
     accepts: [{ scheme: "exact", network: "solana:5eykt4UsFv8P8NJdTREpY1vzqKqZKvdp", amount: ex.input.amount, asset: ex.input.asset }],
   };
   const calls: Array<{ label: string; arguments: Record<string, unknown> }> = [
-    { label: "as a 402", arguments: { x402, maxUsd: ex.input.maxUsd ?? undefined } },
-    { label: "as asset and amount", arguments: { asset: ex.input.asset, amount: ex.input.amount, maxUsd: ex.input.maxUsd ?? undefined, role: ex.role } },
+    { label: "as a 402, paying it", arguments: { x402, maxUsd: ex.input.maxUsd ?? undefined } },
+    { label: "as asset and amount, being paid with it", arguments: { asset: ex.input.asset, amount: ex.input.amount, maxUsd: ex.input.maxUsd ?? undefined, role: ex.role } },
   ];
   for (const c of calls) {
     t0 = Date.now();

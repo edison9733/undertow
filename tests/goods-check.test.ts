@@ -88,10 +88,16 @@ describe("the goods examples, from the recorded data", () => {
     const d1 = a.deliverable as FactCheck;
     const d2 = b.deliverable as FactCheck;
     expect(b.note).toBe(TWO_CHANGED_NOTE);
-    expect(b.note).toBe("We changed two numbers in a real delivery to show what the check catches.");
+    expect(b.note).toBe("We changed two numbers in a real fact check to show what the check catches.");
     expect(Number(d2.market.priceUsd)).toBeCloseTo(Number(d1.market.priceUsd) * 3, 9);
-    expect(d2.volume.realBps).toBe(d1.volume.botBps);
-    expect(d2.volume.botBps).toBe(d1.volume.realBps);
+    // the shares move by the larger of the two, so the change is never inside the tolerance
+    expect(d2.volume.realBps + d2.volume.botBps).toBe(d1.volume.realBps + d1.volume.botBps);
+    expect(Math.abs(d2.volume.realBps - d1.volume.realBps)).toBe(Math.max(d1.volume.realBps, d1.volume.botBps));
+    const close = structuredClone(d1);
+    [close.volume.realBps, close.volume.botBps] = [3916, 5018];
+    expect(changeTwoNumbers(close).volume).toMatchObject({ realBps: 8934, botBps: 0 });
+    [close.volume.realBps, close.volume.botBps] = [5018, 3916];
+    expect(changeTwoNumbers(close).volume).toMatchObject({ realBps: 0, botBps: 8934 });
     expect({ ...d2, market: d1.market, volume: d1.volume }).toEqual(d1);
     expect(factCheckProblem(d2, "TRUMP")).toBeUndefined();
     expect(changeTwoNumbers(d1)).toEqual(d2);
@@ -502,6 +508,47 @@ describe("a transaction read once", () => {
     expect({ ...b, callIds: [] }).toEqual({ ...a, callIds: [] });
     expect(second.calls.find((c) => c.id === b!.callIds[0])?.path).toBe("getTransaction (read earlier)");
   });
+});
+
+// ---------- when Solana's public endpoint refuses ----------
+
+describe("a second Solana endpoint", () => {
+  const withBackup: EngineConfig = { ...liveConfig, rpcBackupUrl: "https://backup.invalid" };
+  /** The first endpoint answers `status` to every request; the second answers `result`. */
+  function refused(status: number, result: unknown) {
+    const net = fakeNetwork();
+    const inner = globalThis.fetch;
+    const asked: string[] = [];
+    globalThis.fetch = (async (input: string | URL | Request, init?: RequestInit) => {
+      const host = new URL(String(input instanceof Request ? input.url : input)).hostname;
+      if (host === "rpc.invalid" || host === "backup.invalid") asked.push(host);
+      if (host === "rpc.invalid") return new Response("{}", { status });
+      if (host === "backup.invalid") return new Response(JSON.stringify({ jsonrpc: "2.0", id: 1, result }), { status: 200 });
+      return inner(input as string, init);
+    }) as typeof fetch;
+    return { net, asked };
+  }
+  const tx = { blockTime: 1_790_000_000, meta: { err: null }, transaction: { message: { accountKeys: [{ pubkey: WALLET, signer: true }] } } };
+
+  it.each([429, 403])("reads the transaction there when the first one answers %i, and the call log says so", async (status) => {
+    const { asked } = refused(status, tx);
+    const sig = `${"8".repeat(80)}${status === 429 ? "Ra" : "Rb"}`;
+    const r = await checkGoods({ trades: [{ tx: sig, wallet: WALLET }] }, { config: withBackup });
+    wellFormed(r);
+    const [c] = byKind(r, "transaction");
+    expect(c!.status).toBe("confirmed");
+    expect(asked).toEqual(["rpc.invalid", "backup.invalid"]);
+    expect(r.calls.find((x) => x.id === c!.callIds[0])).toMatchObject({ path: "getTransaction (second public endpoint)", status: 200 });
+  });
+
+  it("never takes its empty answer as proof that a transaction does not exist", async () => {
+    refused(429, null);
+    const r = await checkGoods({ trades: [{ tx: `${"8".repeat(80)}Rc`, wallet: WALLET }] }, { config: withBackup });
+    wellFormed(r);
+    const [c] = byKind(r, "transaction");
+    expect(c).toMatchObject({ status: "not-checked", found: null });
+    expect(c!.text).toMatch(/did not answer \(rate limited\)/);
+  }, 15_000);
 });
 
 // ---------- the examples with a key ----------

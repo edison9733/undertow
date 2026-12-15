@@ -6,8 +6,8 @@ import { GITHUB_URL } from "@/lib/ui";
 import { IconGithub } from "@/components/ui/icons";
 import { Logo } from "./Logo";
 
-// Six links. On a phone the row has room for five, so Wallet (`wide`) is left out there and stays
-// reachable from the footer (the CSS block "Home: three questions, ..." in globals.css).
+// Six links after the one back to the main site. On a phone the row has room for five, so that one and
+// Wallet (`wide`) are left out there and stay reachable from the footer (the CSS block "Home: three questions, ..." in globals.css).
 const LINKS = [
   { href: "/workbench", label: "Check", active: (p: string) => p === "/" || p.startsWith("/workbench") || p.startsWith("/t/") },
   { href: "/guard", label: "Guard", active: (p: string) => p.startsWith("/guard") },
@@ -27,6 +27,10 @@ export function Nav() {
           <span>Undertow</span>
         </Link>
         <nav className="nav-links" aria-label="Main">
+          {/* The main site is static (public/index.html), so this is a plain link. */}
+          <a className="nav-link nav-link--wide" href="/#/factcheck">
+            Fact check
+          </a>
           {LINKS.map((l) => (
             <Link key={l.href} href={l.href} className={l.wide ? "nav-link nav-link--wide" : "nav-link"} aria-current={l.active(path) ? "page" : undefined}>
               {l.label}

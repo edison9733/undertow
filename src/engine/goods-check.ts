@@ -9,7 +9,7 @@ import { CgError, Coingecko } from "./cg";
 import { loadConfig, RULES, type EngineConfig } from "./config";
 import { analyzeToken } from "./analyze";
 import { FACT_CHECK_KIND, factCheck, factCheckProblem, factCheckQueryProblem, type FactCheck } from "./fact-check";
-import { ago, pct, price, short, solscanAccount, solscanToken, solscanTx, usd } from "./format";
+import { ago, pct, price, short, solscanAccount, solscanToken, solscanTx, usd, utcDay } from "./format";
 import { NotFound, resolveToken, TOKEN_PARAMS } from "./resolve";
 import { Run } from "./run";
 import { isAddress, isSignature, SolanaRpc } from "./solana";
@@ -270,15 +270,17 @@ class GoodsRun {
       return;
     }
     const gap = Math.abs(delivered / now - 1);
-    const when = made ? ` The goods were made ${ago(made)}.` : "";
-    const head = `Coingecko's ${label} for ${of} now is ${fmt(now)}; the delivery says ${fmt(delivered)}, ${pct(gap, 1)} apart.`;
     // Hours-old goods meet a market that has had hours to move: a big gap is worth reading, not proof.
     // Age is counted to when Coingecko's reading was made (in replay, when it was recorded).
     const readAt = Date.parse(this.run.calls.find((c) => c.id === t.callId)?.at ?? "") || Date.now();
+    // Recorded data is not "now": it gives its dates instead of an age.
+    const madeWhen = made ? (this.replay ? `on ${utcDay(made)}` : ago(made)) : null;
+    const when = madeWhen ? ` The goods were made ${madeWhen}.` : "";
+    const head = `Coingecko's ${label} for ${of} ${this.replay ? `when recorded (${utcDay(readAt)}) was` : "now is"} ${fmt(now)}; the delivery says ${fmt(delivered)}, ${pct(gap, 1)} apart.`;
     const old = made !== null && readAt - Date.parse(made) > RULES.goodsFreshHours * 3_600_000;
     if (gap <= ok) this.add({ kind: KIND_OF[m], claim, found: fmt(now), status: "confirmed", text: `${head} That is within the ${pct(ok)} allowed for the time since.${when}`, callIds: [t.callId], link: null });
     else if (gap <= bad) this.add({ kind: KIND_OF[m], claim, found: fmt(now), status: "differs", text: `${head} More than the ${pct(ok)} allowed for drift, less than ${pct(bad)}.${when}`, callIds: [t.callId], link: null });
-    else if (old) this.add({ kind: KIND_OF[m], claim, found: fmt(now), status: "differs", text: `${head} Over ${pct(bad)} off, but the goods were made ${ago(made)}, and the market can move that much in that time: ask for a fresh reading before you rely on it.`, callIds: [t.callId], link: null });
+    else if (old) this.add({ kind: KIND_OF[m], claim, found: fmt(now), status: "differs", text: `${head} Over ${pct(bad)} off, but the goods were made ${madeWhen}, and the market can move that much in that time: ask for a fresh reading before you rely on it.`, callIds: [t.callId], link: null });
     else this.add({ kind: KIND_OF[m], claim, found: fmt(now), status: "false", text: `${head} Over ${pct(bad)} off: more than time alone explains.${when}`, callIds: [t.callId], link: null });
   }
 
@@ -304,7 +306,7 @@ class GoodsRun {
     }
     const now = r.tape.realShare;
     const gap = Math.abs(delivered - now);
-    const which = at ? `the same trades the delivery measured (the latest up to ${at.slice(11, 16)} UTC, and the same samples)` : "the trades now";
+    const which = at ? `the same trades the delivery measured (the latest up to ${at.slice(11, 16)} UTC, and the same samples)` : this.replay ? `the recorded trades${this.run.recordedAt ? ` (${utcDay(this.run.recordedAt)})` : ""}` : "the trades now";
     const head = `Undertow re-read ${which} and finds ${pct(now)} of ${of}'s volume is real (${r.tape.trades.toLocaleString("en-US")} trades); the delivery says ${pct(delivered)}, ${plural(Math.round(gap * 100), "point", "points")} apart.`;
     const okPts = Math.round(RULES.goodsShareOk * 100);
     const badPts = Math.round(RULES.goodsShareFalse * 100);
@@ -709,7 +711,7 @@ export interface GoodsExample {
 
 /** The token example 1 checks: a long-tail token already in the recorded data. */
 export const GOODS_EXAMPLE_TOKEN = "TRUMP";
-export const TWO_CHANGED_NOTE = "We changed two numbers in a real delivery to show what the check catches.";
+export const TWO_CHANGED_NOTE = "We changed two numbers in a real fact check to show what the check catches.";
 const SUMMARY_DELIVERY = {
   summary:
     "A short comparison of three agent payment APIs: how clear their docs are, how they handle refunds and how quickly they answer. The second one is the easiest to start with.",
@@ -717,19 +719,24 @@ const SUMMARY_DELIVERY = {
 
 /** The examples without their bodies; getGoodsExamples() builds the bodies from the recorded data. */
 export const GOODS_EXAMPLES: readonly Omit<GoodsExample, "deliverable">[] = [
-  { id: "as-delivered", label: "A token fact check from vera, as delivered", note: null, sku: "token-check", input: { token: GOODS_EXAMPLE_TOKEN } },
-  { id: "two-changed", label: "The same delivery with two numbers changed", note: TWO_CHANGED_NOTE, sku: "token-check", input: { token: GOODS_EXAMPLE_TOKEN } },
+  { id: "as-delivered", label: "A real token fact check", note: null, sku: "token-check", input: { token: GOODS_EXAMPLE_TOKEN } },
+  { id: "two-changed", label: "The same fact check with two numbers changed", note: TWO_CHANGED_NOTE, sku: "token-check", input: { token: GOODS_EXAMPLE_TOKEN } },
   { id: "summary", label: "A text summary", note: null, sku: null, input: null },
 ];
 
-/** Example 2 from example 1: the price times 3, and the bot and real shares swapped. Still a valid fact check in shape. */
+/**
+ * Example 2 from example 1: the price times 3, and a real-volume share far from the measured one: bots
+ * counted as real when bots lead, real counted as bots when real traders do. Swapping the two shares was
+ * not enough: on a token where they are close, the changed number stayed inside the tolerance. Still a
+ * valid fact check in shape.
+ */
 export function changeTwoNumbers(fc: FactCheck): FactCheck {
   const out = structuredClone(fc);
   const p = Number(out.market.priceUsd);
   if (out.market.priceUsd !== null && Number.isFinite(p)) out.market.priceUsd = String(p * 3);
-  const real = out.volume.realBps;
-  out.volume.realBps = out.volume.botBps;
-  out.volume.botBps = real;
+  const { realBps, botBps } = out.volume;
+  const both = realBps + botBps;
+  [out.volume.realBps, out.volume.botBps] = botBps > realBps ? [both, 0] : [0, both];
   return out;
 }
 
@@ -743,8 +750,18 @@ export function changeTwoNumbers(fc: FactCheck): FactCheck {
 export const LIVE_EXAMPLES_MS = 10 * 60_000;
 export const LIVE_EXAMPLES_STALE_MS = 30 * 60_000;
 
-const kept = new Map<string, { at: number; list: GoodsExample[] }>();
+const kept = new Map<string, { at: number; list: GoodsExample[]; standIn: boolean }>();
 const making = new Map<string, Promise<GoodsExample[] | null>>();
+const examplesKey = (cfg: EngineConfig) => `${cfg.mode === "live" ? "live" : "replay"}|${cfg.fixturesDir}`;
+
+/** Resolves when the examples being made now are done. A serverless host stops background work unless it waits for this. */
+export const goodsExamplesSettled = () => Promise.allSettled([...making.values()]);
+
+/** True when live examples were asked for and the recording (or only the summary) is standing in. */
+export function goodsExamplesStandIn(config?: EngineConfig): boolean {
+  const cfg = config ?? loadConfig();
+  return cfg.mode === "live" && (kept.get(examplesKey(cfg))?.standIn ?? true);
+}
 
 const summaryExample = (): GoodsExample => ({ ...(GOODS_EXAMPLES[2] as Omit<GoodsExample, "deliverable">), deliverable: structuredClone(SUMMARY_DELIVERY) });
 
@@ -754,16 +771,28 @@ async function fromFactCheck(cfg: EngineConfig): Promise<GoodsExample[] | null> 
   return fc ? [{ ...a, deliverable: fc }, { ...b, deliverable: changeTwoNumbers(fc) }, summaryExample()] : null;
 }
 
+/** The recording, standing in while live data does not answer: the first two examples say so, with its date. */
+async function standIn(base: EngineConfig): Promise<GoodsExample[] | null> {
+  const list = await fromFactCheck({ ...base, mode: "replay" });
+  const recordedAt = (list?.[0]?.deliverable as FactCheck | undefined)?.sources.recordedAt;
+  const why = `Live data did not answer just now, so this one was recorded${recordedAt ? ` on ${utcDay(recordedAt)}` : " earlier"}.`;
+  return list && list.map((x, i) => (i < 2 ? { ...x, note: x.note ? `${x.note} ${why}` : why } : x));
+}
+
 /** Make the examples once per key at a time; keep them when made. */
 function make(key: string, base: EngineConfig, live: boolean): Promise<GoodsExample[] | null> {
   let p = making.get(key);
   if (!p) {
     p = (async () => {
       const fresh = live ? await fromFactCheck(base) : null;
-      const list = fresh ?? (await fromFactCheck({ ...base, mode: "replay" }));
+      // When the live check fails, the last live examples are kept: an hour-old one is closer to the market
+      // than the recording, which only stands in when there is nothing live.
+      const last = kept.get(key);
+      const held = live && !fresh && last && !last.standIn ? last.list : null;
+      const list = fresh ?? held ?? (live ? await standIn(base) : await fromFactCheck(base));
       if (!list) return null; // nothing kept: try again next time, the recording may be fixed by then
-      // The live check failed and the recording stood in: try live again in a minute, not in ten.
-      kept.set(key, { at: live && !fresh ? Date.now() - LIVE_EXAMPLES_MS + 60_000 : Date.now(), list });
+      // Not fresh: try live again in a minute, not in ten.
+      kept.set(key, { at: live && !fresh ? Date.now() - LIVE_EXAMPLES_MS + 60_000 : Date.now(), list, standIn: live && !fresh && !held });
       return list;
     })().finally(() => making.delete(key));
     making.set(key, p);
@@ -774,14 +803,14 @@ function make(key: string, base: EngineConfig, live: boolean): Promise<GoodsExam
 /**
  * The three goods examples. Example 1 is Undertow's real fact check of TRUMP (never typed by hand);
  * example 2 is that delivery with two numbers changed; example 3 is a text summary. Live config: made
- * from live data, refreshed as LIVE_EXAMPLES_MS says, with the recording standing in when the live
- * check fails. Replay or record config: made from the recorded data once and kept, so asking for them
+ * from live data, refreshed as LIVE_EXAMPLES_MS says; when the live check fails the last live ones are
+ * kept, and the recording stands in, saying so, only when there are none. Replay or record config: made from the recorded data once and kept, so asking for them
  * spends no Coingecko credits. When neither has TRUMP, only the summary comes back.
  */
 export async function getGoodsExamples(config?: EngineConfig): Promise<GoodsExample[]> {
   const base = config ?? loadConfig();
   const live = base.mode === "live";
-  const key = `${live ? "live" : "replay"}|${base.fixturesDir}`;
+  const key = examplesKey(base);
   const k = kept.get(key);
   const age = k ? Date.now() - k.at : Infinity;
   // Each caller gets its own copy, so nobody can change the shared one.

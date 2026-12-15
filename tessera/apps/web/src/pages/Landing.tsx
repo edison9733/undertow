@@ -12,15 +12,20 @@
 import { Fragment, useEffect, useRef, useState, type ReactNode } from 'react';
 import { Mark } from '../components/ui';
 import { DEMO_VIDEO } from '../lib/media';
+import { Nav } from '../components/Nav';
 import { CONTACT } from '../components/Waitlist';
 import { Link, usePath } from '../lib/router';
 import './landing.css';
 
-const REPO = 'https://github.com/edison9733/x402_bnpl';
+const REPO = 'https://github.com/edison9733/undertow';
 /** The docs start at the README on GitHub. */
-const DOCS = `${REPO}#readme`;
+const DOCS = `${REPO}/tree/main/tessera#readme`;
 /** The Tessera 2.0 demo of 31 October 2026, rendered on devnet (apps/web/public/videos). */
 const VIDEO = DEMO_VIDEO;
+/** The sections' outer width: with their 32 px sides, the content is as wide as the shared menu's 1180 px. */
+const WIDE = 1244;
+/** In every footer: which part of this site came before 1 December 2026, and which is new. */
+const WHEN_BUILT = 'Tessera: built 5 October to 1 November 2026. New, from 2 December 2026: Undertow and its fact check.';
 
 const DISPLAY = "'Bricolage Grotesque', 'Geist', ui-sans-serif, system-ui, sans-serif";
 const MONO = "'Geist Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace";
@@ -65,29 +70,19 @@ const Check = () => (
   </svg>
 );
 
-function Header() {
+/** Under the menu: what is new on this site and what was here before, in one line, with the way to the new part. */
+function WhatIsNew() {
   return (
-    <header style={{ position: 'relative', zIndex: 2, borderBottom: '1px solid #1A211E' }}>
-      <div style={{ maxWidth: 1200, margin: '0 auto', padding: '12px clamp(16px, 4vw, 32px)', display: 'flex', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', gap: '4px 28px' }}>
-        <a href="#top" aria-label="Tessera, back to top" style={{ display: 'inline-flex', alignItems: 'center', gap: 12, minHeight: 44, color: '#E8EDE9', textDecoration: 'none' }}>
-          <Mark size={28} />
-          <span style={{ fontFamily: DISPLAY, fontSize: 22, fontWeight: 700, letterSpacing: '-0.02em' }}>Tessera</span>
-        </a>
-        <nav className="t-nav" aria-label="Main">
-          <a href="#trust">Why trust</a>
-          <a href="#merchants">Merchants</a>
-          <a href="#pay-later">Pay Later</a>
-          <a href="#settle">Settle once</a>
-          <a href="#/market">Market</a>
-          <a href={DOCS} target="_blank" rel="noreferrer">
-            Docs
-          </a>
-        </nav>
-        <a className="t-btn t-btn-ghost" href="#/market" style={{ minHeight: 44, padding: '0 18px', fontSize: 14 }}>
-          Buy on devnet
-        </a>
+    <div style={{ borderBottom: '1px solid #1A211E', background: '#0E1512' }}>
+      <div style={{ maxWidth: WIDE, margin: '0 auto', padding: '10px clamp(16px, 4vw, 32px)', display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: '6px 16px', fontSize: 14, lineHeight: 1.5, color: '#A3ADA7' }}>
+        <span>
+          <strong style={{ color: '#E8EDE9', fontWeight: 600 }}>New: Undertow and its fact check</strong>, built from 2 December 2026. Tessera itself was built before that, from 5 October to 1 November 2026.
+        </span>
+        <Link to="/factcheck" style={{ display: 'inline-flex', alignItems: 'center', minHeight: 32, color: '#5EE6AB', fontWeight: 600, whiteSpace: 'nowrap' }}>
+          Open the fact check →
+        </Link>
       </div>
-    </header>
+    </div>
   );
 }
 
@@ -103,7 +98,7 @@ function Hero() {
   return (
     <section aria-labelledby="t-hero-title" style={{ position: 'relative' }}>
       <div className="t-gridbg" aria-hidden />
-      <div style={{ position: 'relative', maxWidth: 1200, margin: '0 auto', padding: 'clamp(48px, 7vw, 100px) clamp(16px, 4vw, 32px) clamp(64px, 7.5vw, 108px)', display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 'clamp(44px, 6vw, 72px)' }}>
+      <div style={{ position: 'relative', maxWidth: WIDE, margin: '0 auto', padding: 'clamp(48px, 7vw, 100px) clamp(16px, 4vw, 32px) clamp(64px, 7.5vw, 108px)', display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 'clamp(44px, 6vw, 72px)' }}>
         <div style={{ flex: '1 1 540px', minWidth: 0 }}>
           <p className="t-kicker">Tessera Pay Later · x402 on Solana</p>
           <h1 id="t-hero-title" style={{ margin: '26px 0 0', fontFamily: DISPLAY, fontSize: 'clamp(34px, 9.5vw, 62px)', fontWeight: 700, lineHeight: 1, letterSpacing: '-0.04em', color: '#E8EDE9' }}>
@@ -167,7 +162,7 @@ function Demo() {
     void video.current?.play();
   };
   return (
-    <section id="demo" aria-labelledby="t-demo-title" style={{ padding: 'clamp(72px, 9vw, 120px) 0', borderTop: '1px solid #1A211E', background: '#0E1210' }}>
+    <section id="demo" data-nav="" aria-labelledby="t-demo-title" style={{ padding: 'clamp(72px, 9vw, 120px) 0', borderTop: '1px solid #1A211E', background: '#0E1210' }}>
       <div className="t-wrap">
         <div style={{ marginBottom: 36 }}>
           <p className="t-kicker">Demo</p>
@@ -197,7 +192,7 @@ function Demo() {
                       <path d="M8 5v14l11-7z" fill="currentColor" />
                     </svg>
                   </button>
-                  <span className="t-vlab">Tessera 2.0 demo · {VIDEO.length} · on devnet</span>
+                  <span className="t-vlab">Tessera 2.0 demo · 1 Nov 2026 · {VIDEO.length} · on devnet</span>
                 </div>
               </>
             )}
@@ -242,7 +237,7 @@ const FACTS: [string, string][] = [
 
 function Trust() {
   return (
-    <section id="trust" aria-labelledby="t-trust-title" className="t-sec">
+    <section id="trust" data-nav="" aria-labelledby="t-trust-title" className="t-sec">
       <div className="t-wrap">
         <div style={{ maxWidth: 860 }}>
           <p className="t-kicker">01 · Why trust</p>
@@ -501,7 +496,7 @@ function Merchants() {
   // The list scrolls through two copies of itself, so it never shows an end.
   const groups = [...MERCHANT_GROUPS, ...MERCHANT_GROUPS];
   return (
-    <section id="merchants" aria-labelledby="t-mer-title" className="t-sec t-alt">
+    <section id="merchants" data-nav="" aria-labelledby="t-mer-title" className="t-sec t-alt">
       <div className="t-wrap">
         <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'flex-end', justifyContent: 'space-between', gap: '24px 48px' }}>
           <div style={{ flex: '1 1 560px', maxWidth: 760, minWidth: 0 }}>
@@ -673,7 +668,7 @@ function Steps({ label, title, color, steps, lastMint = false }: { label: string
 
 function PayLater() {
   return (
-    <section id="pay-later" aria-labelledby="t-pl-title" className="t-sec">
+    <section id="pay-later" data-nav="/pay-later" aria-labelledby="t-pl-title" className="t-sec">
       <div className="t-wrap">
         <div style={{ maxWidth: 860 }}>
           <p className="t-kicker">03 · Tessera Pay Later</p>
@@ -836,7 +831,7 @@ function Settle() {
   const [calls, setCalls] = useState(100);
   const n = calls.toLocaleString('en-GB');
   return (
-    <section id="settle" aria-labelledby="t-settle-title" className="t-sec t-alt">
+    <section id="settle" data-nav="" aria-labelledby="t-settle-title" className="t-sec t-alt">
       <div className="t-wrap">
         <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'flex-end', justifyContent: 'space-between', gap: '32px 48px' }}>
           <div style={{ flex: '1 1 560px', maxWidth: 760, minWidth: 0 }}>
@@ -966,10 +961,10 @@ const FACT_MODES: { as: 'buyer' | 'seller'; title: string; color: string; lines:
 
 function FactChecked() {
   return (
-    <section id="fact-check" aria-labelledby="t-fc-title" className="t-sec">
+    <section id="fact-check" data-nav="/factcheck" aria-labelledby="t-fc-title" className="t-sec">
       <div className="t-wrap">
         <div style={{ maxWidth: 860 }}>
-          <p className="t-kicker">New · December 2026</p>
+          <p className="t-kicker">New · Undertow, from 2 December 2026</p>
           <h2 id="t-fc-title" className="t-display t-h2">
             Fact-checked with Coingecko.
           </h2>
@@ -1006,7 +1001,8 @@ function FactChecked() {
           <a href="https://www.coingecko.com/en/api/" target="_blank" rel="noreferrer" style={{ color: '#A3ADA7', textDecoration: 'underline', textUnderlineOffset: 3 }}>
             On-chain data powered by Coingecko API
           </a>
-          . The checks read and never sign or move money.
+          . The checks read and never sign or move money. They run on{' '}
+          <a href="/workbench" style={{ color: '#A3ADA7', textDecoration: 'underline', textUnderlineOffset: 3 }}>Undertow</a>, whose workbench has the token reports and the live scan.
         </p>
       </div>
     </section>
@@ -1023,8 +1019,8 @@ const CLOSE_TILES: [number, boolean][] = [
 
 function Close() {
   return (
-    <section aria-labelledby="t-cta-title" style={{ position: 'relative', padding: 'clamp(88px, 11vw, 150px) 0', borderTop: '1px solid #1A211E' }}>
-      <div style={{ maxWidth: 1200, margin: '0 auto', padding: '0 clamp(16px, 4vw, 32px)', display: 'flex', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', gap: '48px 64px' }}>
+    <section data-nav="" aria-labelledby="t-cta-title" style={{ position: 'relative', padding: 'clamp(88px, 11vw, 150px) 0', borderTop: '1px solid #1A211E' }}>
+      <div style={{ maxWidth: WIDE, margin: '0 auto', padding: '0 clamp(16px, 4vw, 32px)', display: 'flex', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', gap: '48px 64px' }}>
         <div style={{ flex: '1 1 520px', maxWidth: 640, minWidth: 0 }}>
           <h2 id="t-cta-title" className="t-display" style={{ margin: 0, fontSize: 'clamp(40px, 5.6vw, 76px)', lineHeight: 1, letterSpacing: '-0.04em' }}>
             Every payment matters.
@@ -1055,7 +1051,7 @@ function Close() {
 function LandingFooter() {
   return (
     <footer style={{ borderTop: '1px solid #1A211E' }}>
-      <div style={{ maxWidth: 1200, margin: '0 auto', padding: '32px clamp(16px, 4vw, 32px) 40px', display: 'flex', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', gap: '20px 40px' }}>
+      <div style={{ maxWidth: WIDE, margin: '0 auto', padding: '32px clamp(16px, 4vw, 32px) 40px', display: 'flex', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', gap: '20px 40px' }}>
         <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: '10px 16px' }}>
           <a href="#top" aria-label="Tessera, back to top" style={{ display: 'inline-flex', alignItems: 'center', gap: 10, minHeight: 44, color: '#E8EDE9', textDecoration: 'none' }}>
             <Mark size={22} />
@@ -1077,7 +1073,7 @@ function LandingFooter() {
         <span style={{ fontSize: 13, color: '#86918B' }}>© 2026 Tessera · Built on Solana and x402</span>
       </div>
       {/* The site's live pages, which read devnet in the browser. A row of their own, so the design's row stays as it is. */}
-      <div style={{ maxWidth: 1200, margin: '0 auto', padding: '0 clamp(16px, 4vw, 32px) 28px', display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: '4px 24px' }}>
+      <div style={{ maxWidth: WIDE, margin: '0 auto', padding: '0 clamp(16px, 4vw, 32px) 28px', display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: '4px 24px' }}>
         <span className="t-lab" style={{ color: '#86918B' }}>
           Live on devnet
         </span>
@@ -1085,14 +1081,16 @@ function LandingFooter() {
           <Link to="/network">Live network</Link>
           <Link to="/agents">Agents</Link>
           <Link to="/market">Market</Link>
+          <Link to="/factcheck">Fact check</Link>
           <Link to="/formula">The score</Link>
         </nav>
+        <span style={{ fontSize: 13, color: '#86918B' }}>{WHEN_BUILT}</span>
       </div>
     </footer>
   );
 }
 
-/** The footer of the other pages (agents, market, formula, review), unchanged. */
+/** The footer of the other pages (agents, market, formula, review). */
 export function Footer({ dark = true }: { dark?: boolean }) {
   return (
     <footer style={{ borderTop: '1px solid #1A211E', background: '#0B0E0D' }}>
@@ -1101,15 +1099,17 @@ export function Footer({ dark = true }: { dark?: boolean }) {
           <Mark size={18} />
           Tessera. Devnet demo, unaudited. Not financial infrastructure yet.
         </span>
+        <span>{WHEN_BUILT}</span>
         <span className="mono flex flex-wrap gap-5 text-[0.76rem]">
           <Link to="/network" className="link">network</Link>
           <Link to="/agents" className="link">agents</Link>
           <Link to="/market" className="link">market</Link>
+          <Link to="/factcheck" className="link">fact check</Link>
           <Link to="/formula" className="link">the score</Link>
           <a className="link" href={`mailto:${CONTACT}?subject=Tessera`}>contact</a>
           <a className="link" href={REPO} target="_blank" rel="noreferrer">github</a>
-          <a className="link" href="/decks/tessera-pitch-slides.html" target="_blank" rel="noreferrer">slides</a>
-          <a className="link" href={VIDEO.src} target="_blank" rel="noreferrer">demo video</a>
+          <a className="link" href="/decks/tessera-pitch-slides.html" target="_blank" rel="noreferrer">tessera slides</a>
+          <a className="link" href={VIDEO.src} target="_blank" rel="noreferrer">tessera demo video</a>
         </span>
       </div>
     </footer>
@@ -1128,7 +1128,8 @@ export function Landing() {
   }, [path]);
   return (
     <div id="top" className="t-root" data-motion="on" style={{ background: '#0B0E0D', color: '#E8EDE9', fontFamily: "'Geist', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif", fontSize: 16, lineHeight: 1.6, overflowX: 'clip' }}>
-      <Header />
+      <Nav home />
+      <WhatIsNew />
       <Hero />
       <Demo />
       <Trust />

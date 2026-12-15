@@ -68,6 +68,12 @@ export function short(addr: string, n = 4): string {
   return addr.length <= n * 2 + 1 ? addr : `${addr.slice(0, n)}…${addr.slice(-n)}`;
 }
 
+/** "2 Dec 2026", in UTC. */
+export function utcDay(at: string | number): string {
+  const d = new Date(at);
+  return Number.isNaN(d.getTime()) ? "n/a" : d.toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" });
+}
+
 export function utcTime(iso: string): string {
   const d = new Date(iso);
   return `${d.toISOString().slice(11, 16)} UTC`;

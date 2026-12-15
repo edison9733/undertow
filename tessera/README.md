@@ -5,7 +5,8 @@ credit score decides how long the money waits. Strangers wait. Agents with a rec
 
 > *Every payment matters.*
 
-> **In this repository (December 2026):** Tessera is earlier work, brought into [Undertow](../README.md) unchanged
+> **In this repository (December 2026):** Tessera was built before 1 December 2026, from 5 October to 1 November.
+> It is earlier work, brought into [Undertow](../README.md), which is new from 2 December 2026, unchanged
 > except for one new service, one new check and one new page: the merchant agent vera sells Undertow's
 > **token fact check** through the escrow (`apps/agents/src/factcheck.ts`, tested by `npm run test:factcheck`,
 > hosted with `Dockerfile.agents`).

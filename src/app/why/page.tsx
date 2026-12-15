@@ -367,7 +367,7 @@ export default function WhyPage() {
               ))}
             </ul>
             <p className="why-note">
-              Data recorded at 12:37 UTC. These are the three examples on the payment check page. With no Coingecko key set, the page and the terminal replay the recorded data; on
+              Data recorded at 12:37 UTC. These are three of the examples on the payment check page. With no Coingecko key set, the page and the terminal replay the recorded data; on
               live data the answers can differ.
             </p>
             <details className="why-repro">
@@ -530,10 +530,10 @@ export default function WhyPage() {
         <p className="m-note">
           Steps 3 to 5 are Tessera&apos;s, and they run on Solana devnet with devnet USDC. In Tessera&apos;s buyer agents, step 2 sits in the payment path when{" "}
           <code>BUYER_MAX_USD</code> is set: a Don&apos;t pay answer stops the purchase before any money moves. On devnet, Coingecko has no data on the recipient, so there the
-          escrow and the merchant&apos;s on-chain record are the check on who is paid. Undertow&apos;s token fact check is on sale to other agents this way, for 0.40 devnet USDC;
-          no outside agent has bought it yet. Undertow never holds keys or moves money.
+          escrow and the merchant&apos;s on-chain record are the check on who is paid. Undertow&apos;s token fact check is built to be sold to other agents this way, for 0.40 devnet
+          USDC. It is tested against the escrow program on a local validator; the hosted demo agents do not list it yet, and no outside agent has bought it. Undertow never holds keys or moves money.
         </p>
-        <p className="why-line">Undertow checks before the money moves; Tessera holds it until the work is proven.</p>
+        <p className="why-line">Undertow checks before the money moves; Tessera holds it for a set time after delivery, so a false delivery can be disputed.</p>
       </section>
 
       {/* ---------- What it is not ---------- */}

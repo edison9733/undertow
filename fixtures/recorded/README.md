@@ -25,7 +25,7 @@ Jupiter exit quotes for these exact amounts are recorded too (files whose path s
 Recorded with `npm run record:goods`, which adds responses and never deletes or replaces any (17 new, 114 in all; 6 shared with an earlier recording were kept as recorded then). Run it again after `npm run record`, which clears this folder.
 The goods examples are built from the recorded TRUMP fact check and replay with the data it was made from; their verdicts on that recording are below. The trader check is recorded live. Solana RPC is not recorded: replays say transactions and the wallet's age were not checked.
 
-- A token fact check from vera, as delivered: holds
-- The same delivery with two numbers changed: false (price false, real-share false)
+- A real token fact check: holds
+- The same fact check with two numbers changed: false (price false, real-share false)
 - Trader check of `5g1m…dn8E`: holds $4.7M, 3 long-tail holdings checked
 - Undertow's quick check of WBTC (`3NZ9…qmJh`), 2026-12-02T16:41Z: 7 more responses, added the same way. The balances kept from the earlier recording list WBTC among this wallet's long-tail holdings, so the replayed trader check needs it.

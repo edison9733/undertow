@@ -133,7 +133,7 @@ export async function guardSwap(inp: GuardInput): Promise<GuardResult> {
         realShare: r.tape.realShare,
         topFindings: r.findings.filter((x) => x.severity === "high" || x.severity === "medium").slice(0, 3).map((x) => renderSlots(x.title, r.facts)),
       };
-      const msg = `Undertow's check of ${r.token.symbol}: ${r.verdict.label}. Real volume ${pct(r.tape.realShare)}${checkedToken.topFindings.length ? `; ${checkedToken.topFindings.join("; ")}` : ""}.`;
+      const msg = `Undertow's quick check of ${r.token.symbol} (${r.tape.trades} trades, without wallet histories): ${r.verdict.label}. Real volume ${pct(r.tape.realShare)}${checkedToken.topFindings.length ? `; ${checkedToken.topFindings.join("; ")}` : ""}.`;
       reasons.push({ level: r.verdict.level === "avoid" ? "block" : r.verdict.level === "caution" ? "warn" : "ok", text: msg });
       run.step("check", "Check who is trading the token", "done", `${r.verdict.label}`);
     } catch (e) {

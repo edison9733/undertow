@@ -16,7 +16,7 @@ import { Footer } from './Landing';
 import scoreTests from '../../../../deployments/score-tests.json';
 import './formula.css';
 
-const REPO = 'https://github.com/edison9733/x402_bnpl';
+const REPO = 'https://github.com/edison9733/undertow';
 const P = MAINNET_TARGET_PARAMS;
 const TIERS = ['New', 'Building', 'Established', 'Trusted'] as const;
 const { STEPS, PRESETS } = simulate;
@@ -612,7 +612,7 @@ function Limits() {
             <li><span><b>Visa Compelling Evidence 3.0.</b> Earlier undisputed purchases as evidence a later one is legitimate. The pair account is that evidence, kept by the program.</span></li>
             <li><span><b>x402 and A2A</b> carry the payment and the conversation unchanged. The only thing Tessera changes is where <span className="s-mono s-hi">payTo</span> points.</span></li>
           </ul>
-          <a className="s-btn" href={`${REPO}/blob/main/docs/SCORING.md`} target="_blank" rel="noreferrer" style={{ marginTop: 32 }}>Full write-up in the repo</a>
+          <a className="s-btn" href={`${REPO}/blob/main/tessera/docs/SCORING.md`} target="_blank" rel="noreferrer" style={{ marginTop: 32 }}>Full write-up in the repo</a>
         </div>
       </div>
     </section>

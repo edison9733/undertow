@@ -10,6 +10,8 @@ export interface EngineConfig {
   mode: DataMode;
   fixturesDir: string;
   rpcUrl: string;
+  /** Asked for a transaction when `rpcUrl` is rate limited or down. Public: it never carries a key. */
+  rpcBackupUrl?: string | null;
   anthropicKey: string | null;
   model: string;
   webhookUrl: string | null;
@@ -36,6 +38,7 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env): EngineConfig {
     mode,
     fixturesDir: clean(env.UNDERTOW_FIXTURES) ?? path.join(process.cwd(), "fixtures", "recorded"),
     rpcUrl: clean(env.SOLANA_RPC_URL) ?? "https://api.mainnet-beta.solana.com",
+    rpcBackupUrl: "https://solana-rpc.publicnode.com",
     anthropicKey: clean(env.ANTHROPIC_API_KEY),
     model: clean(env.UNDERTOW_MODEL) ?? "claude-opus-5-5",
     webhookUrl: clean(env.UNDERTOW_WEBHOOK_URL),

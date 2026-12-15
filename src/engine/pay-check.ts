@@ -592,7 +592,7 @@ export async function checkPayment(inp: PaymentCheckInput): Promise<PaymentCheck
       exit = { kind: "no-route", callId: q.callId, status: q.status };
     } else exit = { kind: "unavailable", callId: q.callId, status: q.status };
     if (exitUsd !== null && paperUsd !== null && paperUsd > 0) haircut = 1 - exitUsd / paperUsd;
-    run.step("exit", "Ask Jupiter what it sells for in USDC", exit.kind === "quote" ? "done" : "warn", exit.kind === "quote" ? usd(exitUsd) : replay ? "no recorded quote" : exit.kind === "no-route" ? "no route" : `no quote (HTTP ${q.status})`);
+    run.step("exit", "Ask Jupiter what it sells for in USDC", exit.kind === "quote" ? "done" : "warn", exit.kind === "quote" ? usd(exitUsd) : exit.kind === "no-route" ? "no route" : replay ? "no recorded quote" : `no quote (HTTP ${q.status})`);
   }
 
   // 5. Real volume, for tokens that are not a known payment token

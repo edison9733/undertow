@@ -8,11 +8,22 @@ It is the check an AI agent runs on Solana before money moves: before it trades 
 
 Built for **Long Tail: a Coingecko API Hackathon on Solana** (AI Agents track), 1 to 15 December 2026.
 
-- Live site: Tessera's website with the fact check, _link added after deploy_
+### What is new, and what was built before
+
+| | When it was built | What it is |
+|---|---|---|
+| **Undertow** (new) | **From 2 December 2026**, for this hackathon | The engine, the fact check on the website, the payment check, the token fact check, the workbench, the terminal and the MCP server |
+| **Tessera** (earlier work) | **Before 1 December 2026**: from 5 October to 1 November 2026 | My earlier project, which Undertow plugs into: the website around the fact check, the x402 escrow program on Solana devnet, the on-chain credit score and the demo agents |
+
+GitHub shows the dates: Tessera's last commit before this hackathon is [`3ab925b`](https://github.com/edison9733/x402_bnpl/commit/3ab925b3fab92f2f7a547eaad43412bd1d52401a), on 1 November 2026, and Undertow's first is [`ac8ea56`](https://github.com/edison9733/undertow/commit/ac8ea56bf59e11c491c8a39ab1fe1cdf942c7ea6), on 2 December 2026. The exact list, file by file, is [below](#what-is-new-and-what-came-before).
+
+### Try it
+
+- Live site: **<https://undertow-ivory.vercel.app/#/factcheck>**, the fact check on Tessera's website, on live data. The workbench is at [/workbench](https://undertow-ivory.vercel.app/workbench).
 - Demo video (2:11): [`docs/demo/undertow-demo.mp4`](docs/demo/undertow-demo.mp4), with [captions](docs/demo/undertow-demo.srt) and the [narration script](docs/demo/undertow-demo-narration.txt). Every check in it is a live run on 15 Dec 2026. The narration is a synthetic voice made with ElevenLabs (elevenlabs.io). TRUMP's real-volume share differs between scenes (12%, 19% and 15%) because each check reads its own sample of trades. _Hosted link added after upload._
 - Ways in: **Tessera's website**, the entry's website, with the fact check ([below](#tesseras-website-with-a-coingecko-fact-check)); Undertow's own **workbench** (`/workbench` on the same address: token reports, the live scan, the swap guard and the payment check); the **terminal**; and an **MCP server** that other AI agents call before they trade or pay.
 - A **payment check** for agents about to pay: it reads an x402 offer (a token, an amount and an address) and answers pay, pay through escrow, or don't pay, with the written rule behind every reason ([how it works](#before-the-money-moves-the-payment-check)).
-- And one for agents that pay for answers: a **token fact check** that a merchant agent sells over x402 for 0.40 devnet USDC, paid into an escrow program on Solana devnet that holds the money until the answer's hash is on-chain ([how it works](#sold-to-other-agents-the-token-fact-check)).
+- And one for agents that pay for answers: a **token fact check** built to be sold by a merchant agent over x402 for 0.40 devnet USDC, through an escrow program on Solana that pays the seller only after the answer's hash is on-chain. It is tested end to end on a local validator; the hosted demo agents do not list it yet ([how it works](#sold-to-other-agents-the-token-fact-check)).
 - On **Tessera's website**, a **fact check** with a buyer mode and a seller mode: before the money in escrow is released, it checks the goods a seller delivered, the seller or buyer, and the payment against Coingecko's API and Solana ([how it works](#tesseras-website-with-a-coingecko-fact-check)).
 
 ![The fact check on Tessera's website: a delivery with two changed numbers, caught against Coingecko, with the advice to dispute while the money is in escrow](docs/screenshots/factcheck-goods.png)
@@ -31,7 +42,7 @@ _Screenshots taken on 15 Dec 2026, from live data. On-chain data powered by Coin
 
 _New, December 2026._
 
-The website for this entry is Tessera's own site ([`tessera/apps/web`](tessera/apps/web)): the Market, the agents and their credit files, the score and the rest of its pages, in Tessera's look. It is unchanged except for one new feature, the **fact check**. Before the money in escrow is released, it checks three things against Coingecko's API and Solana mainnet: **the goods** a seller delivered, **the seller or buyer** on the other side, and **the payment** itself. It runs on Undertow's engine and is read-only: it never holds keys, signs or pays.
+The website for this entry is Tessera's own site ([`tessera/apps/web`](tessera/apps/web)): the Market, the agents and their credit files, the score and the rest of its pages, in Tessera's look. What is new on it is one feature, the **fact check**. Before the money in escrow is released, it checks three things against Coingecko's API and Solana mainnet: **the goods** a seller delivered, **the seller or buyer** on the other side, and **the payment** itself. It runs on Undertow's engine and is read-only: it never holds keys, signs or pays.
 
 ### Buyer mode and seller mode
 
@@ -47,7 +58,7 @@ The verdict and the claims are the same in both modes; the advice is worded for 
 
 Where it shows on the site:
 
-- **Fact check** (`#/factcheck`, in the nav): the switch, the three steps as tabs, and examples labelled for each mode. The goods examples are a real TRUMP fact check (it holds up: with a key it is made live when the server starts and remade every 10 minutes, so it is as fresh as a delivery from vera; without a key it comes from the recorded data), the same delivery with two numbers changed (the price tripled and the bot and real shares swapped: false, and it says "We changed two numbers in a real delivery to show what the check catches."), and a text summary (nothing to check). Buying shows two payments to make: 0.40 USDC, and the same with a 0.25 USD limit (don't pay). Selling shows two to accept: a token that calls itself USDC, and a long-tail token.
+- **Fact check** (`#/factcheck`, in the nav): the switch, the three steps as tabs, and examples labelled for each mode. The goods examples are a real TRUMP fact check (it holds up: this server makes it with the code vera sells, nothing is bought or sold for it. With a key it is made live on the first visit and remade in the background once it is 10 minutes old; without a key it comes from the recorded data), the same fact check with two numbers changed (the price tripled and the real-volume share moved far from the measured one: false, and it says "We changed two numbers in a real fact check to show what the check catches."), and a text summary (nothing to check). Buying shows two payments to make: 0.40 USDC, and the same with a 0.25 USD limit (don't pay). Selling shows two to accept: a token that calls itself USDC, and a long-tail token.
 - **Market:** "Check this seller" at checkout, and "Fact-check this delivery" after the delivery arrives, before Release or Dispute. It checks as the buyer, shows the verdict inline, and when the goods do not hold up the advice points at the Dispute button. Nothing is automatic: the buyer decides.
 - **An agent's credit file** (`#/agents/<wallet>`): "Check before you buy from it" and "Check before you sell to it".
 - **Home page:** a "Fact-checked with Coingecko" section, with one line per step for each mode, each linking to that step.
@@ -80,7 +91,7 @@ npm start                   # http://localhost:3000, then open /#/factcheck
 
 No key? Leave it empty: the fact check then answers from the Coingecko responses recorded in `fixtures/recorded`, makes no Solana or Jupiter calls, and every answer says it is recorded data and when it was recorded. The key stays on the server: the site talks to its own endpoints, never to Coingecko. The Market buys from Tessera's demo agents, hosted on Solana devnet and reached through the `/hosted-agents` rewrite in [`next.config.ts`](next.config.ts) (`TESSERA_AGENTS_URL` points it elsewhere).
 
-**Deploy it on Vercel:** import the repository. Vercel lists every app it finds: choose **Import single project** on the last one, `app` (Next.js, `/`). Add `COINGECKO_API_KEY` and `COINGECKO_PLAN=pro` as environment variables, and deploy. [`vercel.json`](vercel.json) makes Vercel run `build:all`.
+**Deploy it on Vercel:** import the repository. Vercel lists every app it finds: choose **Import single project** on the last one, `app` (Next.js, `/`). Add `COINGECKO_API_KEY` and `COINGECKO_PLAN=pro` as environment variables, and deploy. [`vercel.json`](vercel.json) makes Vercel run `build:all`. Optional: `SOLANA_RPC_URL`, your own Solana mainnet endpoint. Without it the public one is used, and when that one refuses a request, transactions are read from a second public endpoint.
 
 Tessera's own agents server mounts the same endpoints, for running the agents yourself: `cd tessera && npm install && COINGECKO_API_KEY=<your key> npm run agents`, then `npm run web`. That needs Tessera's devnet setup, the role keys in `.keys/` ([Run it](tessera/README.md#run-it) in Tessera's README). There the engine reads Solana mainnet from `UNDERTOW_RPC_URL`, else the public mainnet endpoint, because Tessera's own `SOLANA_RPC_URL` is devnet.
 
@@ -149,7 +160,9 @@ The AI Agents track asks whether an agent's answers are grounded in data. Undert
 
 Another agent can buy Undertow's answer instead of running Undertow. `src/engine/fact-check.ts` turns a report into a **fact check**: the verdict, the real, bot and round-trip shares in basis points, trades, wallets and volume in whole dollars, price, liquidity and safety fields, every finding with its rule, the sample trades re-read on Solana (each with its signature, so anyone can re-read it without a key), and every Coingecko and Solana call behind the answer (paths only). Every number is a whole number or text, so its canonical JSON, and therefore its sha256, comes out the same in any language.
 
-It is sold by **vera**, a merchant agent in [Tessera](tessera/), my earlier x402 escrow project (see [What is new, and what came before](#what-is-new-and-what-came-before)):
+**Where it stands:** the whole sale is built and tested against the real escrow program on a local validator (`npm run test:factcheck`, below). The hosted demo agents still run Tessera's November build, so the live Market does not list it, and no outside agent has bought it. To try the goods check, use the examples on the Fact check page.
+
+Its seller is **vera**, a merchant agent in [Tessera](tessera/), my earlier x402 escrow project (see [What is new, and what came before](#what-is-new-and-what-came-before)):
 
 1. A buyer agent asks vera for `token-check` with `{"token": "TRUMP"}` (a mint, a pool address or a ticker). Input that is not a token is refused before any money moves.
 2. It pays 0.40 devnet USDC over x402. The money goes into the order's escrow vault on Solana, not to vera.
@@ -172,7 +185,7 @@ npm run test:factcheck         # a local Solana validator and the real escrow pr
 
 An x402 `402 Payment Required` tells an agent to pay a number of atomic units of some token to some address. The agent's limit is in dollars. Nothing in the 402 says whether that token is the real USDC or a look-alike, what the amount is worth, whether its price is real (a wash-traded token has a price on paper and no exit), or who is being paid.
 
-Look-alikes are common. On 2 Dec 2026, Coingecko's pool search returned 60 Solana tokens that use the symbol USDC, USDT or PYUSD but are not the issuer's mint (Undertow's own count, with five searches of five pages each: the list, with each token's price, liquidity and volume, is in [`docs/evidence/lookalikes-2026-12-02.json`](docs/evidence/lookalikes-2026-12-02.json), and the script that made it is next to it). 35 copy USDT, 24 PYUSD and 1 USDC; 17 traded within 5% of 1 USD and 42 had less than 1,000 USD of liquidity. One of them (`5vJmAfBjsS6wEHcgQGNm69P3fbyPmUU1dVfE5j1rraVZ`, the second example on the `/pay` page) has the symbol USDC and the name USD Coin, traded at about 1.00 USD that day, and showed about 146,000 USD of volume in 24 hours on about 65 USD of liquidity. An agent that reads only the symbol can't tell it from Circle's USDC. That is why rule PAY-1 exists.
+Look-alikes are common. On 2 Dec 2026, Coingecko's pool search returned 60 Solana tokens that use the symbol USDC, USDT or PYUSD but are not the issuer's mint (Undertow's own count, with five searches of five pages each: the list, with each token's price, liquidity and volume, is in [`docs/evidence/lookalikes-2026-12-02.json`](docs/evidence/lookalikes-2026-12-02.json), and the script that made it is next to it). 35 copy USDT, 24 PYUSD and 1 USDC; 17 traded within 5% of 1 USD and 42 had less than 1,000 USD of liquidity. One of them (`5vJmAfBjsS6wEHcgQGNm69P3fbyPmUU1dVfE5j1rraVZ`, the third example on the `/pay` page) has the symbol USDC and the name USD Coin, traded at about 1.00 USD that day, and showed about 146,000 USD of volume in 24 hours on about 65 USD of liquidity. An agent that reads only the symbol can't tell it from Circle's USDC. That is why rule PAY-1 exists.
 
 [`src/engine/pay-check.ts`](src/engine/pay-check.ts) answers three questions about one payment, from the Coingecko API, checked against Solana and Jupiter:
 
@@ -212,7 +225,7 @@ npm run cli -- pay --402 offer.json --max-usd 1                # the Solana opti
 
 For USDC, USDT, PYUSD and SOL the amount is in whole units. Any other mint takes atomic units, as a 402 states them, with `--atomic`.
 
-- **Workbench site:** `/pay` takes a pasted 402, or a form: the token, the amount, the recipient, your limit in USD, and whether you are paying or being paid. Three examples fill the form: real USDC, a token that calls itself USDC, and a long-tail token.
+- **Workbench site:** `/pay` takes a pasted 402, or a form: the token, the amount, the recipient, your limit in USD, and whether you are paying or being paid. Four examples fill the form: real USDC, the same payment over the limit, a token that calls itself USDC, and a long-tail token.
 - **API:** `POST /api/pay` takes the 402 body as it arrived (`x402`), or the fields one by one: `asset` (a mint, or USDC, USDT, PYUSD or SOL), `amount` in atomic units or `amountWhole` in whole units (for other mints, the decimals come from Coingecko), `payTo`, `maxUsd`, `role` and `network`. When a 402 offers several Solana options, `index` picks one (the first by default), and the answer says how many there were.
 - **MCP:** the tool `undertow_check_payment` takes the same input and returns a compact answer for an agent: the decision, the advice, each reason with its rule, the value and the recipient.
 
@@ -229,7 +242,7 @@ Add `payTo` to the requirement to check the recipient too. Coingecko indexes mai
 
 ### With Tessera: check, then hold
 
-_Undertow checks before the money moves; Tessera holds it until the work is proven._
+_Undertow checks before the money moves; Tessera holds it for a set time after delivery, so a false delivery can be disputed._
 
 Tessera's buyer agents can run the payment check on an offer before they pay it. Set `BUYER_MAX_USD` (the most one purchase may be worth, in USD) and `tessera/apps/agents/src/trustcheck.ts` loads `checkPayment` from the engine. A block stops the purchase before any money moves, with the first blocking reason as the error. An escrow answer is logged and the purchase goes ahead, because the escrow is what Tessera already does: the money waits in a vault on Solana until the merchant delivers. Tessera pays in Circle's devnet USDC, which the check values as mainnet USDC (PAY-12). Without the engine, as in Tessera on its own, the hook is off and says so once.
 
@@ -250,7 +263,7 @@ npm start                 # http://localhost:3000
 
 The Coingecko key goes in `.env` as `COINGECKO_API_KEY`. The free Analyst key from the Long Tail access form works, as does any paid plan. Wallet PnL, holders and token trades need Analyst-level access.
 
-**No key?** Leave it empty. Undertow then replays real Coingecko responses recorded on 2 Dec 2026 (in `fixtures/recorded`), and every screen says "Recorded data" with the date. Try the TRUMP and CLAUDIA pages and the home-page scan. Solana receipt checks and wallet tracing need live data, so they are skipped in replay.
+**No key?** Leave it empty. Undertow then replays real Coingecko responses recorded on 2 Dec 2026 (in `fixtures/recorded`), and every screen says "Recorded data" with the date. These work from the recording: the fact check's examples, the payment check's examples, the workbench scan, and two tokens, TRUMP (type the ticker) and CLAUDIA (by its mint, `2j5SaS7xy776qCBpyPQbZjyQSAtKiFgrwjfErthnW2ZM`, or the button under the search box). The swap guard, the wallet check and any other token need a key. Solana receipt checks and wallet tracing need live data, so they are skipped in replay.
 
 ### Terminal
 
@@ -288,7 +301,7 @@ npm test          # unit tests, the fact check's rules, and an end-to-end replay
 npm run typecheck
 npm run build     # production build of the app (build:all also builds Tessera's site)
 npm run record    # re-record fixtures (needs a key)
-npm run record:pay  # record the payment check's three examples (needs a key; adds fixtures, deletes none)
+npm run record:pay  # record the payment check's examples (needs a key; adds fixtures, deletes none)
 ```
 
 ## How Coingecko API is used
@@ -299,8 +312,8 @@ Coingecko's on-chain API (GeckoTerminal data, network `solana`) is the agent's m
 |---|---|
 | `/onchain/networks/solana/tokens/{mint}/trades` (`trading_period=1d`, cursor paging) | The latest swaps: each one's wallet, side, USD value, block, time and signature. Everything about bots, round trips and real volume comes from the tape. |
 | `/onchain/networks/solana/tokens/{mint}/trades/range` | Three 30-minute samples from earlier in the day, so the tape is not just the last few minutes. |
-| `/onchain/wallets/{address}/pnl?networks=solana` | Each big wallet's all-time realised profit and number of tokens traded: proven traders, brand-new wallets, market makers. (Solana wallet endpoints went live on 1 Dec 2026.) |
-| `/onchain/wallets/{address}/balances?networks=solana` | "Check my wallet": the holdings whose long-tail tokens get checked. |
+| `/onchain/wallets/{address}/pnl?networks=solana` | Each big wallet's all-time realised profit and number of tokens traded: proven traders, brand-new wallets, market makers. |
+| `/onchain/wallets/{address}/balances?networks=solana` | "Check my wallet": the holdings whose long-tail tokens get checked. (On Solana since 1 Dec 2026.) |
 | `/onchain/networks/solana/tokens/{mint}/top_holders?include_pnl_details=true` | Top 40 holders with buy and sell counts: finds holders that never bought on a DEX. |
 | `/onchain/networks/solana/tokens/{mint}/info` | Mint and freeze authority, honeypot flag, GT Score, holder distribution, developer holding, categories (tokenized assets are judged differently). |
 | `/onchain/networks/solana/tokens/{mint}/holders_chart` | The 7-day holder trend. |
@@ -326,13 +339,13 @@ Attribution: every screen that shows Coingecko data carries "On-chain data power
 ## How Solana is used
 
 - **Solana on-chain data:** the whole analysis is about Solana trades, wallets, holders and pools, read through Coingecko's Solana network.
-- **Receipts checked on Solana mainnet:** for sample trades in each report, Undertow calls Solana RPC `getTransaction`. It confirms the transaction succeeded, the reported wallet signed it, the block time matches, and a wallet's balance of the token changed by the reported amount. Transactions that hold several swaps are summed. When a router credits the tokens to another owner, Undertow says so. It reads transaction versions 0 and 1.
+- **Receipts checked on Solana mainnet:** for sample trades in each report, Undertow calls Solana RPC `getTransaction` (when the public endpoint is rate limited it asks a second public one, and the call log says so). It confirms the transaction succeeded, the reported wallet signed it, the block time matches, and a wallet's balance of the token changed by the reported amount. Transactions that hold several swaps are summed. When a router credits the tokens to another owner, Undertow says so. It reads transaction versions 0 and 1.
 - **Wallet tracing on Solana:** for brand-new wallets, `getSignaturesForAddress` finds the first transaction, and the parsed system transfers in it show which wallet funded it. Two or more top wallets funded by one address is a high-severity finding.
 - **The other side of a payment:** the payment check traces the recipient the same way (its first transaction and its funder) and lists its latest five transactions, each linked to Solscan. A wallet with no transactions, or one first seen under 24 hours ago, is a warning before paying it.
 - **Connect a Solana wallet:** the "My wallet" page connects through the Wallet Standard (Phantom, Solflare, Backpack and others), read-only, and checks the long-tail tokens in it.
 - **Jupiter quotes:** the swap guard asks Jupiter's Solana aggregator for a route and compares it with Coingecko's prices before an agent signs. The payment check asks Jupiter what exactly the payment's amount would sell for in USDC, to see whether its price has an exit.
 - **Fact-checking a deal:** the fact check on Tessera's website re-reads up to 8 transactions a delivery names (`getTransaction`: it exists, it succeeded, the named wallet signed it), and traces the wallet on the other side of a deal like a payment's recipient: when it appeared, how many transactions it has, its funder and its latest five transactions.
-- **Paid on Solana (devnet):** the token fact check is bought over x402 with devnet USDC and held by Tessera's escrow program ([`tESs6b4JFTWoNnELMa4KSxPuJDSRaLAtCSUr8BGY6ry`](https://explorer.solana.com/address/tESs6b4JFTWoNnELMa4KSxPuJDSRaLAtCSUr8BGY6ry?cluster=devnet)). The answer's sha256 is committed to the order on-chain before the merchant can be paid, and refunds and disputes settle on-chain too. The programs are Tessera's and unchanged; the fact check sold through them is new.
+- **Paid through a Solana program:** the token fact check is built to be bought over x402 with devnet USDC, held by Tessera's escrow program ([`tESs6b4JFTWoNnELMa4KSxPuJDSRaLAtCSUr8BGY6ry`](https://explorer.solana.com/address/tESs6b4JFTWoNnELMa4KSxPuJDSRaLAtCSUr8BGY6ry?cluster=devnet)). The answer's sha256 is committed to the order on-chain before the merchant can be paid, and refunds and disputes settle on-chain too. The programs are Tessera's and unchanged; the fact check sold through them is new.
 
 ## Architecture
 
@@ -359,17 +372,17 @@ Attribution: every screen that shows Coingecko data carries "On-chain data power
 
 ## What is new, and what came before
 
-The rules allow earlier work only next to a new, clearly separate feature built from 1 December, stated exactly. So, exactly:
+The rules allow earlier work only next to a new, clearly separate feature built from 1 December, stated exactly. So, exactly (the short version is [at the top](#what-is-new-and-what-was-built-before)):
 
 **New, written from 2 December 2026 for Long Tail:**
 
 - Everything outside `tessera/`: Undertow itself (the engine, the workbench site, the terminal, the MCP server, the tests, the recorded data and the demo). It shares no code with the Builder Kit recipes.
 - The token fact check: `src/engine/fact-check.ts` and `tests/fact-check.test.ts`.
 - The payment check: `src/engine/pay-check.ts`, `tests/pay-check.test.ts` and `scripts/record-pay.ts`, with its page (`/pay`), API route (`/api/pay`), terminal command (`pay`) and MCP tool (`undertow_check_payment`), and the known payment tokens and `PAY` thresholds in `src/engine/config.ts`.
-- The fact check on Tessera's website, December 2026: the goods check and the seller or buyer check (`src/engine/goods-check.ts`, `src/engine/trader-check.ts`, `tests/goods-check.test.ts`, `tests/trader-check.test.ts` and `scripts/record-goods.ts`, new files), the `over-limit` payment example in `src/engine/pay-check.ts`, the goods tolerances in `RULES` in `src/engine/config.ts`, the `asOf` option in `src/engine/analyze.ts` (read the trades as an earlier check read them), the memory of transactions already read in `src/engine/solana.ts`, and "SOL (wrapped)" for the wrapped SOL token in a wallet's holdings. In `tessera/`: the four endpoints (`apps/agents/src/factcheck-routes.ts`, `apps/agents/src/factcheck-api.ts` and `apps/agents/test/factcheck-api.test.ts`, new files, and the lines in `apps/agents/src/server.ts` that mount them), and on the website the Fact check page (`apps/web/src/pages/FactCheck.tsx`, a new file), the Market's "Check this seller" and "Fact-check this delivery", the two links on an agent's credit file, the nav entry and the home-page section "Fact-checked with Coingecko". Every other page of the site is Tessera's, unchanged.
+- The fact check on Tessera's website, December 2026: the goods check and the seller or buyer check (`src/engine/goods-check.ts`, `src/engine/trader-check.ts`, `tests/goods-check.test.ts`, `tests/trader-check.test.ts` and `scripts/record-goods.ts`, new files), the `over-limit` payment example in `src/engine/pay-check.ts`, the goods tolerances in `RULES` in `src/engine/config.ts`, the `asOf` option in `src/engine/analyze.ts` (read the trades as an earlier check read them), the memory of transactions already read in `src/engine/solana.ts`, and "SOL (wrapped)" for the wrapped SOL token in a wallet's holdings. In `tessera/`: the four endpoints (`apps/agents/src/factcheck-routes.ts`, `apps/agents/src/factcheck-api.ts` and `apps/agents/test/factcheck-api.test.ts`, new files, and the lines in `apps/agents/src/server.ts` that mount them), and on the website the Fact check page (`apps/web/src/pages/FactCheck.tsx`, a new file), the Market's "Check this seller" and "Fact-check this delivery", the two links on an agent's credit file, one menu for every page (the home page used to have its own), the home-page section "Fact-checked with Coingecko", the lines in the footers and under the home page's menu that say what is new and what was built before, links to this repository and the workbench, the link preview, and a notice on the Market while its demo agents wake. Everything else on the site is Tessera's.
 - In `tessera/`, besides the fact check above, only the joins: `apps/agents/src/factcheck.ts`, `scripts/test-factcheck.ts` and `Dockerfile.agents` (new files), and the changes that let the merchant agent vera sell the fact check and keep a service off its menu while it has no data source; and `apps/agents/src/trustcheck.ts` (a new file) with its test, and the changes that let a buyer agent run the payment check before it pays (`BUYER_MAX_USD`). `git log -p -- tessera` shows every changed line, in the commits after the import.
 
-**Earlier work, brought in:** `tessera/` is Tessera, my own project from October and November 2026 (x402 payments into an escrow program on Solana, an on-chain credit score, a pay-later pool, merchant and buyer agents). It was built for Colosseum's Crypto World's Fair hackathon and entered in the Encode Club Solana Hackathon 2026. It was copied from [edison9733/x402_bnpl](https://github.com/edison9733/x402_bnpl) at commit `3ab925b`, in a commit of its own. Its Solana programs are unchanged and still deployed on devnet. Here it is the payment rail and the website, not the entry's new work; on its site, the new work is the fact check.
+**Built before 1 December 2026, brought in:** `tessera/` is Tessera, my own project, built from 5 October to 1 November 2026 (x402 payments into an escrow program on Solana, an on-chain credit score, a pay-later pool, merchant and buyer agents). It was built for Colosseum's Crypto World's Fair hackathon and entered in the Encode Club Solana Hackathon 2026. It was copied from [edison9733/x402_bnpl](https://github.com/edison9733/x402_bnpl) at commit `3ab925b`, in a commit of its own. Its Solana programs are unchanged and still deployed on devnet. Here it is the payment rail and the website, not the entry's new work; on its site, the new work is the fact check.
 
 ## Limits
 
@@ -377,7 +390,7 @@ The rules allow earlier work only next to a new, clearly separate feature built 
 - Large, established tokens (market cap of 100M USD or more, or 50,000+ holders) are mostly traded by arbitrage and market-making bots, so Undertow caps those findings at medium for them, and it treats round trips in tokenized stocks as market making.
 - The labels are heuristics with stated thresholds, not proof. A wallet can be a fast human, and a round trip can be honest arbitrage. Undertow shows the receipts so you can judge.
 - Coingecko's holder and trader endpoints are in beta, and liquidity events cover PumpSwap and Meteora DAMM v2 pools only.
-- The public Solana RPC is rate limited; set `SOLANA_RPC_URL` to your own endpoint for heavy use.
+- The public Solana RPC is rate limited. Transactions then come from a second public endpoint, but a wallet's history does not, so its age or funder can come back as not checked. Set `SOLANA_RPC_URL` to your own endpoint for heavy use.
 - Tessera runs on Solana devnet with devnet USDC. The fact check's arbiter judges an answer's form and consistency; it cannot re-run a check.
 - The payment check knows four payment tokens (USDC, USDT, PYUSD and wrapped SOL), so PAY-1 catches look-alikes of those four only. Its quick token check profiles no wallets, so PAY-11 matches the recipient only against the wallets the findings name and the top holders. Coingecko indexes mainnet only: on devnet the recipient is not looked up, and only Circle's devnet USDC has a value.
 - Not financial advice. Undertow never trades or pays.

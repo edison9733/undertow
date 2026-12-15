@@ -345,15 +345,16 @@ function Failed({ message }: { message: string }) {
   );
 }
 
-function Facts({ rows }: { rows: Array<[string, ReactNode] | null | false> }) {
+/** `amounts`: the value is a number that must stay on one line, so a long label wraps instead. */
+function Facts({ rows, amounts = false }: { rows: Array<[string, ReactNode] | null | false>; amounts?: boolean }) {
   const shown = rows.filter((r): r is [string, ReactNode] => Array.isArray(r));
   if (!shown.length) return null;
   return (
-    <dl className="mono grid grid-cols-[minmax(0,auto)_minmax(0,1fr)] content-start gap-x-4 gap-y-2 text-[0.82rem]">
+    <dl className={`mono grid content-start gap-x-4 gap-y-2 text-[0.82rem] ${amounts ? 'grid-cols-[minmax(0,1fr)_auto]' : 'grid-cols-[minmax(0,auto)_minmax(0,1fr)]'}`}>
       {shown.map(([k, v]) => (
         <div key={k} className="contents">
-          <dt style={{ color: '#86918B' }}>{k}</dt>
-          <dd className="fc-break m-0 text-right">{v}</dd>
+          <dt className={amounts ? 'fc-break' : undefined} style={{ color: '#86918B' }}>{k}</dt>
+          <dd className={`${amounts ? 'whitespace-nowrap' : 'fc-break'} m-0 text-right`}>{v}</dd>
         </div>
       ))}
     </dl>
@@ -765,6 +766,7 @@ function TraderResult({ r }: { r: TraderCheck }) {
             <div className="eyebrow" style={{ color: '#86918B' }}>Largest holdings</div>
             <div className="mt-2">
               <Facts
+                amounts
                 rows={r.topHoldings.map((h): [string, ReactNode] => [
                   `${h.symbol}${h.amount !== null ? ` ${amountOf(h.amount)}` : ''}`,
                   <a key={h.mint} className="link" href={solscanToken(h.mint)} target="_blank" rel="noreferrer" title={h.mint}>
@@ -1280,12 +1282,16 @@ export function FactCheck() {
       <Nav />
       <main className="wrap pb-24 pt-12">
         <Reveal>
-          <div className="eyebrow" style={{ color: '#86918B' }}>Fact check · new in December 2026 · Coingecko API and Solana</div>
+          <div className="eyebrow" style={{ color: '#86918B' }}>Undertow's fact check · new in December 2026 · Coingecko API and Solana</div>
           <h1 className="display mt-3 text-[clamp(2.6rem,6vw,5rem)]">
             Check the deal <em>before the money moves.</em>
           </h1>
           <p className="mt-5 max-w-[44rem] text-[1.05rem] leading-relaxed" style={{ color: '#A3ADA7' }}>
             Agents buy goods from agents they have never met. Before the money is released, check what was delivered, who you are dealing with and the payment itself, against Coingecko's data and Solana.
+          </p>
+          <p className="mt-4 max-w-[44rem] text-[0.92rem] leading-relaxed" style={{ color: '#86918B' }}>
+            <strong style={{ color: '#A3ADA7', fontWeight: 600 }}>What is new:</strong> Undertow, the engine behind these checks, and this page, built from 2 December 2026 for Coingecko's Long Tail hackathon. Tessera, the website and escrow around it, was built before that, from 5 October to 1 November 2026.{' '}
+            <a className="link" href="https://github.com/edison9733/undertow#what-is-new-and-what-came-before" target="_blank" rel="noreferrer">The exact list</a>
           </p>
         </Reveal>
 
@@ -1333,7 +1339,9 @@ export function FactCheck() {
           <a className="link" href={COINGECKO_API_URL} target="_blank" rel="noreferrer">
             Coingecko API
           </a>{' '}
-          and Solana mainnet; Tessera records come from {NETWORK_LABEL}, read in your browser.
+          and Solana mainnet; Tessera records come from {NETWORK_LABEL}, read in your browser. The checks run on Undertow:{' '}
+          <a className="link" href="/workbench">its workbench</a> has the token reports, the live scan and the swap guard, and{' '}
+          <a className="link" href="https://github.com/edison9733/undertow" target="_blank" rel="noreferrer">the code</a> is on GitHub.
         </p>
       </main>
       <Footer />

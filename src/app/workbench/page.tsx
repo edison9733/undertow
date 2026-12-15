@@ -90,7 +90,7 @@ export default function HomePage() {
     <ScanProvider>
       <section className="hero">
         <div className="container">
-          <p className="eyebrow hero-eyebrow">A check for AI agents on Solana, before money moves</p>
+          <p className="eyebrow hero-eyebrow">Undertow&apos;s workbench · new, built from 2 December 2026</p>
           <h1>
             Volume lies. <span>Wallets don&apos;t.</span>
           </h1>
@@ -292,8 +292,8 @@ export default function HomePage() {
             </ol>
             <p className="steps-after">
               Steps 3 to 5 run on Solana devnet with devnet USDC. Step 2 is new in December 2026: Tessera&apos;s buyer agents can run it before they pay, against a limit set in{" "}
-              <code>BUYER_MAX_USD</code>. No outside agent uses it yet. Undertow&apos;s token fact check is already sold to other agents this way, for 0.40 devnet USDC; no outside
-              agent has bought it yet. On devnet, Coingecko has no data on the recipient, so there the escrow and the merchant&apos;s on-chain record are the check on who is paid.
+              <code>BUYER_MAX_USD</code>. No outside agent uses it yet. Undertow&apos;s token fact check is built to be sold to other agents this way, for 0.40 devnet USDC. It is
+              tested against the escrow program on a local validator; the hosted demo agents do not list it yet, and no outside agent has bought it. On devnet, Coingecko has no data on the recipient, so there the escrow and the merchant&apos;s on-chain record are the check on who is paid.
             </p>
           </div>
         </div>

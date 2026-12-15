@@ -110,7 +110,8 @@ export async function scanPools(opts: { limit?: number; config?: EngineConfig; o
   };
   await Promise.all([worker(), worker(), worker()]);
   const order = { avoid: 0, caution: 1, clear: 2, error: 3 } as const;
-  rows.sort((a, b) => order[a.verdict] - order[b.verdict] || b.volume24hUsd - a.volume24hUsd);
+  // Worst first: by verdict, then the smaller share of real volume, then the bigger volume.
+  rows.sort((a, b) => order[a.verdict] - order[b.verdict] || (a.realShare ?? 1) - (b.realShare ?? 1) || b.volume24hUsd - a.volume24hUsd);
   return { scannedAt: new Date().toISOString(), rows, skipped: all.length - picked.length, dataMode: cfg.mode === "replay" ? "replay" : "live", recordedAt: run.recordedAt };
 }
 
