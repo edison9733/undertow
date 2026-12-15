@@ -27,7 +27,9 @@ mountFactcheckRoutes(routes as any, {
 });
 
 async function answer(req: Request): Promise<Response> {
-  const examples = new URL(req.url).pathname === "/api/factcheck/examples";
+  const url = new URL(req.url);
+  const examples = url.pathname === "/api/factcheck/examples";
+  const fixed = url.searchParams.get("part") === "payments"; // the payment examples alone: never made from live data
   // Reading the examples spends nothing of the visitor's allowance.
   const rl = examples ? rateLimit(req, "factcheck-examples", 60, 10 * 60_000) : rateLimit(req, "factcheck", 20, 10 * 60_000);
   if (!rl.ok) return json({ error: `too many checks from this address; try again in ${rl.retryAfterSec} s` }, 429, { "retry-after": String(rl.retryAfterSec) });
@@ -47,8 +49,9 @@ async function answer(req: Request): Promise<Response> {
     // A refresh of the examples goes on after the answer is sent; without this, Vercel would stop it half-made.
     if (examples) after(goods.goodsExamplesSettled);
     // One live example serves every visitor, so let the CDN keep it; each visitor need not wait for a fresh one.
+    // Up to 35 minutes old, then: still within the hour in which goods count as fresh (RULES.goodsFreshHours).
     // The recording standing in for live data is not kept: the next visitor should get live data.
-    if (examples && res.status === 200 && !goods.goodsExamplesStandIn()) res.headers.set("cache-control", "public, max-age=0, s-maxage=300, stale-while-revalidate=1200");
+    if (examples && res.status === 200 && (fixed || !goods.goodsExamplesStandIn())) res.headers.set("cache-control", "public, max-age=0, s-maxage=300, stale-while-revalidate=1800");
     return res;
   } catch (e) {
     return json({ error: publicError(e) }, 500);

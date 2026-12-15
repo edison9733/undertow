@@ -371,9 +371,11 @@ export function mountFactcheckRoutes(app: IRouter, opts: FactcheckRouteOptions):
   // recorded data, built once and kept; with one, example 1 is one live fact check shared by every
   // visitor and refreshed in the background every 10 minutes (goods-check.ts, LIVE_EXAMPLES_MS).
   // Either way the server-wide limit is enough.
-  app.get('/api/factcheck/examples', async (_req, res) => {
+  app.get('/api/factcheck/examples', async (req, res) => {
     if (!e) return send(res, 503, { error: NOT_INSTALLED });
     const cfg = settings(e);
+    // ?part=payments: the payment examples are fixed, so the page shows them at once while the goods examples are made.
+    if (req.query.part === 'payments') return send(res, 200, { goods: [], pay: e.PAY_EXAMPLES }, cfg);
     try {
       send(res, 200, { goods: await e.getGoodsExamples(cfg), pay: e.PAY_EXAMPLES }, cfg);
     } catch (err) {

@@ -326,7 +326,7 @@ function GuardResultView({ r }: { r: GuardResult }) {
             <div className="checked-split">
               <SplitBar real={rep.tape.realShare} bots={rep.tape.botShare} churn={rep.tape.churnShare} />
               <SplitLegend real={rep.tape.realShare} bots={rep.tape.botShare} churn={rep.tape.churnShare} />
-              <p className="small">A quick check on its own sample of trades. The full report also reads wallet histories, so one large wallet can move between bots and round trips.</p>
+              <p className="small">A quick check on its own sample of trades. Every check reads the trades of its own moment, so one large wallet near a threshold can move between bots and round trips.</p>
             </div>
           )}
           {r.checkedToken.topFindings.length > 0 && (

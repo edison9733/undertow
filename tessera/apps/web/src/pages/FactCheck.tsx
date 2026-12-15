@@ -171,7 +171,7 @@ function useCheck<T>() {
 type ExamplesState = { status: 'loading' | 'waking' | 'ok' | 'error'; data: FactCheckExamples | null; message?: string; code?: number };
 const WAKE_MS = 90_000;
 
-/** The examples, built by the server from recorded data. The hosted server sleeps when idle, so keep asking for a while. */
+/** The examples: the payment ones at once, the goods ones when the server has made them. A server that sleeps when idle is asked for a while. */
 function useExamples(): ExamplesState {
   const [s, setS] = useState<ExamplesState>({ status: 'loading', data: null });
   useEffect(() => {
@@ -185,12 +185,13 @@ function useExamples(): ExamplesState {
           if (ctl.signal.aborted) return;
           const code = e instanceof FactCheckError ? e.status : 0;
           if (code === 0 && !FACTCHECK_OFF && !FACTCHECK_LOCAL && Date.now() - started < WAKE_MS) {
-            setS({ status: 'waking', data: null });
+            setS((s) => ({ status: 'waking', data: s.data }));
             timer = setTimeout(load, 4_000);
-          } else setS({ status: 'error', data: null, message: e instanceof Error ? e.message : String(e), code });
+          } else setS((s) => ({ status: 'error', data: s.data, message: e instanceof Error ? e.message : String(e), code }));
         },
       );
     };
+    if (!FACTCHECK_OFF) getExamples(ctl.signal, 'payments').then((data) => setS((s) => (s.data ? s : { ...s, data })), () => undefined);
     load();
     return () => {
       ctl.abort();
@@ -481,9 +482,11 @@ export function DeliveryCheck({ deliverable, sku, input, escrow }: { deliverable
 
 type GoodsPick = { id: GoodsExampleId; sku: string | null; input: unknown; note: string | null };
 
-function GoodsStep({ mode, examples, text, setText, pick, setPick, state, run }: {
+function GoodsStep({ mode, examples, making, text, setText, pick, setPick, state, run }: {
   mode: Mode;
   examples: GoodsExample[];
+  /** The server is still making the examples. */
+  making: boolean;
   text: string;
   setText: (t: string) => void;
   pick: GoodsPick | null;
@@ -571,6 +574,8 @@ function GoodsStep({ mode, examples, text, setText, pick, setPick, state, run }:
           </div>
         </div>
       )}
+
+      {making && examples.length === 0 && <Busy>Making a live example to try: a real fact check of a token, from Coingecko and Solana. It can take up to 20 seconds…</Busy>}
 
       {busy && <Busy>Checking every claim with Coingecko and Solana…</Busy>}
       {state.status === 'error' && <Failed message={state.message} />}
@@ -1329,7 +1334,7 @@ export function FactCheck() {
               <PaymentStep mode={mode} examples={examples?.payments ?? []} form={payForm} setForm={setPayForm} partyWallet={mode === 'buyer' ? q.wallet : ''} state={pay} run={runPay} />
             )}
             {q.check === 'goods' && (
-              <GoodsStep mode={mode} examples={examples?.goods ?? []} text={goodsText} setText={setGoodsText} pick={goodsPick} setPick={setGoodsPick} state={goods} run={runGoods} />
+              <GoodsStep mode={mode} examples={examples?.goods ?? []} making={ex.status === 'loading'} text={goodsText} setText={setGoodsText} pick={goodsPick} setPick={setGoodsPick} state={goods} run={runGoods} />
             )}
           </div>
         </div>

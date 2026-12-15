@@ -10,7 +10,7 @@ export interface EngineConfig {
   mode: DataMode;
   fixturesDir: string;
   rpcUrl: string;
-  /** Asked for a transaction when `rpcUrl` is rate limited or down. Public: it never carries a key. */
+  /** Asked as well when `rpcUrl` is slow, rate limited or down (see SolanaRpc.askBoth). Public: it never carries a key. */
   rpcBackupUrl?: string | null;
   anthropicKey: string | null;
   model: string;

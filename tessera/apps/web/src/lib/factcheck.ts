@@ -283,9 +283,13 @@ const firstArray = (o: Record<string, unknown>, keys: string[]): unknown[] => {
   return [];
 };
 
-/** The examples, built by the server from its recorded data. Anything that is not one of the known ids is left out. */
-export async function getExamples(signal?: AbortSignal): Promise<FactCheckExamples> {
-  const json = await call<unknown>('/api/factcheck/examples', undefined, signal, 30_000);
+/**
+ * The examples. With a Coingecko key the server makes the goods examples from live data, which takes a few
+ * seconds when it has none ready; `payments` asks for the payment examples alone, which are fixed and come at once.
+ * Anything that is not one of the known ids is left out.
+ */
+export async function getExamples(signal?: AbortSignal, part?: 'payments'): Promise<FactCheckExamples> {
+  const json = await call<unknown>(`/api/factcheck/examples${part ? `?part=${part}` : ''}`, undefined, signal, 50_000);
   if (!isRecord(json)) throw new FactCheckError("The server's examples are not in the expected shape.", 502);
   const goods = firstArray(json, ['goods', 'goodsExamples']).filter((e): e is GoodsExample => isRecord(e) && GOODS_IDS.has(String(e.id)) && typeof e.label === 'string');
   const payments = firstArray(json, ['payments', 'payment', 'pay', 'payExamples']).filter(

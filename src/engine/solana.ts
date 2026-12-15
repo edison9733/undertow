@@ -17,6 +17,28 @@ export function isSignature(s: string): boolean {
 const seenTx = new Map<string, unknown>();
 const SEEN_TX_MAX = 300;
 
+/**
+ * How long each try waits. A healthy endpoint answers in well under a second. The public one, asked from a
+ * hosted server's shared address, was seen on 15 Dec 2026 to refuse (429) or to say nothing at all.
+ */
+const WAIT_MS = [4_000, 5_000, 6_000];
+/** Silent for this long, and the second endpoint is asked as well. */
+const SLOW_MS = 1_200;
+
+/** No answer, a rate limit, a block or a server error: ask elsewhere, or again. */
+const refused = (status: number) => status === 0 || status === 403 || status === 429 || status >= 500;
+
+/**
+ * Whether the second endpoint's answer can be used. A transaction is the same whoever returns it. A wallet's
+ * history is not: that endpoint keeps only the last days of it, so a short list proves nothing, while a full
+ * page does say "at least this many" and is the latest there is. An empty answer is never used.
+ */
+function standsIn(method: string, params: unknown[], result: unknown): boolean {
+  if (method === "getTransaction") return Boolean(result);
+  if (method !== "getSignaturesForAddress") return false;
+  return Array.isArray(result) && result.length >= ((params[1] as { limit?: number } | undefined)?.limit ?? 1000);
+}
+
 export class SolanaRpc {
   constructor(
     private cfg: EngineConfig,
@@ -24,12 +46,13 @@ export class SolanaRpc {
   ) {}
 
   /** One request to one endpoint. Status 0 means no answer: a network error, a timeout or a cancelled run. */
-  private async ask(url: string, method: string, params: unknown[]): Promise<{ status: number; body: any }> {
+  private async ask(url: string, method: string, params: unknown[], waitMs: number, answered?: AbortSignal): Promise<{ status: number; body: any }> {
     const stop = this.run.signal;
     const ctl = new AbortController();
-    const timer = setTimeout(() => ctl.abort(), 15_000);
+    const timer = setTimeout(() => ctl.abort(), waitMs);
     const cancel = () => ctl.abort();
     stop?.addEventListener("abort", cancel, { once: true });
+    answered?.addEventListener("abort", cancel, { once: true });
     try {
       const res = await fetch(url, {
         method: "POST",
@@ -44,7 +67,23 @@ export class SolanaRpc {
     } finally {
       clearTimeout(timer);
       stop?.removeEventListener("abort", cancel);
+      answered?.removeEventListener("abort", cancel);
     }
+  }
+
+  /** The first endpoint, and the second one too when the first refuses or is slow. The first usable answer wins. */
+  private async askBoth(backup: string, method: string, params: unknown[]): Promise<{ status: number; body: any; second: boolean }> {
+    const answered = new AbortController();
+    const first = this.ask(this.cfg.rpcUrl, method, params, WAIT_MS[0]!, answered.signal);
+    const early = await Promise.race([first, pause(SLOW_MS, this.run.signal).then(() => null)]);
+    if (early && !refused(early.status)) return { ...early, second: false };
+    const other = this.ask(backup, method, params, WAIT_MS[1]!, answered.signal);
+    const won = await Promise.any([
+      first.then((a) => (refused(a.status) ? Promise.reject(a) : { ...a, second: false })),
+      other.then((b) => (b.status === 200 && standsIn(method, params, b.body?.result) ? { ...b, second: true } : Promise.reject(b))),
+    ]).catch(() => null);
+    answered.abort(); // the other request, if it is still open
+    return won ?? { ...(await first), second: false };
   }
 
   async call<T = any>(method: string, params: unknown[]): Promise<{ result: T | null; callId: string; error?: string }> {
@@ -63,24 +102,16 @@ export class SolanaRpc {
         const c = this.run.addCall({ id, service: "solana-rpc", path: method, status: 0, ms: 0, source: "live" });
         return { result: null, callId: c.id, error: "stopped: the check was cancelled" };
       }
-      const { status, body } = await this.ask(this.cfg.rpcUrl, method, params);
-      const failed = status === 429 || status === 0 || status >= 500;
-      if ((failed || status === 403) && attempt === 1 && method === "getTransaction" && this.cfg.rpcBackupUrl && !stop?.aborted) {
-        // A hosted server shares its address with others, so the public endpoint can answer 429 or 403. A
-        // transaction is the same whoever returns it, so a second public endpoint is asked once. Only a
-        // transaction it returns counts: an empty answer may just be history it does not keep.
-        const b = await this.ask(this.cfg.rpcBackupUrl, method, params);
-        if (b.status === 200 && b.body?.result) {
-          const c = this.run.addCall({ id, service: "solana-rpc", path: `${method} (second public endpoint)`, status: b.status, ms: Date.now() - t0, source: "live" });
-          return { result: b.body.result as T, callId: c.id };
-        }
-      }
-      if (failed && attempt < 3 && !stop?.aborted) {
-        await pause(attempt * 1500, stop);
+      // On the first try a second public endpoint backs up the first: one that hangs would otherwise hold
+      // the whole check until it times out.
+      const backup = attempt === 1 ? this.cfg.rpcBackupUrl : null;
+      const { status, body, second } = backup ? await this.askBoth(backup, method, params) : { ...(await this.ask(this.cfg.rpcUrl, method, params, WAIT_MS[attempt - 1]!)), second: false };
+      if (refused(status) && status !== 403 && attempt < WAIT_MS.length && !stop?.aborted) {
+        await pause(status === 0 ? 300 : attempt * 1500, stop);
         continue;
       }
-      const c = this.run.addCall({ id, service: "solana-rpc", path: method, status, ms: Date.now() - t0, source: "live" });
-      if (status !== 200 || !body) return { result: null, callId: c.id, error: status === 429 ? "rate limited" : `HTTP ${status}` };
+      const c = this.run.addCall({ id, service: "solana-rpc", path: second ? `${method} (second public endpoint)` : method, status, ms: Date.now() - t0, source: "live" });
+      if (status !== 200 || !body) return { result: null, callId: c.id, error: status === 429 ? "rate limited" : status === 0 ? "no answer" : `HTTP ${status}` };
       if (body.error) return { result: null, callId: c.id, error: String(body.error.message ?? "rpc error") };
       return { result: body.result as T, callId: c.id };
     }

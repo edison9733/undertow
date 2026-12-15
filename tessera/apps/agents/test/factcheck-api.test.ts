@@ -263,6 +263,14 @@ test('the examples come from the recorded data, by stable id, with no call out',
   assert.deepEqual(seen, []);
 });
 
+test('the payment examples alone come without waiting for the goods examples', async () => {
+  const api = await serve({ config: replayConfig });
+  const all = (await api.get('/api/factcheck/examples')).body;
+  const a = await api.get('/api/factcheck/examples?part=payments');
+  assert.equal(a.status, 200);
+  assert.deepEqual(a.body, { goods: [], pay: all.pay });
+});
+
 test('the goods examples, checked on recorded data as buyer and as seller: same verdict and claims, each its own advice', async () => {
   const seen = noNetwork();
   const api = await serve({ config: replayConfig });

@@ -541,6 +541,24 @@ describe("a second Solana endpoint", () => {
     expect(r.calls.find((x) => x.id === c!.callIds[0])).toMatchObject({ path: "getTransaction (second public endpoint)", status: 200 });
   });
 
+  it("does not wait for a first endpoint that says nothing: the second one answers within seconds", async () => {
+    const inner = fakeNetwork() && globalThis.fetch;
+    const asked: string[] = [];
+    globalThis.fetch = (async (input: string | URL | Request, init?: RequestInit) => {
+      const host = new URL(String(input instanceof Request ? input.url : input)).hostname;
+      asked.push(host);
+      // A request that hangs, until it is given up.
+      if (host === "rpc.invalid") return new Promise((_, reject) => init?.signal?.addEventListener("abort", () => reject(new Error("aborted"))));
+      if (host === "backup.invalid") return new Response(JSON.stringify({ jsonrpc: "2.0", id: 1, result: tx }), { status: 200 });
+      return inner(input as string, init);
+    }) as typeof fetch;
+    const t0 = Date.now();
+    const r = await checkGoods({ trades: [{ tx: `${"8".repeat(80)}Rd`, wallet: WALLET }] }, { config: withBackup });
+    expect(byKind(r, "transaction")[0]!.status).toBe("confirmed");
+    expect(Date.now() - t0).toBeLessThan(3_000);
+    expect(asked.filter((h) => h === "rpc.invalid")).toHaveLength(1);
+  }, 15_000);
+
   it("never takes its empty answer as proof that a transaction does not exist", async () => {
     refused(429, null);
     const r = await checkGoods({ trades: [{ tx: `${"8".repeat(80)}Rc`, wallet: WALLET }] }, { config: withBackup });
