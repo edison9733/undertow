@@ -1,23 +1,23 @@
-[title] This is Undertow. Volume lies. Wallets don't.
+[title] AI agents now pay each other on Solana. Undertow is the check they run before the money moves.
 
-[home] On a long-tail Solana token, twenty-four hour volume is the first number everyone checks, and the easiest one to fake. Undertow is an AI agent that reads the wallets behind it. On its own, it scans trending and new pools, and ranks them by how much of their volume is real.
+[fc-top] An x402 payment is final once it settles, so an agent has to check first. Undertow is built into Tessera, an escrow for agent payments. It asks three questions. Who is on the other side? Is the payment what it says? And is the work what was promised?
 
-[check] Ask it about any token. It reads the trade tape from Coingecko's on-chain API, the latest trades plus samples from across the day, sorts every wallet, and looks up the biggest ones with Coingecko's new Solana wallet endpoints.
+[fc-party] First, the seller. Undertow reads the wallet's holdings and profit from Coingecko, and its history from Solana mainnet. This one has more than a thousand transactions, and about 16 million dollars of realised profit.
 
-[verdict] For TRUMP, only 20% of the volume came from real traders. Bots made 65%. The verdict, Caution, is Undertow's own rule, and every reason is listed.
+[fc-pay] Next, the payment. Undertow confirms this is the real USDC and values it at 40 cents, which is over the agent's 25 cent limit. The answer is don't pay, with every rule behind it.
 
-[brief] The brief is grounded by construction. The writer never types a number. It writes slots, and code fills each one from a checked fact. Hover any number to see the calls it came from.
+[fc-ok] Then, the goods. The seller delivered a report on a token. Undertow reads the same trades again from Coingecko, and the transactions from Solana. All eleven claims are confirmed, so the agent can release the payment.
 
-[findings] Every finding states its rule and shows its receipts. The busiest bot made 119 trades, a median of 1 second apart, and every trade links to its Solana transaction.
+[fc-bad] Now we change two numbers in that same report. It says the price is $2.23. Coingecko says 75 cents. So the answer is to dispute, while the money is still in escrow.
 
-[wallets] For the biggest wallets, Undertow pulls all-time profit and the number of tokens each has ever traded. That tells market makers, proven traders and brand-new wallets apart.
+[fc-sell] Sellers are protected too. This buyer offers 100 USDC, but the token only calls itself USDC, and Jupiter finds no route to sell it. Refuse.
 
-[receipts] Then it checks its own sources. 5 of 5 sample trades were read back from Solana mainnet, and the signer, the block time and the token balance change all match Coingecko.
+[verdict] Behind every check is an engine that reads the wallets behind a token's volume. In this reading of TRUMP, only 19% came from real traders. Bots made 69%.
 
-[guard] Agents can ask before they trade. The swap guard compares a Jupiter quote with Coingecko's on-chain price and checks who trades the token. Here it says warn. It never signs anything.
+[receipts] It also checks its own sources. 5 of 5 sample trades were read back from Solana mainnet, and each one matches Coingecko.
 
-[watch] The same agent runs in the terminal. Watch mode keeps checking trending and new pools on its own, and only speaks when something changes.
+[watch] It can run on its own. Watch mode scans trending and new pools, and reports only what changed.
 
-[mcp] And as an MCP server, it gives Claude or any agent framework four read-only tools.
+[mcp] And any AI agent can call it, through an MCP server with five read-only tools. It never signs or moves money.
 
-[end] Coingecko's on-chain trades, wallets, holders and pools drive every finding, and Solana confirms them. Undertow. Volume lies. Wallets don't.
+[end] Coingecko shows what is real. Solana confirms it. And the money waits in escrow until you have checked. This is Undertow.

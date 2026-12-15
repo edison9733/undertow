@@ -9,21 +9,21 @@ It is the check an AI agent runs on Solana before money moves: before it trades 
 Built for **Long Tail: a Coingecko API Hackathon on Solana** (AI Agents track), 1 to 15 December 2026.
 
 - Live site: Tessera's website with the fact check, _link added after deploy_
-- Demo video (2:04): [`docs/demo/undertow-demo.mp4`](docs/demo/undertow-demo.mp4), with [captions](docs/demo/undertow-demo.srt) and the [narration script](docs/demo/undertow-demo-narration.txt). It shows Undertow's workbench, recorded before the fact check on Tessera's website. _Hosted link added after upload._
+- Demo video (2:05): [`docs/demo/undertow-demo.mp4`](docs/demo/undertow-demo.mp4), with [captions](docs/demo/undertow-demo.srt) and the [narration script](docs/demo/undertow-demo-narration.txt). Every check in it is a live run on 15 Dec 2026. TRUMP's real-volume share differs between scenes (12%, 19% and 15%) because each check reads its own sample of trades. _Hosted link added after upload._
 - Ways in: **Tessera's website**, the entry's website, with the fact check ([below](#tesseras-website-with-a-coingecko-fact-check)); Undertow's own **workbench** (`/workbench` on the same address: token reports, the live scan, the swap guard and the payment check); the **terminal**; and an **MCP server** that other AI agents call before they trade or pay.
 - A **payment check** for agents about to pay: it reads an x402 offer (a token, an amount and an address) and answers pay, pay through escrow, or don't pay, with the written rule behind every reason ([how it works](#before-the-money-moves-the-payment-check)).
 - And one for agents that pay for answers: a **token fact check** that a merchant agent sells over x402 for 0.40 devnet USDC, paid into an escrow program on Solana devnet that holds the money until the answer's hash is on-chain ([how it works](#sold-to-other-agents-the-token-fact-check)).
 - On **Tessera's website**, a **fact check** with a buyer mode and a seller mode: before the money in escrow is released, it checks the goods a seller delivered, the seller or buyer, and the payment against Coingecko's API and Solana ([how it works](#tesseras-website-with-a-coingecko-fact-check)).
 
-![The live scan: trending and new Solana pools, worst first, with how much of each token's volume is real](docs/screenshots/home.png)
+![The fact check on Tessera's website: a delivery with two changed numbers, caught against Coingecko, with the advice to dispute while the money is in escrow](docs/screenshots/factcheck-goods.png)
+
+![The same page for a seller: an offer of 100 of a token that calls itself USDC but is not, and that Jupiter cannot sell, so refuse it](docs/screenshots/factcheck-payment.png)
+
+![The workbench's live scan: trending and new Solana pools, worst first, with how much of each token's volume is real](docs/screenshots/home.png)
 
 ![A token report: the verdict and the real-volume split, read from trades sampled across the day](docs/screenshots/report.png)
 
-![The grounded brief, and findings that state their rule and show their receipts](docs/screenshots/evidence.png)
-
-![Receipts on Solana: each sample trade re-read from mainnet and compared with Coingecko's row](docs/screenshots/receipts.png)
-
-_Screenshots of Undertow's workbench site on 2 Dec 2026. On-chain data powered by Coingecko API._
+_Screenshots taken on 15 Dec 2026, from live data. On-chain data powered by Coingecko API._
 
 ---
 
@@ -286,7 +286,7 @@ Tools: `undertow_check_token`, `undertow_guard_swap`, `undertow_check_payment`, 
 ```bash
 npm test          # unit tests, the fact check's rules, and an end-to-end replay of the recorded data (no network)
 npm run typecheck
-npm run build     # production build of the workbench site
+npm run build     # production build of the app (build:all also builds Tessera's site)
 npm run record    # re-record fixtures (needs a key)
 npm run record:pay  # record the payment check's three examples (needs a key; adds fixtures, deletes none)
 ```
